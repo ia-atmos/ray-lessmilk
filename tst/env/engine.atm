@@ -2,7 +2,8 @@
 ;; harness of the originals), a sheet drawn with rotation, scale and alpha,
 ;; and text anchored and aligned.
 
-include "../../lib/all.atm"
+val lib_engine = import "../../lib/engine.atm"
+val eng = (lib_engine.eng)
 
 ray.window [title="engine", width=350, height=350]
 
