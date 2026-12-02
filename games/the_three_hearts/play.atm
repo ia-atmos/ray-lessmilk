@@ -3,6 +3,25 @@
 ;; forth between walls (invisible); an enemy sends the player back to the
 ;; start; three hearts open the last door.
 
+val lib_engine = import "../../lib/engine.atm"
+val eng = (lib_engine.eng)
+val lib_world = import "../../lib/world.atm"
+val Camera, Physics, camera_set = (lib_world.Camera, lib_world.Physics, lib_world.camera_set)
+val lib_sprite = import "../../lib/sprite.atm"
+val Sprite, Text, sprite_add, sprite_play, sprite_stop, text_draw = (lib_sprite.Sprite, lib_sprite.Text, lib_sprite.sprite_add, lib_sprite.sprite_play, lib_sprite.sprite_stop, lib_sprite.text_draw)
+val lib_motion = import "../../lib/motion.atm"
+val Ease, Motion = (lib_motion.Ease, lib_motion.Motion)
+val lib_scene = import "../../lib/scene.atm"
+val Group2, node_add, scene_draw, scene_transform = (lib_scene.Group2, lib_scene.node_add, lib_scene.scene_draw, lib_scene.scene_transform)
+val lib_arcade201 = import "../../lib/arcade201.atm"
+val Tilemap201, body201, collide201, map201_at, map201_collision, overlap201, scene_post201, scene_pre201, sprite_reset201, tiles201_collide = (lib_arcade201.Tilemap201, lib_arcade201.body201, lib_arcade201.collide201, lib_arcade201.map201_at, lib_arcade201.map201_collision, lib_arcade201.overlap201, lib_arcade201.scene_post201, lib_arcade201.scene_pre201, lib_arcade201.sprite_reset201, lib_arcade201.tiles201_collide)
+val lib_game = import "../../lib/game.atm"
+val Trace, Traced, input_reset, key_down = (lib_game.Trace, lib_game.Traced, lib_game.input_reset, lib_game.key_down)
+val common = import "common.atm"
+val W, H, BG, A, G = (common.W, common.H, common.BG, common.A, common.G)
+val map_ = import "map.atm"
+val MAP = (map_.MAP)
+
 pin IMG_TILES  = eng.image(A ++ "images/tiles4.png", 40, 40)
 pin IMG_DEAD   = eng.image(A ++ "images/dead.png")
 pin IMG_PLAYER = eng.image(A ++ "images/player.png", 40, 40)
@@ -105,7 +124,7 @@ task Play () {
     set player.alive = true
     body201(player)
 
-    if sound {
+    if G.sound {
         eng.play(SND_MUSIC, 0.4)
     }
     pin st = [ tween = false, cx = 0, cy = 0, hearts = 0 ]
@@ -133,7 +152,7 @@ task Play () {
     }
     val func player_dead () {
         if player.alive {
-            if sound {
+            if G.sound {
                 eng.play(SND_DEAD, 0.2)         ;; dead_s (fixed: 11.patch)
             }
             set player.alive = false
@@ -153,7 +172,7 @@ task Play () {
 
     val func take_key (k) {
         open_door(k.key_id)
-        if sound {
+        if G.sound {
             eng.play(SND_KEY, 0.3)
         }
         set k.alive, k.exists, k.visible = (false, false, false)
@@ -174,7 +193,7 @@ task Play () {
             set h.alive = false
             spawn @tweens Motion(h, [sx=2, sy=2], 200)
             spawn @tweens Motion(h, [alpha=0], 300)
-            if sound {
+            if G.sound {
                 eng.play(SND_HEART, 0.3)
             }
             set st.hearts += 1
@@ -321,7 +340,7 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/11.js
 func trace (q) {
     val f = ray.frame()
-    var r = tostring(f) ++ " " ++ screen
+    var r = tostring(f) ++ " " ++ G.screen
     if q {
         val st, p, b = (q.st, q.player, q.player.body)
         var ex, ey, nk, nd, ds, nh, ha = (0, 0, 0, 0, 0, 0, 0)
@@ -355,3 +374,6 @@ func trace (q) {
     r
 }
 ;; [/trace]
+
+;; what the other files of the game use of this one
+[Play=Play, trace=trace]
