@@ -2,6 +2,27 @@
 ;; of a level, all taken, open the next one; a red tile or an enemy sends
 ;; the player back to the start of the level, with all its coins again.
 
+val lib_engine = import "../../lib/engine.atm"
+val eng = (lib_engine.eng)
+val lib_world = import "../../lib/world.atm"
+val Camera, Physics = (lib_world.Camera, lib_world.Physics)
+val lib_sprite = import "../../lib/sprite.atm"
+val Sprite, Text, angle_get, sprite_draw, text_draw = (lib_sprite.Sprite, lib_sprite.Text, lib_sprite.angle_get, lib_sprite.sprite_draw, lib_sprite.text_draw)
+val lib_motion = import "../../lib/motion.atm"
+val Motion = (lib_motion.Motion)
+val lib_physics = import "../../lib/physics.atm"
+val sprite_drawn = (lib_physics.sprite_drawn)
+val lib_arcade116 = import "../../lib/arcade116.atm"
+val Body6, Tilemap6, body6_post, body6_pre, body6_reset, map6_at, map6_collision, overlap6, sprite_h6, sprite_w6, tiles6_collide, walls6 = (lib_arcade116.Body6, lib_arcade116.Tilemap6, lib_arcade116.body6_post, lib_arcade116.body6_pre, lib_arcade116.body6_reset, lib_arcade116.map6_at, lib_arcade116.map6_collision, lib_arcade116.overlap6, lib_arcade116.sprite_h6, lib_arcade116.sprite_w6, lib_arcade116.tiles6_collide, lib_arcade116.walls6)
+val lib_game = import "../../lib/game.atm"
+val Cursor, Trace, Traced, cursor_down, input_reset = (lib_game.Cursor, lib_game.Trace, lib_game.Traced, lib_game.cursor_down, lib_game.input_reset)
+val common = import "common.atm"
+val W, H, BG, A, G = (common.W, common.H, common.BG, common.A, common.G)
+val levels_ = import "levels.atm"
+val LEVELS = (levels_.LEVELS)
+val menu_ = import "menu.atm"
+val over = (menu_.over)
+
 pin IMG_PLAYER = eng.image(A ++ "images/player3.png", 24, 30)
 pin IMG_COIN   = eng.image(A ++ "images/coin.png")
 pin IMG_ENEMY  = eng.image(A ++ "images/enemy.png")
@@ -61,7 +82,7 @@ task Play () {
         map = nil, lv = nil,    ;; the tilemap and the level it comes from
         labels = [],        ;; the texts of the level
     ]
-    set dead = 0
+    set G.dead = 0
     pin tweens = tasks()
     pin over = [ done = false ]     ;; the last level ended: Endd
 
@@ -87,7 +108,7 @@ task Play () {
         await :update until s.exists == false
     }
 
-    if sound {
+    if G.sound {
         eng.play_music(SND_MUSIC, 0.2)
     }
 
@@ -113,8 +134,8 @@ task Play () {
     }
 
     val func player_dead () {
-        set dead += 1
-        if sound {
+        set G.dead += 1
+        if G.sound {
             eng.play(SND_DEAD, 0.3)
         }
         if st.level == 6 {
@@ -209,7 +230,7 @@ task Play () {
             if st.level == 1 {
                 load_map()
             } else {
-                if sound {
+                if G.sound {
                     eng.play(SND_YEAH, 0.3)
                 }
                 set pbody.gy, pbody.vx, pbody.vy = (0, 0, 0)
@@ -227,7 +248,7 @@ task Play () {
             set c.alive = false
             spawn @(c.tw) Shrink(c)
             set st.taken += 1
-            if sound {
+            if G.sound {
                 eng.play(SND_COIN, 0.2)
             }
         }
@@ -267,7 +288,7 @@ task Play () {
             ifs {
                 up && pbody.blocked.down => {
                     set pbody.vy = -200
-                    if sound {
+                    if G.sound {
                         eng.play(SND_JUMP, 0.2)
                     }
                     set st.jump = 1
@@ -388,7 +409,7 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/10.js
 func trace (q) {
     val f = ray.frame()
-    var r = tostring(f) ++ " " ++ screen ++ " " ++ tostring(dead)
+    var r = tostring(f) ++ " " ++ G.screen ++ " " ++ tostring(G.dead)
     if q {
         val st, p, b = (q.st, q.player, q.pbody)
         var nc, cx, cy, ne, ex, ey = (0, 0, 0, 0, 0, 0)
@@ -419,3 +440,6 @@ func trace (q) {
     r
 }
 ;; [/trace]
+
+;; what the other files of the game use of this one
+[Play=Play, trace=trace]

@@ -1,5 +1,20 @@
 ;; Endd: the deaths; UP starts again, after 500 ms.
 
+val lib_engine = import "../../lib/engine.atm"
+val eng = (lib_engine.eng)
+val lib_world = import "../../lib/world.atm"
+val Camera = (lib_world.Camera)
+val lib_sprite = import "../../lib/sprite.atm"
+val Sprite, Text, sprite_draw, text_draw = (lib_sprite.Sprite, lib_sprite.Text, lib_sprite.sprite_draw, lib_sprite.text_draw)
+val lib_motion = import "../../lib/motion.atm"
+val Ease, Motion = (lib_motion.Ease, lib_motion.Motion)
+val lib_game = import "../../lib/game.atm"
+val Cursor, cursor_down, input_reset = (lib_game.Cursor, lib_game.cursor_down, lib_game.input_reset)
+val common = import "common.atm"
+val W, H, BG, A, G = (common.W, common.H, common.BG, common.A, common.G)
+val menu_ = import "menu.atm"
+val Swing = (menu_.Swing)
+
 pin IMG_SUCCESS = eng.image(A ++ "images/success2.png")
 
 task End () {
@@ -10,7 +25,7 @@ task End () {
     set logo.ax, logo.ay = (0.5, 0.5)
     set logo.sx, logo.sy = (0, 0)
     spawn Motion(logo, [sx=1, sy=1], 1000, Ease.bounce_out)
-    pin label = Text(W/2, H - 100, "you died " ++ tostring(dead) ++ " times\n\npress the UP arrow key to restart", 25, 0.5)
+    pin label = Text(W/2, H - 100, "you died " ++ tostring(G.dead) ++ " times\n\npress the UP arrow key to restart", 25, 0.5)
     set label.ax, label.ay, label.angle = (0.5, 0.5, 0)
     set label.alpha = 0
     spawn Motion(label, [alpha=1], 500, nil, 500)
@@ -25,3 +40,6 @@ task End () {
     }
     await :update until cursor_down(keys, 'UP') && (time < eng.now())
 }
+
+;; what the other files of the game use of this one
+[End=End]

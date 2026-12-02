@@ -5,25 +5,18 @@
 ;; A platformer of five levels: take all the coins of a level to go to the
 ;; next; the red tiles and the enemies send the player back to the start.
 
-include "../../lib/all.atm"
-
-val W, H = (600, 400)
-val BG = 0x00A2FFFF
-val A = "assets/10/"
-
-var dead = 0                ;; the globals of the original
-var sound = true
-
-;; [trace]
-var screen = "Menu"
-;; [/trace]
+val lib_game = import "../../lib/game.atm"
+val Game, Tracer = (lib_game.Game, lib_game.Tracer)
+val common = import "common.atm"
+val W, H, G = (common.W, common.H, common.G)
 
 ray.window [title="Dark Blue", width=W, height=H]
 
-include "levels.atm"
-include "menu.atm"
-include "play.atm"
-include "end.atm"
+val levels_ = import "levels.atm"
+val menu_ = import "menu.atm"
+val play_ = import "play.atm"
+val end_ = import "end.atm"
+val End, Menu, Play, trace = (end_.End, menu_.Menu, play_.Play, play_.trace)
 
 spawn Game(W, H, 116)
 
@@ -34,11 +27,11 @@ spawn Tracer(trace)
 await Menu()
 loop {
     ;; [trace]
-    set screen = "Play"
+    set G.screen = "Play"
     ;; [/trace]
     await Play()
     ;; [trace]
-    set screen = "Endd"
+    set G.screen = "Endd"
     ;; [/trace]
     await End()
 }

@@ -2,6 +2,7 @@
 ;; written by tools/levels10.py: the tiles, a string per row (a digit per
 ;; tile: 0 none, 1 wall, 3 red), and the objects [gid, x, y, move, text].
 
+
 pin LEVELS = [
     [   ;; 1
         rows = [
@@ -231,3 +232,6 @@ pin LEVELS = [
         ],
     ],
 ]
+
+;; what the other files of the game use of this one
+[LEVELS=LEVELS]
