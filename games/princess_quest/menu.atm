@@ -1,5 +1,20 @@
 ;; Menu: the princess jumps on a platform; UP (or a press) starts.
 
+val lib_engine = import "../../lib/engine.atm"
+val eng = (lib_engine.eng)
+val lib_world = import "../../lib/world.atm"
+val Physics = (lib_world.Physics)
+val lib_sprite = import "../../lib/sprite.atm"
+val Sprite, Text, sprite_draw, text_draw = (lib_sprite.Sprite, lib_sprite.Text, lib_sprite.sprite_draw, lib_sprite.text_draw)
+val lib_motion = import "../../lib/motion.atm"
+val Motion = (lib_motion.Motion)
+val lib_physics = import "../../lib/physics.atm"
+val Body, Physics_screen, collide = (lib_physics.Body, lib_physics.Physics_screen, lib_physics.collide)
+val lib_game = import "../../lib/game.atm"
+val Cursor, cursor_down, input_reset, pointer_down = (lib_game.Cursor, lib_game.cursor_down, lib_game.input_reset, lib_game.pointer_down)
+val common = import "common.atm"
+val W, H, BG, A = (common.W, common.H, common.BG, common.A)
+
 pin IMG_PRINCESS = eng.image(A ++ "images/princess.png", 52, 72)
 pin IMG_PLATFORM = eng.image(A ++ "images/platform.png")
 pin IMG_MUTE     = eng.image(A ++ "images/mute.png", 28, 18)
@@ -69,3 +84,6 @@ task Menu () {
         until cursor_down(keys, 'UP') || pointer_down()
     }
 }
+
+;; what the other files of the game use of this one
+[IMG_PRINCESS=IMG_PRINCESS, IMG_PLATFORM=IMG_PLATFORM, SND_JUMP=SND_JUMP, Swing=Swing, Squash=Squash, Menu=Menu]

@@ -6,24 +6,17 @@
 ;; her; the screen goes up with her; a heart throws her high; a spike, or a
 ;; fall, ends the game.
 
-include "../../lib/all.atm"
-
-val W, H = (450, 600)
-val BG = 0xA3B9FFFF
-val A = "assets/6/"
-
-var score, best_score = (0, 0)      ;; the globals of the original
-var sound = true
-
-;; [trace]
-var screen = "Menu"
-;; [/trace]
+val lib_game = import "../../lib/game.atm"
+val Game, Tracer = (lib_game.Game, lib_game.Tracer)
+val common = import "common.atm"
+val W, H, G = (common.W, common.H, common.G)
 
 ray.window [title="Princess Quest", width=W, height=H]
 
-include "menu.atm"
-include "play.atm"
-include "dead.atm"
+val menu_ = import "menu.atm"
+val play_ = import "play.atm"
+val dead_ = import "dead.atm"
+val Dead, Menu, Play, trace = (dead_.Dead, menu_.Menu, play_.Play, play_.trace)
 
 spawn Game(W, H)
 
@@ -34,11 +27,11 @@ spawn Tracer(trace)
 await Menu()
 loop {
     ;; [trace]
-    set screen = "Play"
+    set G.screen = "Play"
     ;; [/trace]
     await Play()
     ;; [trace]
-    set screen = "Dead"
+    set G.screen = "Dead"
     ;; [/trace]
     await Dead()
 }
