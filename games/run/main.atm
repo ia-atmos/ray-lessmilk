@@ -5,25 +5,19 @@
 ;; The states of Phaser (Load, Play, Over) are a loop of screens: Play
 ;; returns the score that Over shows.
 ;;
-;;      tools/atmos.sh games/run/main.atm out/run && out/run    (from the root)
+;;      ext/ceu-atmos/atmos games/run/main      (from the root; main.cfg: env-ray)
 
-include "../../lib/all.atm"
-
-val W, H = (350, 350)
-val BG = 0x34495EFF
-val A = "assets/1/"
-
-;; [trace]
-var screen = "Play"         ;; the state of Phaser, for the trace
-;; [/trace]
-var score  = 0              ;; the global `score` of the original
+val lib_game = import "../../lib/game.atm"
+val Game, Tracer = (lib_game.Game, lib_game.Tracer)
+val common = import "common.atm"
+val W, H, G = (common.W, common.H, common.G)
 
 ;; the window first: the files below load their images
 ray.window [title="Run!", width=W, height=H]
 
-include "enemy.atm"
-include "play.atm"
-include "over.atm"
+val play = import "play.atm"
+val over = import "over.atm"
+val Play, trace, Over = (play.Play, play.trace, over.Over)
 
 spawn Game(W, H)
 
@@ -34,11 +28,11 @@ spawn Tracer(trace)
 
 loop {
     ;; [trace]
-    set screen = "Play"
+    set G.screen = "Play"
     ;; [/trace]
-    set score = await Play()
+    set G.score = await Play()
     ;; [trace]
-    set screen = "Over"
+    set G.screen = "Over"
     ;; [/trace]
-    await Over(score)
+    await Over(G.score)
 }

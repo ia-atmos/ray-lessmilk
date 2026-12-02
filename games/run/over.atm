@@ -1,5 +1,16 @@
 ;; Over: the score, and UP to play again, but only after 800 ms.
 
+val lib_engine = import "../../lib/engine.atm"
+val eng = (lib_engine.eng)
+val lib_sprite = import "../../lib/sprite.atm"
+val Text, text_draw = (lib_sprite.Text, lib_sprite.text_draw)
+val lib_game = import "../../lib/game.atm"
+val Cursor, Wait, cursor_down = (lib_game.Cursor, lib_game.Wait, lib_game.cursor_down)
+val common = import "common.atm"
+val W, H, BG, A = (common.W, common.H, common.BG, common.A)
+
+val SND_HIT = eng.sound(A ++ "sounds/hit.wav")     ;; the same sound as Play (by path)
+
 task Over (score) {
     pin keys = Cursor()
     pin label = Text(W/2, H/2, "game over\n\nscore: " ++ tostring(score) ++
@@ -17,3 +28,5 @@ task Over (score) {
         await :update until cursor_down(keys, 'UP')
     }
 }
+
+[Over=Over]

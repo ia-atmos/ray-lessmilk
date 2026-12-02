@@ -2,6 +2,17 @@
 ;; when it leaves the world. Its life is the task: the group of Phaser,
 ;; recycled with getFirstExists, is a pool of tasks.
 
+val lib_engine = import "../../lib/engine.atm"
+val eng = (lib_engine.eng)
+val lib_sprite = import "../../lib/sprite.atm"
+val Sprite, angle_set, sprite_add, sprite_play, sprite_update = (lib_sprite.Sprite, lib_sprite.angle_set, lib_sprite.sprite_add, lib_sprite.sprite_play, lib_sprite.sprite_update)
+val lib_motion = import "../../lib/motion.atm"
+val Motion = (lib_motion.Motion)
+val lib_physics = import "../../lib/physics.atm"
+val Body, body_remove, in_world = (lib_physics.Body, lib_physics.body_remove, lib_physics.in_world)
+val common = import "common.atm"
+val W, H, A = (common.W, common.H, common.A)
+
 pin IMG_ENEMY = [
     eng.image(A ++ "images/enemy1.png", 32, 36),
     eng.image(A ++ "images/enemy2.png", 28, 40),
@@ -49,3 +60,5 @@ task Enemy (kind, x, y, tox, toy) {
         }
     }
 }
+
+[Enemy=Enemy, new_enemy=new_enemy]

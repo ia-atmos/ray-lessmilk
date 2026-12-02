@@ -1,0 +1,12 @@
+;; Run!: what the files of the game share: the size of the screen, its
+;; background, the folder of its assets, and the state of the game.
+
+val W, H = (350, 350)
+val BG = 0x34495EFF
+val A = "assets/1/"
+
+;; the global `score` of the original, and the state of Phaser (for the
+;; trace)
+val G = [ score = 0, screen = "Play" ]
+
+[W=W, H=H, BG=BG, A=A, G=G]

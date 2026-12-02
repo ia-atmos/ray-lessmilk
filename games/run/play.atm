@@ -1,11 +1,28 @@
 ;; Play: the player moves with the arrows; an enemy every 500 ms; a point
-;; every second; it ends when an enemy touches the player, with the score.
+;; every second; it ends when an enemy touches the player, with the G.score.
+
+val lib_engine = import "../../lib/engine.atm"
+val eng = (lib_engine.eng)
+val lib_world = import "../../lib/world.atm"
+val Physics = (lib_world.Physics)
+val lib_sprite = import "../../lib/sprite.atm"
+val Sprite, Text, sprite_add, sprite_draw, sprite_play, sprite_stop, sprite_update, text_draw = (lib_sprite.Sprite, lib_sprite.Text, lib_sprite.sprite_add, lib_sprite.sprite_draw, lib_sprite.sprite_play, lib_sprite.sprite_stop, lib_sprite.sprite_update, lib_sprite.text_draw)
+val lib_motion = import "../../lib/motion.atm"
+val Motion = (lib_motion.Motion)
+val lib_physics = import "../../lib/physics.atm"
+val Body, Physics_screen, overlap_any = (lib_physics.Body, lib_physics.Physics_screen, lib_physics.overlap_any)
+val lib_game = import "../../lib/game.atm"
+val Cursor, Wait, cursor_down = (lib_game.Cursor, lib_game.Wait, lib_game.cursor_down)
+val common = import "common.atm"
+val W, H, BG, A, G = (common.W, common.H, common.BG, common.A, common.G)
+val enemy = import "enemy.atm"
+val Enemy, new_enemy = (enemy.Enemy, enemy.new_enemy)
 
 pin IMG_PLAYER = eng.image(A ++ "images/player.png", 20, 24)
 val SND_HIT = eng.sound(A ++ "sounds/hit.wav")
 
 task Play () {
-    pin phys = spawn Physics_screen()         ;; the bodies of the screen (Physics)
+    pin phys = spawn Physics_screen()         ;; the bodies of the G.screen (Physics)
     set :out Physics.scr = phys
     pin keys = Cursor()
     val body = Body(Sprite(IMG_PLAYER, W/2, H/2), :player)
@@ -21,7 +38,7 @@ task Play () {
     pin label_score = Text(15, 10, "score: 0", 20)
     pin label_keys  = Text(math.floor(W/2) + 1, H - 50, "use the arrow keys to move", 20)
     set label_keys.ax, label_keys.ay = (0.5, 1)
-    set score = 0
+    set G.score = 0
 
     ;; the drawing, in the order of the display list of the original
     spawn {
@@ -76,22 +93,22 @@ task Play () {
     spawn {
         await :update
         loop {
-            set score += 1
-            set label_score.s = "score: " ++ tostring(score)
+            set G.score += 1
+            set label_score.s = "score: " ++ tostring(G.score)
             await Wait(1000)
         }
     }
 
     ;; physics.overlap(player, enemies): the end of the game
     await :overlap until overlap_any(body, :enemy)
-    score
+    G.score
 }
 
 ;; [trace]
 ;; the line of the trace: as tools/original/trace/1.js
 func trace () {
     val f = ray.frame()
-    if screen == "Play" {
+    if G.screen == "Play" {
         var n, sx, sy = (0, 0, 0)
         loop _, b in Physics.scr.pub.bodies {
             if b.group == :enemy {
@@ -101,11 +118,13 @@ func trace () {
             }
         }
         val p = Physics.scr.pub.bodies@0
-        tostring(f) ++ " Play " ++ tostring(score) ++ " " ++
+        tostring(f) ++ " Play " ++ tostring(G.score) ++ " " ++
             eng.fixed(p.spr.x, 2) ++ " " ++ eng.fixed(p.spr.y, 2) ++ " " ++
             tostring(n) ++ " " ++ eng.fixed(sx, 2) ++ " " ++ eng.fixed(sy, 2)
     } else {
-        tostring(f) ++ " " ++ screen ++ " " ++ tostring(score)
+        tostring(f) ++ " " ++ G.screen ++ " " ++ tostring(G.score)
     }
 }
 ;; [/trace]
+
+[Play=Play, trace=trace]
