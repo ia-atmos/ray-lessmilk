@@ -1,5 +1,16 @@
 ;; Menu: the title, and UP to start.
 
+val lib_engine = import "../../lib/engine.atm"
+val eng = (lib_engine.eng)
+val lib_sprite = import "../../lib/sprite.atm"
+val Sprite, Text, sprite_draw, text_draw = (lib_sprite.Sprite, lib_sprite.Text, lib_sprite.sprite_draw, lib_sprite.text_draw)
+val lib_motion = import "../../lib/motion.atm"
+val Ease, Motion = (lib_motion.Ease, lib_motion.Motion)
+val lib_game = import "../../lib/game.atm"
+val input_reset, key_down = (lib_game.input_reset, lib_game.key_down)
+val common = import "common.atm"
+val W, H, A, INK, G = (common.W, common.H, common.A, common.INK, common.G)
+
 pin IMG_SOUND = eng.image(A ++ "images/sound.png", 28, 22)
 
 ;; a button: pressed and released over it (the box of its frame)
@@ -46,7 +57,7 @@ task Menu () {
         loop {
             await Button(snd_btn)
             set snd_btn.frame = if snd_btn.frame == 0 => 1 => 0
-            set sound = snd_btn.frame == 0
+            set G.sound = snd_btn.frame == 0
         }
     }
     spawn {
@@ -60,3 +71,6 @@ task Menu () {
     await :update until key_down('UP')
     await :state                    ;; state.start('Play'), in the next frame
 }
+
+;; what the other files of the game use of this one
+[over=over, Swing=Swing, Menu=Menu]

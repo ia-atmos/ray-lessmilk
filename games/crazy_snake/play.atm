@@ -1,6 +1,21 @@
 ;; Play: the snake moves a square every 200 ms (a timer of Phaser), in the
 ;; group `level`, which the effects turn, scale and move; the arrows turn it.
 
+val lib_engine = import "../../lib/engine.atm"
+val eng = (lib_engine.eng)
+val lib_sprite = import "../../lib/sprite.atm"
+val Sprite, Text, group_angle, group_angle_set = (lib_sprite.Sprite, lib_sprite.Text, lib_sprite.group_angle, lib_sprite.group_angle_set)
+val lib_motion = import "../../lib/motion.atm"
+val Motion = (lib_motion.Motion)
+val lib_scene = import "../../lib/scene.atm"
+val Group2, body2, in_camera, node_add, overlap2, scene_draw, scene_pre, scene_transform, sprite_reset2 = (lib_scene.Group2, lib_scene.body2, lib_scene.in_camera, lib_scene.node_add, lib_scene.overlap2, lib_scene.scene_draw, lib_scene.scene_pre, lib_scene.scene_transform, lib_scene.sprite_reset2)
+val lib_game = import "../../lib/game.atm"
+val Every, Trace, Traced, input_reset, key_down = (lib_game.Every, lib_game.Trace, lib_game.Traced, lib_game.input_reset, lib_game.key_down)
+val common = import "common.atm"
+val W, H, A, G = (common.W, common.H, common.A, common.G)
+val menu_ = import "menu.atm"
+val over = (menu_.over)
+
 pin IMG_PLAYER = eng.image(A ++ "images/player.png")
 pin IMG_COIN   = eng.image(A ++ "images/coin.png")
 pin IMG_BG     = eng.image(A ++ "images/bg.png", 350, 350)
@@ -53,10 +68,10 @@ task Play () {
     body2(coin, 1, 1, 0, 0)
     val score_label = node_add(level, Text(-160, -160, "0", 20))
 
-    if sound {
+    if G.sound {
         eng.play_music(SND_MUSIC, 0.4)
     }
-    set score = 0
+    set G.score = 0
     var direction, current = (1, nil)
     var effect = 0
     val max = 175
@@ -85,7 +100,7 @@ task Play () {
     val func dead () {
         if !is_dead {
             set is_dead = true
-            if sound {
+            if G.sound {
                 eng.play(SND_DEATH)
             }
             spawn @tweens Vanish(level, over)
@@ -119,7 +134,7 @@ task Play () {
     spawn Every(200, move)
 
     val func take_coin () {
-        if sound {
+        if G.sound {
             eng.play(SND_COIN, 0.3)
         }
         var rx, ry = (0, 0)
@@ -135,12 +150,12 @@ task Play () {
             until !taken
         }
         sprite_reset2(coin, rx, ry)
-        set score += 1
-        set score_label.s = tostring(score)
+        set G.score += 1
+        set score_label.s = tostring(G.score)
         new_square(0, 10)
         ifs {
-            (score > 20) && (score < 30) => set bg.frame = (bg.frame + 1) % 6
-            score == 30 => set bg.frame = 0
+            (G.score > 20) && (G.score < 30) => set bg.frame = (bg.frame + 1) % 6
+            G.score == 30 => set bg.frame = 0
         }
         set coin.sx, coin.sy = (0, 0)
         spawn @tweens Motion(coin, [sx=1, sy=1], 300)
@@ -205,11 +220,11 @@ task Play () {
         ;; the update above, which takes the coin); from 50 on, the level
         ;; turns in each update
         loop i, e in effects {
-            await :update until score == e@0
+            await :update until G.score == e@0
             set effect = i + 1
             e@1()
         }
-        await :update until score >= 50
+        await :update until G.score >= 50
         loop {
             group_angle_set(level, group_angle(level) - 0.2)
             await :update
@@ -221,7 +236,7 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/12.js
 func trace (p) {
     val f = ray.frame()
-    var r = tostring(f) ++ " " ++ screen ++ " " ++ tostring(score) ++ " " ++ tostring(best_score)
+    var r = tostring(f) ++ " " ++ G.screen ++ " " ++ tostring(G.score) ++ " " ++ tostring(G.best_score)
     if p {
         val a = p.snake
         val h, t, L = (a@0, a@(#a - 1), p.level)
@@ -238,3 +253,6 @@ func trace (p) {
     r
 }
 ;; [/trace]
+
+;; what the other files of the game use of this one
+[SND_DEATH=SND_DEATH, Play=Play, trace=trace]

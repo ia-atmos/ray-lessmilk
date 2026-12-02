@@ -1,12 +1,27 @@
 ;; End: the score and the best score; UP starts again, after 500 ms.
 
+val lib_engine = import "../../lib/engine.atm"
+val eng = (lib_engine.eng)
+val lib_sprite = import "../../lib/sprite.atm"
+val Text, text_draw = (lib_sprite.Text, lib_sprite.text_draw)
+val lib_motion = import "../../lib/motion.atm"
+val Ease, Motion = (lib_motion.Ease, lib_motion.Motion)
+val lib_game = import "../../lib/game.atm"
+val input_reset, key_down = (lib_game.input_reset, lib_game.key_down)
+val common = import "common.atm"
+val W, H, G = (common.W, common.H, common.G)
+val menu_ = import "menu.atm"
+val Swing = (menu_.Swing)
+val play_ = import "play.atm"
+val SND_DEATH = (play_.SND_DEATH)
+
 task End () {
     input_reset()
-    if score > best_score {
-        set best_score = score
+    if G.score > G.best_score {
+        set G.best_score = G.score
     }
     pin l1 = Text(W/2, (H/2) - 100, "You Died", 60, 0.5)
-    pin l2 = Text(W/2, H - 220, "score: " ++ tostring(score) ++ "\nbest score: " ++ tostring(best_score), 25, 0.5)
+    pin l2 = Text(W/2, H - 220, "score: " ++ tostring(G.score) ++ "\nbest score: " ++ tostring(G.best_score), 25, 0.5)
     pin l3 = Text(W/2, H - 120, "press up arrow key to restart", 25, 0.5)
     loop _, t in [l1, l2, l3] {
         set t.ax, t.ay = (0.5, 0.5)
@@ -30,3 +45,6 @@ task End () {
     eng.stop(SND_DEATH)             ;; dead_s.stop()
     await :state                    ;; state.start('Play'), in the next frame
 }
+
+;; what the other files of the game use of this one
+[End=End]
