@@ -1,0 +1,12 @@
+;; What the files of the game share: the constants of main.atm and the state
+;; of the game (G: the variables that the files read and write).
+
+val W, H = (600, 200)
+val BG = 0x9B59B6FF
+val A = "assets/3/"
+;; the level, and what the trace reads
+val Box = [ level = 0 ]
+
+val G = [ death = 0, screen = "Play" ]
+
+[W=W, H=H, BG=BG, A=A, Box=Box, G=G]

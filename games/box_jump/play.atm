@@ -3,6 +3,25 @@
 ;; that touches it is a death: particles, and the start of the level again.
 ;; At the right end, the next level; after the last one, Play ends.
 
+val lib_engine = import "../../lib/engine.atm"
+val eng = (lib_engine.eng)
+val lib_world = import "../../lib/world.atm"
+val Physics = (lib_world.Physics)
+val lib_sprite = import "../../lib/sprite.atm"
+val Sprite, Text, angle_get, angle_set, sprite_draw, text_draw = (lib_sprite.Sprite, lib_sprite.Text, lib_sprite.angle_get, lib_sprite.angle_set, lib_sprite.sprite_draw, lib_sprite.text_draw)
+val lib_motion = import "../../lib/motion.atm"
+val Motion = (lib_motion.Motion)
+val lib_physics = import "../../lib/physics.atm"
+val Body, Physics_screen, body_remove, collide, overlap_any = (lib_physics.Body, lib_physics.Physics_screen, lib_physics.body_remove, lib_physics.collide, lib_physics.overlap_any)
+val lib_particles = import "../../lib/particles.atm"
+val Emitter, Emitter_run, emitter_draw, emitter_start = (lib_particles.Emitter, lib_particles.Emitter_run, lib_particles.emitter_draw, lib_particles.emitter_start)
+val lib_game = import "../../lib/game.atm"
+val Cursor, Trace, Traced, cursor_down = (lib_game.Cursor, lib_game.Trace, lib_game.Traced, lib_game.cursor_down)
+val common = import "common.atm"
+val W, H, BG, A, Box, G = (common.W, common.H, common.BG, common.A, common.Box, common.G)
+val map_ = import "map.atm"
+val MAP = (map_.MAP)
+
 pin IMG_PLAYER = eng.image(A ++ "images/player.png")
 pin IMG_LINE   = eng.image(A ++ "images/line.png")
 pin IMG_CUBE   = eng.image(A ++ "images/cube.png")
@@ -146,8 +165,8 @@ task Play () {
             set emitter.y = player.y + ((player.img.fh * player.sy) / 2)
             emitter_start(emitter, true, 300, nil, 8)
             eng.play(SND_HIT, 0.2)
-            set death += 1
-            set label_death.s = tostring(death)
+            set G.death += 1
+            set label_death.s = tostring(G.death)
             init_player()
         }
     }
@@ -205,20 +224,23 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/3.js
 func trace (q) {
     val f = ray.frame()
-    if screen == "Play" {
+    if G.screen == "Play" {
         val p, b = (q.player, q.body)
         var nc, np = (0, 0)
         loop _, x in Physics.scr.pub.bodies {
             if (x.group == :cube) && (x.spr.alive != false) { set nc += 1 }
         }
         set np = #q.emitter.sprites
-        tostring(f) ++ " Play " ++ tostring(Box.level) ++ " " ++ tostring(death) ++ " " ++
+        tostring(f) ++ " Play " ++ tostring(Box.level) ++ " " ++ tostring(G.death) ++ " " ++
             eng.fixed(p.x, 2) ++ " " ++ eng.fixed(p.y, 2) ++ " " ++ eng.fixed(angle_get(p), 2) ++ " " ++
             eng.fixed(b.vx, 2) ++ " " ++ eng.fixed(b.vy, 2) ++ " " ++
             (if b.touching.down => "1" => "0") ++ " " ++ (if p.alive => "1" => "0") ++ " " ++
             tostring(nc) ++ " " ++ tostring(np)
     } else {
-        tostring(f) ++ " " ++ screen ++ " " ++ tostring(death)
+        tostring(f) ++ " " ++ G.screen ++ " " ++ tostring(G.death)
     }
 }
 ;; [/trace]
+
+;; what the other files of the game use of this one
+[Play=Play, trace=trace]

@@ -6,26 +6,17 @@
 ;; that touches it sends it back to the start of the level. Play ends after
 ;; the last level, and End shows the deaths.
 
-include "../../lib/all.atm"
-
-val W, H = (600, 200)
-val BG = 0x9B59B6FF
-val A = "assets/3/"
-
-var death = 0               ;; the global `death` of the original
-
-;; the level, and what the trace reads
-pin Box = [ level = 0 ]
-
-;; [trace]
-var screen = "Play"
-;; [/trace]
+val lib_game = import "../../lib/game.atm"
+val Game, Tracer = (lib_game.Game, lib_game.Tracer)
+val common = import "common.atm"
+val W, H, G = (common.W, common.H, common.G)
 
 ray.window [title="Box Jump", width=W, height=H]
 
-include "map.atm"
-include "play.atm"
-include "end.atm"
+val map_ = import "map.atm"
+val play_ = import "play.atm"
+val end_ = import "end.atm"
+val End, Play, trace = (end_.End, play_.Play, play_.trace)
 
 spawn Game(W, H)
 
@@ -35,6 +26,6 @@ spawn Tracer(trace)
 
 await Play()
 ;; [trace]
-set screen = "End"
+set G.screen = "End"
 ;; [/trace]
 await End()
