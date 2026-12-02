@@ -20,7 +20,7 @@ ROOT=$(pwd)
 mkdir -p ext
 
 RAYLIB_TAG=6.2
-ENVRAY_REV=270513a       # main, 2026-12-02 (RL_INPUT read once)
+ENVRAY_REV=1dac348       # main, 2026-12-02 (env.atm ends with its table; RL_INPUT read once)
 ORIGINALS_REV=bf5ef89
 STUDENT_REV=3e24458
 
