@@ -1,5 +1,14 @@
 ;; Menu: the bad one walks, a label pulses; SPACE starts.
 
+val lib_engine = import "../../lib/engine.atm"
+val eng = (lib_engine.eng)
+val lib_sprite = import "../../lib/sprite.atm"
+val Sprite, Text, sprite_add, sprite_draw, sprite_play, sprite_update, text_draw = (lib_sprite.Sprite, lib_sprite.Text, lib_sprite.sprite_add, lib_sprite.sprite_draw, lib_sprite.sprite_play, lib_sprite.sprite_update, lib_sprite.text_draw)
+val lib_motion = import "../../lib/motion.atm"
+val Motion = (lib_motion.Motion)
+val common = import "common.atm"
+val W, H, BG, A = (common.W, common.H, common.BG, common.A)
+
 pin IMG_BAD    = eng.image(A ++ "images/bad.png", 36, 40)
 pin IMG_CIRCLE = eng.image(A ++ "images/circle.png")
 
@@ -43,3 +52,6 @@ task Menu () {
     }
     await :key.dn until it.key == 'SPACE'          ;; space_key.onDown
 }
+
+;; what the other files of the game use of this one
+[IMG_BAD=IMG_BAD, IMG_CIRCLE=IMG_CIRCLE, Pulse=Pulse, Menu=Menu]

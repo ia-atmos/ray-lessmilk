@@ -1,16 +1,29 @@
 ;; End: the rabbits saved, the best score; SPACE starts again, after 500 ms.
 
+val lib_engine = import "../../lib/engine.atm"
+val eng = (lib_engine.eng)
+val lib_world = import "../../lib/world.atm"
+val World = (lib_world.World)
+val lib_sprite = import "../../lib/sprite.atm"
+val Sprite, Text, sprite_draw, text_draw = (lib_sprite.Sprite, lib_sprite.Text, lib_sprite.sprite_draw, lib_sprite.text_draw)
+val lib_motion = import "../../lib/motion.atm"
+val Motion = (lib_motion.Motion)
+val common = import "common.atm"
+val W, H, BG, A, G = (common.W, common.H, common.BG, common.A, common.G)
+val menu_ = import "menu.atm"
+val IMG_CIRCLE, Pulse = (menu_.IMG_CIRCLE, menu_.Pulse)
+
 pin IMG_TWEET = eng.image(A ++ "images/tweet.png")
 val SND_YEAH  = eng.sound(A ++ "sounds/yeah.mp3")
 
 task End () {
-    if score > best_score {
-        set best_score = score
+    if G.score > G.best_score {
+        set G.best_score = G.score
     }
     pin circle = Sprite(IMG_CIRCLE, W/2, H/2)
     set circle.ax, circle.ay = (0.5, 0.5)
-    pin l1 = Text((W/2) + 0.5, 40, "you saved " ++ tostring(score) ++ " rabbits", 30, 0.5)
-    pin l2 = Text((W/2) + 0.5, 70, "best score: " ++ tostring(best_score), 20, 0.5)
+    pin l1 = Text((W/2) + 0.5, 40, "you saved " ++ tostring(G.score) ++ " rabbits", 30, 0.5)
+    pin l2 = Text((W/2) + 0.5, 70, "best score: " ++ tostring(G.best_score), 20, 0.5)
     pin l3 = Text((W/2) + 0.5, (H/2) + 0.5, "press space to\nrestart the game", 20, 0.5)
     pin l4 = Text(((W/2) - 70) + 0.5, H - 50, "share your score on Twitter:", 20, 0.5)
     loop _, t in [l1, l2, l3, l4] {
@@ -21,7 +34,7 @@ task End () {
     set tweet.ax, tweet.ay = (0.5, 0.5)
     spawn Pulse(tweet, 0.85, 0.8, 300)
     val time = eng.now() + 500
-    if level == 9 {
+    if G.level == 9 {
         eng.play(SND_YEAH, 0.5)
     }
     set World.alpha = 0
@@ -41,3 +54,6 @@ task End () {
     await :key.dn until (it.key == 'SPACE') && (time < eng.now())
     set World.alpha = 1
 }
+
+;; what the other files of the game use of this one
+[End=End]

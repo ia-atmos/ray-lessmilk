@@ -1,5 +1,24 @@
 ;; Play: the bad one turns around the circle; a level of rabbits each turn.
 
+val lib_engine = import "../../lib/engine.atm"
+val eng = (lib_engine.eng)
+val lib_world = import "../../lib/world.atm"
+val Physics = (lib_world.Physics)
+val lib_sprite = import "../../lib/sprite.atm"
+val Sprite, Text, angle_get, angle_set, sprite_add, sprite_draw, sprite_play, sprite_update, text_draw = (lib_sprite.Sprite, lib_sprite.Text, lib_sprite.angle_get, lib_sprite.angle_set, lib_sprite.sprite_add, lib_sprite.sprite_draw, lib_sprite.sprite_play, lib_sprite.sprite_update, lib_sprite.text_draw)
+val lib_motion = import "../../lib/motion.atm"
+val Motion = (lib_motion.Motion)
+val lib_physics = import "../../lib/physics.atm"
+val Body, Physics_screen, body_remove, overlap_list, sprite_kill, sprite_reset = (lib_physics.Body, lib_physics.Physics_screen, lib_physics.body_remove, lib_physics.overlap_list, lib_physics.sprite_kill, lib_physics.sprite_reset)
+val lib_game = import "../../lib/game.atm"
+val Trace, Traced = (lib_game.Trace, lib_game.Traced)
+val common = import "common.atm"
+val W, H, BG, A, G = (common.W, common.H, common.BG, common.A, common.G)
+val level_ = import "level.atm"
+val MAP = (level_.MAP)
+val menu_ = import "menu.atm"
+val IMG_BAD, IMG_CIRCLE = (menu_.IMG_BAD, menu_.IMG_CIRCLE)
+
 pin IMG_RABBIT = eng.image(A ++ "images/rabbit2.png")
 val SND_MUSIC = eng.sound(A ++ "sounds/music.wav")
 val SND_HAHO  = eng.sound(A ++ "sounds/haho.mp3")
@@ -68,7 +87,7 @@ task Play () {
     set start.ax, start.ay = (0.5, 0.5)
     pin world = Text(W/2, H/2, "10", 80, 0.5)
     set world.ax, world.ay = (0.5, 0.5)
-    set score, level = (65, 0)
+    set G.score, G.level = (65, 0)
     eng.play(SND_MUSIC, 0.4)
     pin tweens = tasks()
     val cw = IMG_CIRCLE.fw          ;; circle.width
@@ -103,19 +122,19 @@ task Play () {
                 spawn @(t.pub.tw) Fade(t.pub.s)
             }
         }
-        set world.s = tostring(9 - level)
-        if level == 9 {
+        set world.s = tostring(9 - G.level)
+        if G.level == 9 {
             return :end
         }
-        if level == 1 {
+        if G.level == 1 {
             spawn @tweens Motion(start, [alpha=0], 500)
         }
-        loop i, k in MAP@level {
+        loop i, k in MAP@(G.level) {
             if k != 0 {
                 spawn @rabbits Rabbit(i * (math.pi / 10), i, cw)
             }
         }
-        set level += 1
+        set G.level += 1
         nil
     }
 
@@ -152,7 +171,7 @@ task Play () {
         loop on :update {
             loop _, b in overlap_list(bbody, :rabbit) {
                 sprite_kill(b.spr)
-                set score -= 1
+                set G.score -= 1
                 eng.play(SND_HAHO, 0.5)
             }
             val a = angle_get(bad)
@@ -177,9 +196,9 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/9.js
 func trace (p) {
     val f = ray.frame()
-    var r = tostring(f) ++ " " ++ screen ++ " " ++ tostring(score) ++ " " ++
-            tostring(level) ++ " " ++ tostring(best_score)
-    if screen == "Play" {
+    var r = tostring(f) ++ " " ++ G.screen ++ " " ++ tostring(G.score) ++ " " ++
+            tostring(G.level) ++ " " ++ tostring(G.best_score)
+    if G.screen == "Play" {
         var n, sx, sy, sa = (0, 0, 0, 0)
         loop _, t in p.rabbits {
             val x = t.pub.s
@@ -196,3 +215,6 @@ func trace (p) {
     r
 }
 ;; [/trace]
+
+;; what the other files of the game use of this one
+[Play=Play, trace=trace]
