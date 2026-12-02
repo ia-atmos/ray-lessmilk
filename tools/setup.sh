@@ -6,11 +6,11 @@
 #                     assets/<n>/ copied next to them, and Phaser
 #   ext/student       the first port to Atmos (jessicacoliveira/atmos-lessmilk)
 #   ext/ceu-atmos     the Atmos compiler (branch main): ext/ceu-atmos/atmos
-#   ext/raylib        raylib 6.2 with env/raylib.patch (the test mode), built
-#                     for the platform with no screen:
-#                     ext/raylib/build-mem/libraylib.a; with DESKTOP=1, also
-#                     for a window (X11, GLFW), to play (tools/play.sh):
-#                     ext/raylib/build-desktop/libraylib.a
+#   ext/env-ray       the environment (ia-atmos/env-ray), which the .cfg of
+#                     each program names; with its raylib 6.2 and its patch
+#                     (the test mode), built for the platform with no screen
+#                     in ext/env-ray/ext/raylib/build-mem, where its env.cfg
+#                     looks for it
 #
 # It may run again: what is already there is kept, and only rebuilt.
 
@@ -20,6 +20,7 @@ ROOT=$(pwd)
 mkdir -p ext
 
 RAYLIB_TAG=6.2
+ENVRAY_REV=1135b17       # main, 2026-12-02
 ORIGINALS_REV=bf5ef89
 STUDENT_REV=3e24458
 
@@ -34,30 +35,24 @@ clone () {  # <repo> <dir> [rev]
 clone leokaplan/lessmilk             originals $ORIGINALS_REV
 clone jessicacoliveira/atmos-lessmilk student   $STUDENT_REV
 clone ia-atmos/lang            ceu-atmos
+clone ia-atmos/env-ray         env-ray   $ENVRAY_REV
 
 make -s -C ext/ceu-atmos >/dev/null
 
-if [ ! -d ext/raylib ]; then
-    git -c advice.detachedHead=false clone -q --depth 1 --branch $RAYLIB_TAG https://github.com/raysan5/raylib ext/raylib
+# the raylib of the environment, with its patch, only (its tools/setup.sh
+# would also fetch a compiler of its own and its original games)
+RL=ext/env-ray/ext/raylib
+if [ ! -d $RL ]; then
+    git -c advice.detachedHead=false clone -q --depth 1 --branch $RAYLIB_TAG https://github.com/raysan5/raylib $RL
 fi
-# the patch, on a clean raylib whenever it changes
-if ! git -C ext/raylib apply --check --reverse "$ROOT/env/raylib.patch" 2>/dev/null; then
-    git -C ext/raylib checkout -q -- .
-    git -C ext/raylib apply "$ROOT/env/raylib.patch"
+if ! git -C $RL apply --check --reverse "$ROOT/ext/env-ray/tools/raylib.patch" 2>/dev/null; then
+    git -C $RL checkout -q -- .
+    git -C $RL apply "$ROOT/ext/env-ray/tools/raylib.patch"
 fi
-mkdir -p ext/raylib/build-mem
-make -s -C ext/raylib/src PLATFORM=PLATFORM_MEMORY CUSTOM_CFLAGS=-O2 \
-    RAYLIB_RELEASE_PATH="$ROOT/ext/raylib/build-mem" -j4 >/dev/null 2>&1 \
+mkdir -p $RL/build-mem
+make -s -C $RL/src PLATFORM=PLATFORM_MEMORY CUSTOM_CFLAGS=-O2 \
+    RAYLIB_RELEASE_PATH="$ROOT/$RL/build-mem" -j4 >/dev/null 2>&1 \
     || { echo "setup: raylib failed to build" >&2; exit 1; }
-if [ -n "$DESKTOP" ]; then
-    # the objects of both builds go to src/: clean them before and after
-    rm -f ext/raylib/src/*.o
-    mkdir -p ext/raylib/build-desktop
-    make -s -C ext/raylib/src PLATFORM=PLATFORM_DESKTOP CUSTOM_CFLAGS=-O2 \
-        RAYLIB_RELEASE_PATH="$ROOT/ext/raylib/build-desktop" -j4 >/dev/null 2>&1 \
-        || { echo "setup: raylib for the desktop failed to build (X11 headers?)" >&2; exit 1; }
-    rm -f ext/raylib/src/*.o
-fi
 
 # the bugs of the originals that the ports do not reproduce (safety, or tied
 # to JavaScript), fixed in this local copy for the checks only, one patch

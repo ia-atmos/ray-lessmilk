@@ -9,9 +9,9 @@
 ;; Positions are in pixels, as in the originals. Angles are in degrees.
 ;; The games run from the root of the repository: paths are relative to it.
 
-include "../env/ray.atm"
 
-```:prelude
+
+```:prelude.c
 #include <stdint.h>
 #include "rlgl.h"
 
@@ -362,12 +362,12 @@ pin eng = [
     ;; loaded once per path (ray.texture)
     image = func (path, fw, fh) {
         val t = ENG_IMAGES@path || do {
-            val t = ray.texture(path)
-            if ray.texture_id(t) == 0 {
+            val tx = ray.texture(path)
+            if ray.texture_id(tx) == 0 {
                 throw :error, "engine : cannot load image : " ++ path
             }
-            set ENG_IMAGES@path = t
-            t
+            set ENG_IMAGES@path = tx
+            tx
         }
         val w, h = (ray.texture_width(t), ray.texture_height(t))
         :Image [ tex=t, w=w, h=h, fw=fw || w, fh=fh || h ]

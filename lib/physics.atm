@@ -4,7 +4,7 @@
 ;; A body belongs to a sprite. It has a box of the size of a frame, placed by
 ;; the anchor of the sprite, and the fields of Phaser.Physics.Arcade.Body:
 ;;
-;;      val b = Body(Sprite(img, x, y), :enemy)     ;; in Physics.scr.bodies
+;;      val b = Body(Sprite(img, x, y), :enemy)     ;; in Physics.scr.pub.bodies
 ;;      val spr = b.spr                     ;; the sprite, which the body owns
 ;;      set b.vx = -300                     ;; px/s, as body.velocity.x
 ;;      set b.gy = 12                       ;; body.gravity.y
@@ -28,7 +28,7 @@
 ;; Out of bounds: `in_world(spr)` tests the bounds of the sprite as drawn in
 ;; the last frame, rotated, against the world, as Sprite.updateBounds does.
 
-```:prelude
+```:prelude.c
 // the transform of Pixi in 32-bit floats: behaviour, not form (doc/relaxed.md):
 // with double, three runs change what happens (collisions at an edge)
 #define PHS_F float
@@ -127,11 +127,15 @@ static void phs_bounds (double x, double y, double rot, double sx, double sy,
 ```
 
 ;; what a screen owns of the physics and the input: its bodies, the quadtree
-;; of the frame, the sprites that receive the mouse
-func Physics_screen () {
-    [ bodies=[], qt=nil, inputs=[] ]
+;; of the frame, the sprites that receive the mouse. A task, which the screen
+;; pins (`pin phys = spawn Physics_screen()`), and to which Physics.scr refers
+;; while the screen lasts (`set :out Physics.scr = phys`: `set :out` refers to
+;; tasks and pools); the library reads its pub through phs()
+task Physics_screen () {
+    set pub = [ bodies=[], qt=nil, inputs=[] ]
+    await false
 }
-pin PHS_NONE = Physics_screen()     ;; no screen: nothing
+pin PHS_NONE = [ bodies=[], qt=nil, inputs=[] ]    ;; no screen: nothing
 pin Physics = [
     x = 0, y = 0,           ;; the world: (x, y, w, h) (world.setBounds)
     w = 0, h = 0,
@@ -142,6 +146,13 @@ pin Physics = [
                             ;; its bodies, in the order they were created,
                             ;; and the quadtree of the frame
 ]
+
+;; the pub of the task of the screen, or PHS_NONE when there is none (the
+;; place keeps the task of the screen that ended: it is dead)
+func phs () {
+    val t = Physics.scr
+    if t && !(t ?? :xtask.dead) => t.pub => PHS_NONE
+}
 
 ;; camera.x and camera.y set (Camera in lib/sprite.atm): kept in the bounds of
 ;; the world (Camera.checkBounds, with view.floor()), as the setter does
@@ -203,7 +214,7 @@ func sprite_drawn (s) {
 ;; world only after its first preUpdate.
 func Body (spr, group) {
     ;; the list of the screen owns the body (and its sprite, if a new one)
-    set Physics.scr.bodies@+ = :Body [
+    set Physics.scr.pub.bodies@+ = :Body [
         spr = spr,
         group = group,
         w = spr.img.fw * spr.sx, h = spr.img.fh * spr.sy,
@@ -229,15 +240,15 @@ func Body (spr, group) {
         allow = [ up=true, down=true, left=true, right=true ],  ;; allowCollision
         live = false,                   ;; in the quadtree of this frame
     ]
-    val b = Physics.scr.bodies@(#Physics.scr.bodies - 1)
+    val b = Physics.scr.pub.bodies@(#Physics.scr.pub.bodies - 1)
     sprite_drawn(b.spr)
     b
 }
 
 func body_remove (b) {
-    loop i, v in (Physics.scr || PHS_NONE).bodies {
+    loop i, v in phs().bodies {
         if v == b {
-            vector.remove(Physics.scr.bodies, i)
+            vector.remove(Physics.scr.pub.bodies, i)
             break
         }
     }
@@ -318,7 +329,7 @@ func update_motion (b) {
 func physics_pre () {
     qt_clear()
     var order = 0
-    loop _, b in (Physics.scr || PHS_NONE).bodies {
+    loop _, b in phs().bodies {
         val s = b.spr
         ;; renderOrderID: the order of the sprites updated in this frame
         ifs {
@@ -376,7 +387,7 @@ func physics_pre () {
             }
             set b.live = !b.none && (s.visible != false) && (s.alive != false)
             if b.live {
-                qt_insert(Physics.scr.qt, b)
+                qt_insert(Physics.scr.pub.qt, b)
             }
         } else {
             set b.live = false
@@ -386,7 +397,7 @@ func physics_pre () {
 
 ;; Body.postUpdate, for all bodies of sprites that exist
 func physics_post () {
-    loop _, b in (Physics.scr || PHS_NONE).bodies {
+    loop _, b in phs().bodies {
         if b.spr.exists != false {
             val dx = b.x - b.px
             val dy = b.y - b.py
@@ -404,7 +415,7 @@ func physics_post () {
 ;; The render: the transforms drawn, which the next preUpdate reads; Pixi
 ;; does not update the transform of what is not visible
 func physics_draw () {
-    loop _, b in (Physics.scr || PHS_NONE).bodies {
+    loop _, b in phs().bodies {
         if b.spr.visible != false {
             sprite_drawn(b.spr)
         }
@@ -438,9 +449,7 @@ func qt_node (x, y, w, h, level) {
 }
 
 func qt_clear () {
-    if Physics.scr {
-        set Physics.scr.qt = qt_node(Physics.x, Physics.y, Physics.w, Physics.h, 0)
-    }
+    set phs().qt = qt_node(Physics.x, Physics.y, Physics.w, Physics.h, 0)
 }
 
 func qt_index (q, r) {
@@ -529,7 +538,7 @@ func overlap (a, b) {
 func overlap_list (a, group) {
     val out = []
     pin found = []          ;; pinned: a fresh [] would not receive the bodies
-    loop _, b in qt_retrieve(Physics.scr.qt, a, found) {
+    loop _, b in qt_retrieve(Physics.scr.pub.qt, a, found) {
         if (b.group == group) && (b != a) && overlap(a, b) {
             set out@+ = b
         }
@@ -551,13 +560,13 @@ func separate_axis (b1, b2, axis) {
     if !overlap(b1, b2) {
         return false
     }
-    val X = axis == :x
-    val p1  = if X => b1.x => b1.y
-    val p2  = if X => b2.x => b2.y
-    val d1  = if X => (b1.x - b1.px) => (b1.y - b1.py)
-    val d2  = if X => (b2.x - b2.px) => (b2.y - b2.py)
-    val s1  = if X => b1.w => b1.h
-    val s2  = if X => b2.w => b2.h
+    val on_x = axis == :x
+    val p1  = if on_x => b1.x => b1.y
+    val p2  = if on_x => b2.x => b2.y
+    val d1  = if on_x => (b1.x - b1.px) => (b1.y - b1.py)
+    val d2  = if on_x => (b2.x - b2.px) => (b2.y - b2.py)
+    val s1  = if on_x => b1.w => b1.h
+    val s2  = if on_x => b2.w => b2.h
     val max = (math.abs(d1) + math.abs(d2)) + 4
     var ov = 0
     ifs {
@@ -567,21 +576,21 @@ func separate_axis (b1, b2, axis) {
         }
         d1 > d2 => {
             set ov = (p1 + s1) - p2
-            val blocked = if X => (!b1.allow.right || !b2.allow.left) => (!b1.allow.down || !b2.allow.up)
+            val blocked = if on_x => (!b1.allow.right || !b2.allow.left) => (!b1.allow.down || !b2.allow.up)
             if (ov > max) || blocked {
                 set ov = 0
             } else {
-                if X { set b1.touching.right = true ; set b2.touching.left = true }
+                if on_x { set b1.touching.right = true ; set b2.touching.left = true }
                 else { set b1.touching.down  = true ; set b2.touching.up   = true }
             }
         }
         d1 < d2 => {
             set ov = (p1 - s2) - p2
-            val blocked = if X => (!b1.allow.left || !b2.allow.right) => (!b1.allow.up || !b2.allow.down)
+            val blocked = if on_x => (!b1.allow.left || !b2.allow.right) => (!b1.allow.up || !b2.allow.down)
             if (-ov > max) || blocked {
                 set ov = 0
             } else {
-                if X { set b1.touching.left = true ; set b2.touching.right = true }
+                if on_x { set b1.touching.left = true ; set b2.touching.right = true }
                 else { set b1.touching.up   = true ; set b2.touching.down  = true }
             }
         }
@@ -589,17 +598,17 @@ func separate_axis (b1, b2, axis) {
     if ov == 0 {
         return false
     }
-    val v1 = if X => b1.vx => b1.vy
-    val v2 = if X => b2.vx => b2.vy
-    val bn1 = if X => b1.bx => b1.by
-    val bn2 = if X => b2.bx => b2.by
+    val v1 = if on_x => b1.vx => b1.vy
+    val v2 = if on_x => b2.vx => b2.vy
+    val bn1 = if on_x => b1.bx => b1.by
+    val bn2 = if on_x => b2.bx => b2.by
     ifs {
         !b1.immovable && !b2.immovable => {
             val o = ov * 0.5
             val n1 = math.sqrt(((v2 * v2) * b2.mass) / b1.mass) * (if v2 > 0 => 1 => -1)
             val n2 = math.sqrt(((v1 * v1) * b1.mass) / b2.mass) * (if v1 > 0 => 1 => -1)
             val avg = (n1 + n2) * 0.5
-            if X {
+            if on_x {
                 set b1.x = b1.x - o
                 set b2.x += o
                 set b1.vx = avg + ((n1 - avg) * bn1)
@@ -612,7 +621,7 @@ func separate_axis (b1, b2, axis) {
             }
         }
         !b1.immovable => {
-            if X {
+            if on_x {
                 set b1.x = b1.x - ov
                 set b1.vx = v2 - (v1 * bn1)
             } else {
@@ -621,7 +630,7 @@ func separate_axis (b1, b2, axis) {
             }
         }
         !b2.immovable => {
-            if X {
+            if on_x {
                 set b2.x += ov
                 set b2.vx = v1 - (v2 * bn2)
             } else {
@@ -679,7 +688,7 @@ func in_world (s) {
 func collide_group (a, group) {
     var any = false
     pin found = []          ;; pinned: a fresh [] would not receive the bodies
-    loop _, b in qt_retrieve(Physics.scr.qt, a, found) {
+    loop _, b in qt_retrieve(Physics.scr.pub.qt, a, found) {
         if (b.group == group) && (b != a) {
             if collide(a, b) {
                 set any = true

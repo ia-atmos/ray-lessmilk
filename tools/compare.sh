@@ -18,7 +18,7 @@ FRAMES=600; SEED=1; FPS=60; INPUT=; SHOTS=
 
 node tools/original/run.js $n tst/$g/$r.run $O/orig > $O/orig.out 2> $O/orig.err
 
-tools/atmos.sh games/$g/main.atm out/$g
+ext/ceu-atmos/atmos --emit=exe:out/$g games/$g/main
 shots=$(for f in $SHOTS; do printf "%s:$O/port/%s.png," $f $f; done)
 RL_FRAMES=$FRAMES RL_SEED=$SEED RL_FPS=$FPS RL_INPUT=$INPUT RL_SHOT=${shots%,} out/$g > $O/port.out 2> $O/port.err
 

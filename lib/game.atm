@@ -186,17 +186,24 @@ task Game (w, h, ver) {
 
 ;; [trace]
 ;; Tracer(f): in test mode (RL_FRAMES), a line per frame, after the frame:
-;; f(Trace.q). A screen whose line needs what it owns gives it in Trace.q,
-;; which refers to it while the screen lasts (nil otherwise):
+;; f(q), q what the screen gives for its line, or nil. A screen gives it in
+;; a task that it pins, to which Trace.q refers while the screen lasts
+;; (`set :out` refers to tasks and pools):
 ;;
-;;      pin trace_q = [ player=player, score=\{ score } ]
+;;      pin trace_q = spawn Traced([ player=player, score=\{ score } ])
 ;;      set :out Trace.q = trace_q
 pin Trace = [ q = nil ]
+
+task Traced (q) {
+    set pub = q
+    await false
+}
 
 task Tracer (f) {
     if os.getenv("RL_FRAMES") {
         loop on :frame {
-            print(f(Trace.q))
+            val q = Trace.q
+            print(f(if q && !(q ?? :xtask.dead) => q.pub => nil))
         }
     }
 }

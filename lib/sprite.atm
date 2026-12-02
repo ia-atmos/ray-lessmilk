@@ -1,4 +1,4 @@
-```:prelude
+```:prelude.c
 // Phaser.Math.wrapAngle: wrap(angle, -180, 180), with the % of JavaScript
 static double spr_wrap_angle (double a) {
     double r = fmod(a - (-180), 360);

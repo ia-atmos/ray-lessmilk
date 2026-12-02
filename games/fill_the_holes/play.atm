@@ -11,7 +11,7 @@ task Remove (o) {
 }
 
 task Play () {
-    pin phys = Physics_screen()         ;; the bodies of the screen (Physics)
+    pin phys = spawn Physics_screen()         ;; the bodies of the screen (Physics)
     set :out Physics.scr = phys
     input_reset()
     pin holes = Group(IMG_HOLE, 10, :hole)
@@ -42,8 +42,8 @@ task Play () {
     pin tweens = tasks()
 
     ;; [trace]
-    pin trace_q = [ boxes=boxes, walls=walls, holes=holes, expl=expl,
-                  level=\{ level }, holes_to_fill=\{ holes_to_fill }, timer=\{ timer_end } ]
+    pin trace_q = spawn Traced([ boxes=boxes, walls=walls, holes=holes, expl=expl,
+                  level=\{ level }, holes_to_fill=\{ holes_to_fill }, timer=\{ timer_end } ])
     set :out Trace.q = trace_q              ;; Tracer reads it while the screen lasts
     ;; [/trace]
 

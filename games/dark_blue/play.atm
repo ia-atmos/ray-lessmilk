@@ -348,7 +348,7 @@ task Play () {
     }
 
     ;; [trace]
-    pin trace_q = [ st=st, player=player, pbody=pbody, coins=coins, enemies=enemies ]
+    pin trace_q = spawn Traced([ st=st, player=player, pbody=pbody, coins=coins, enemies=enemies ])
     set :out Trace.q = trace_q              ;; Tracer reads it while the screen lasts
     ;; [/trace]
 

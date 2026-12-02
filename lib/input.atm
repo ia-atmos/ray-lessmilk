@@ -17,17 +17,17 @@
 
 func input_enable (s) {
     set s.input = [ down = false ]
-    set Physics.scr.inputs@+ = s
+    set Physics.scr.pub.inputs@+ = s
 }
 
 ;; the sprite of an event of input: a global event cannot carry what a
 ;; screen owns, so it carries the index of the sprite in the list of the screen
 func input_of (e) {
-    Physics.scr.inputs@(e.i)
+    Physics.scr.pub.inputs@(e.i)
 }
 
 func input_disable_all () {
-    vector.clear(Physics.scr.inputs)
+    vector.clear(Physics.scr.pub.inputs)
 }
 
 ;; InputHandler.checkPointerOver
@@ -45,7 +45,7 @@ task Input_run () {
             if e.button == 0 {
                 ;; Pointer.move: the sprite on top under the pointer
                 var top, ti, prio, ord = (nil, nil, -1, -1)
-                loop i, s in (Physics.scr || PHS_NONE).inputs {
+                loop i, s in phs().inputs {
                     if ((0 > prio) || ((s.render_order || -1) > ord)) && input_over(s, e.x, e.y) {
                         set top, ti, prio, ord = (s, i, 0, s.render_order || -1)
                     }
@@ -61,7 +61,7 @@ task Input_run () {
     loop e on :mouse.button.up {
         if e.button == 0 {
             ;; Pointer.stop: _releasedHandler of every sprite
-            loop i, s in (Physics.scr || PHS_NONE).inputs {
+            loop i, s in phs().inputs {
                 if s.input.down {
                     set s.input.down = false
                     if input_over(s, e.x, e.y) {

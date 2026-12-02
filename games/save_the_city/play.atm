@@ -65,15 +65,15 @@ task Shake (g) {
 }
 
 task Play () {
-    pin phys = Physics_screen()         ;; the bodies of the screen (Physics)
+    pin phys = spawn Physics_screen()         ;; the bodies of the screen (Physics)
     set :out Physics.scr = phys
     input_reset()
     pin city = Sprite(IMG_CITY, W/2, H - 55)
     set city.ax, city.ay = (0.5, 1)
     val body = Body(do {
-        val bomb = Sprite(IMG_BOMB, W/2, -40)
-        set bomb.ax, bomb.ay = (0.5, 0.5)
-        bomb
+        val sp = Sprite(IMG_BOMB, W/2, -40)
+        set sp.ax, sp.ay = (0.5, 0.5)
+        sp
     }, :bomb)
     val bomb = body.spr
     pin tuto = Text(W/2, (H/2) - 80, "use your keyboad\nto type the sentence below", 25, 0.5, FONT_MONO)
@@ -83,7 +83,7 @@ task Play () {
     pin tweens = tasks()
     set Save.level, Save.i, Save.score, Save.dead = (0, 0, 0, false)
     ;; [trace]
-    pin trace_q = [ bomb=bomb, body=body, tuto=tuto, city=city ]
+    pin trace_q = spawn Traced([ bomb=bomb, body=body, tuto=tuto, city=city ])
     set :out Trace.q = trace_q              ;; Tracer reads it while the screen lasts
     ;; [/trace]
 

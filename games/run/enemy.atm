@@ -25,10 +25,10 @@ func new_enemy () {
 
 task Enemy (kind, x, y, tox, toy) {
     val body = Body(do {
-        val spr = Sprite(IMG_ENEMY@kind, x, y)
-        set spr.ax, spr.ay = (0.5, 0.5)
-        angle_set(spr, 90 + ((math.atan2(y - toy, x - tox) * 180) / math.pi))
-        spr
+        val sp = Sprite(IMG_ENEMY@kind, x, y)
+        set sp.ax, sp.ay = (0.5, 0.5)
+        angle_set(sp, 90 + ((math.atan2(y - toy, x - tox) * 180) / math.pi))
+        sp
     }, :enemy)
     val spr = body.spr
     set pub = spr

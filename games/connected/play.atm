@@ -19,7 +19,7 @@ task Tween (o, to, ms, delay) {
 }
 
 task Play () {
-    pin phys = Physics_screen()         ;; the bodies of the screen (Physics)
+    pin phys = spawn Physics_screen()         ;; the bodies of the screen (Physics)
     set :out Physics.scr = phys
     input_reset()
     pin dots = tasks(70)                ;; as many as the group of the original
@@ -39,7 +39,7 @@ task Play () {
     var tuto = nil
     pin tweens = tasks()
 
-    var count, moves, type = (0, 0, -1)
+    var count, moves, kind = (0, 0, -1)
     pin deleted = []
     var pos_i, pos_j = (-1, -1)
     val offset_x = ((W - (6 * TILE)) / 2) + (TILE / 2)
@@ -47,8 +47,8 @@ task Play () {
     set score = 0
 
     ;; [trace]
-    pin trace_q = [ dots=dots, progress=progress,
-                 moves=\{ moves }, count=\{ count }, type=\{ type } ]
+    pin trace_q = spawn Traced([ dots=dots, progress=progress,
+                 moves=\{ moves }, count=\{ count }, kind=\{ kind } ])
     set :out Trace.q = trace_q              ;; Tracer reads it while the screen lasts
     ;; [/trace]
 
@@ -158,10 +158,10 @@ task Play () {
         loop _, t in dots {
             val e = t.pub.s
             if e.alive && !e.selected && contains(t.pub.b, px, py) {
-                if type == -1 {
-                    set type = e.frame
+                if kind == -1 {
+                    set kind = e.frame
                 }
-                if (type == e.frame) && in_range(e) {
+                if (kind == e.frame) && in_range(e) {
                     select(e)
                 } else {
                     unselect_all()
@@ -271,7 +271,7 @@ task Play () {
             unselect_all()
         }
         until moves == 20
-        set count, type = (0, -1)
+        set count, kind = (0, -1)
         set pos_i, pos_j = (-1, -1)
         await Wait(300)                     ;; next_time: now > the release + 300
         if !pointer_down() {
@@ -298,7 +298,7 @@ func trace (p) {
         }
     }
     tostring(f) ++ " Play " ++ tostring(score) ++ " " ++ tostring(p.moves()) ++ " " ++
-        tostring(p.count()) ++ " " ++ tostring(p.type()) ++ " " ++
+        tostring(p.count()) ++ " " ++ tostring(p.kind()) ++ " " ++
         eng.fixed(prop_get(p.progress, "width"), 2) ++ " " ++ tostring(n) ++ " " ++
         tostring(fr) ++ " " ++ eng.fixed(sy, 2) ++ " " ++ eng.fixed(sc / 1000, 3)
 }

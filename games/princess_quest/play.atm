@@ -27,7 +27,7 @@ func level_of (s) {
 }
 
 task Play () {
-    pin phys = Physics_screen()         ;; the bodies of the screen (Physics)
+    pin phys = spawn Physics_screen()         ;; the bodies of the screen (Physics)
     set :out Physics.scr = phys
     input_reset()
     set Physics.x, Physics.y, Physics.w, Physics.h = (0, -100000, W, H + 100000)   ;; world.setBounds
@@ -85,9 +85,9 @@ task Play () {
     set princess.ax, princess.ay = (0.5, 1)
     set princess.alive = true
     val gb = Body(do {
-        val ground = Sprite(IMG_GROUND, 0, H - 56)
-        set ground.sx, ground.sy = (15, 1)
-        ground
+        val sp = Sprite(IMG_GROUND, 0, H - 56)
+        set sp.sx, sp.sy = (15, 1)
+        sp
     }, :ground)
     val ground = gb.spr
     set gb.immovable = true
@@ -101,9 +101,9 @@ task Play () {
     pin tweens = tasks()
 
     ;; [trace]
-    pin trace_q = [ princess=princess, pb=pb, platforms=platforms, hearts=hearts,
+    pin trace_q = spawn Traced([ princess=princess, pb=pb, platforms=platforms, hearts=hearts,
                 spikes=spikes, clouds=clouds, emitter=emitter, living=living,
-                next=\{ next_platform }, took=\{ took_heart } ]
+                next=\{ next_platform }, took=\{ took_heart } ])
     set :out Trace.q = trace_q              ;; Tracer reads it while the screen lasts
     ;; [/trace]
 

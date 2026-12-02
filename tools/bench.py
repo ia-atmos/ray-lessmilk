@@ -4,7 +4,7 @@
 #   tools/bench.py [game ...]       all twelve by default
 #
 # For each game, its longest run (tst/<game>/*.run), three times each:
-#   - the port (out/bench/<game>, built by tools/atmos.sh): CPU time of the
+#   - the port (out/bench/<game>, built by the compiler): CPU time of the
 #     process (user + system) for the run, minus that of the same run cut to
 #     one frame (the loading), per frame; and its peak memory (maxrss);
 #   - the original (tools/original/run.js with BENCH=1): CPU time of the
@@ -81,7 +81,7 @@ def main ():
         frames = int(r['FRAMES'])
         n = open('tst/%s/N' % g).read().strip()
         bot = None              # a run made by a bot has its input in INPUT
-        if subprocess.run(['tools/atmos.sh', 'games/%s/main.atm' % g, OUT + '/' + g]).returncode != 0:
+        if subprocess.run(['ext/ceu-atmos/atmos', '--emit=exe:' + OUT + '/' + g, 'games/%s/main' % g]).returncode != 0:
             sys.exit('bench: %s does not build' % g)
         res = {}
         for nodraw in (False, True):

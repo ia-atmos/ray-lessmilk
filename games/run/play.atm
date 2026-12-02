@@ -5,7 +5,7 @@ pin IMG_PLAYER = eng.image(A ++ "images/player.png", 20, 24)
 val SND_HIT = eng.sound(A ++ "sounds/hit.wav")
 
 task Play () {
-    pin phys = Physics_screen()         ;; the bodies of the screen (Physics)
+    pin phys = spawn Physics_screen()         ;; the bodies of the screen (Physics)
     set :out Physics.scr = phys
     pin keys = Cursor()
     val body = Body(Sprite(IMG_PLAYER, W/2, H/2), :player)
@@ -93,14 +93,14 @@ func trace () {
     val f = ray.frame()
     if screen == "Play" {
         var n, sx, sy = (0, 0, 0)
-        loop _, b in Physics.scr.bodies {
+        loop _, b in Physics.scr.pub.bodies {
             if b.group == :enemy {
                 set n += 1
                 set sx += b.spr.x
                 set sy += b.spr.y
             }
         }
-        val p = Physics.scr.bodies@0
+        val p = Physics.scr.pub.bodies@0
         tostring(f) ++ " Play " ++ tostring(score) ++ " " ++
             eng.fixed(p.spr.x, 2) ++ " " ++ eng.fixed(p.spr.y, 2) ++ " " ++
             tostring(n) ++ " " ++ eng.fixed(sx, 2) ++ " " ++ eng.fixed(sy, 2)

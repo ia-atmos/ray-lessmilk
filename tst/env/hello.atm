@@ -1,7 +1,7 @@
 ;; The environment builds and runs with no screen: a window of the size of
 ;; Run!, its background, a text, and a second.
 
-include "../../env/ray.atm"
+
 
 ray.window [title="hello", width=350, height=350]
 

@@ -2,7 +2,7 @@
 
 A port of the twelve games of Thomas Palef's challenge "12 games in 12 weeks"
 ([lessmilk.com][lessmilk], 2014, JavaScript over Phaser 1.1.3) to
-[Atmos][atmos], over [raylib][raylib], through the environment `raylib.atm` of
+[Atmos][atmos], over [raylib][raylib], through the environment
 [ia-atmos/env-ray][rlatm].
 
 The goal is a study: every state of Phaser, every tween chained by callbacks,
@@ -47,9 +47,8 @@ same frames, with the same seed and the same input.
 
 ```sh
 tools/setup.sh                              # ext/: the compiler, raylib, the originals
-tools/atmos.sh games/run/main.atm out/run   # builds a game
-out/run                                     # runs it with no screen (the tests)
-tools/play.sh 1                             # plays it in a window (DESKTOP=1 tools/setup.sh first)
+ext/ceu-atmos/atmos games/run/main         # builds and runs a game (games/run/main.cfg: env-ray)
+ext/ceu-atmos/atmos --emit=exe:out/run games/run/main   # only builds it
 tst/run.sh                                  # the tests, with no screen (ASAN=1 too)
 tools/compare.sh run play                   # a run on the original and on the port
 ```

@@ -9,7 +9,6 @@
 
 cd "$(dirname "$0")/.."
 ROOT=$(pwd)
-RL="$ROOT/ext/raylib"
 
 # the twelve, by their number on the site (tst/<game>/N)
 list () {
@@ -30,17 +29,9 @@ game=$(list | while read n g; do
 done)
 [ -n "$game" ] || { echo "play: no game $1 (tools/play.sh lists them)" >&2; exit 1; }
 
-LIB="$RL/build-desktop/libraylib.a"
-[ -f "$LIB" ] || { echo "play: no raylib for the desktop: DESKTOP=1 tools/setup.sh" >&2; exit 1; }
-
-OUT="$ROOT/out/play"
-mkdir -p "$OUT"
-# rebuild when a source of the game, of lib/ or of env/ is newer
-if [ ! -x "$OUT/$game" ] || [ -n "$(find games/$game lib env -newer "$OUT/$game" -type f | head -1)" ]; then
-    ATMOS_HOME="$ROOT/ext/ceu-atmos" \
-    ATMOS_CFLAGS="-O2 -I$RL/src -I$RL/examples/shapes" \
-    ATMOS_LDFLAGS="$LIB -lm -lpthread -ldl -lX11" \
-        "$ROOT/ext/ceu-atmos/atmos" -o "$OUT/$game" games/$game/main.atm \
-        || { echo "play: $game does not build" >&2; exit 1; }
-fi
-exec "$OUT/$game"
+# A window needs raylib built for the desktop, and the environment of every
+# game (games/<game>/main.cfg names ext/env-ray) links the raylib with no
+# screen of its env.cfg: until env-ray offers a build for a desktop, the
+# games run with no screen only (tst/run.sh).
+echo "play: no build for a window yet (env-ray: raylib for the desktop)" >&2
+exit 1
