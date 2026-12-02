@@ -68,6 +68,17 @@ tables above were given before the rule and stay as they are.
 
 ## Settled
 
+- The include plan, step 1 (2026-12-02, the author: "pode fazer um jogo de
+  cada vez?", the plan of atmos-lang): env-ray by the .cfg of each program
+  (`games/<game>/main.cfg`, `tst/env/<test>.cfg`), no copy of the
+  environment (`env/` gone), no `tools/atmos.sh`, the new command line
+  (`atmos --emit=exe:<out> <program>`, `--debug=asan`), compiler lang
+  8b7ae90, env-ray 1135b17. `set :out` refers to tasks and pools only: the
+  physics of a screen and its trace are small tasks, the tweens a mark and
+  `:tween.step` again. The 36 tests pass, plain and with ASAN.
+  `tools/play.sh` waits for a build of env-ray for a desktop. Next: step 2,
+  the modules (`import`), a game at a time.
+
 - The compiler at ae8ca73 and 95946fe (2026-11-23: the end of a block is no
   longer an event): the 36 tests pass, traces identical.
 
