@@ -4,7 +4,7 @@
 ;; frame 5), in frame 7; started after the end of another (in the pass of
 ;; the tweens), in the next frame.
 
-include "../../lib/game.atm"
+include "../../lib/all.atm"
 
 ray.window [title="motion", width=100, height=100]
 spawn Game(100, 100)

@@ -2,7 +2,7 @@
 ;; harness of the originals), a sheet drawn with rotation, scale and alpha,
 ;; and text anchored and aligned.
 
-include "../../lib/engine.atm"
+include "../../lib/all.atm"
 
 ray.window [title="engine", width=350, height=350]
 

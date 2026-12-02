@@ -18,6 +18,16 @@
 ;; With a vector of images (makeParticles of several keys), the image of each
 ;; of the `max` particles is drawn from game.rnd when the emitter is made, as
 ;; Phaser does; a particle takes the first slot that is free, and its image.
+
+val lib_engine = import "engine.atm"
+val eng = (lib_engine.eng)
+val lib_world = import "world.atm"
+val Physics = (lib_world.Physics)
+val lib_sprite = import "sprite.atm"
+val Sprite, sprite_draw = (lib_sprite.Sprite, lib_sprite.sprite_draw)
+val lib_physics = import "physics.atm"
+val Body, body_remove, body_reset = (lib_physics.Body, lib_physics.body_remove, lib_physics.body_reset)
+
 func Emitter (img, max) {
     val many = (img ?? :table) && !(img ?? :Image)
     val keys = []
@@ -141,3 +151,6 @@ func emitter_draw (e) {
         sprite_draw(s)
     }
 }
+
+;; what the other files see of this module
+[Emitter=Emitter, emitter_start=emitter_start, Particle=Particle, Emitter_run=Emitter_run, emitter_draw=emitter_draw]

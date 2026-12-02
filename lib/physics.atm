@@ -28,6 +28,11 @@
 ;; Out of bounds: `in_world(spr)` tests the bounds of the sprite as drawn in
 ;; the last frame, rotated, against the world, as Sprite.updateBounds does.
 
+val lib_world = import "world.atm"
+val Camera, Physics = (lib_world.Camera, lib_world.Physics)
+val lib_sprite = import "sprite.atm"
+val Sprite, angle_get, angle_set, sprite_draw = (lib_sprite.Sprite, lib_sprite.angle_get, lib_sprite.angle_set, lib_sprite.sprite_draw)
+
 ```:prelude.c
 // the transform of Pixi in 32-bit floats: behaviour, not form (doc/relaxed.md):
 // with double, three runs change what happens (collisions at an edge)
@@ -135,17 +140,7 @@ task Physics_screen () {
     set pub = [ bodies=[], qt=nil, inputs=[] ]
     await false
 }
-pin PHS_NONE = [ bodies=[], qt=nil, inputs=[] ]    ;; no screen: nothing
-pin Physics = [
-    x = 0, y = 0,           ;; the world: (x, y, w, h) (world.setBounds)
-    w = 0, h = 0,
-    elapsed = 0,            ;; game.time.elapsed, in ms
-    dt = 0,                 ;; game.time.physicsElapsed, in seconds
-    gx = 0, gy = 0,         ;; game.physics.gravity
-    scr = nil,              ;; of the screen, which owns them (`set :out`):
-                            ;; its bodies, in the order they were created,
-                            ;; and the quadtree of the frame
-]
+val PHS_NONE = [ bodies=[], qt=nil, inputs=[] ]    ;; no screen: nothing
 
 ;; the pub of the task of the screen, or PHS_NONE when there is none (the
 ;; place keeps the task of the screen that ended: it is dead)
@@ -154,35 +149,6 @@ func phs () {
     if t && !(t ?? :xtask.dead) => t.pub => PHS_NONE
 }
 
-;; camera.x and camera.y set (Camera in lib/sprite.atm): kept in the bounds of
-;; the world (Camera.checkBounds, with view.floor()), as the setter does
-func camera_set (k, v) {
-    set Camera@k = v
-    if Camera.v2 {
-        ;; Phaser 2: Camera.checkBounds
-        if Camera.x <= Physics.x { set Camera.x = Physics.x }
-        if (Camera.x + Camera.w) >= (Physics.x + Physics.w) { set Camera.x = (Physics.x + Physics.w) - Camera.w }
-        if Camera.y <= Physics.y { set Camera.y = Physics.y }
-        if (Camera.y + Camera.h) >= (Physics.y + Physics.h) { set Camera.y = (Physics.y + Physics.h) - Camera.h }
-        set Camera.x = math.floor(Camera.x)
-        set Camera.y = math.floor(Camera.y)
-        return nil
-    }
-    if Camera.x < Physics.x {
-        set Camera.x = Physics.x
-    }
-    if Camera.x > ((Physics.x + Physics.w) - Camera.w) {
-        set Camera.x = ((Physics.x + Physics.w) - Camera.w) + 1
-    }
-    if Camera.y < Physics.y {
-        set Camera.y = Physics.y
-    }
-    if Camera.y > ((Physics.y + Physics.h) - Camera.h) {
-        set Camera.y = ((Physics.y + Physics.h) - Camera.h) + 1
-    }
-    set Camera.x = math.floor(Camera.x)
-    set Camera.y = math.floor(Camera.y)
-}
 
 ;; a 32-bit float, as the transforms of Pixi keep positions
 func f32 (x) {
@@ -767,3 +733,6 @@ func sprite_local (s, px, py) {
     val ly = `:number.float ({ double o[2]; phs_local(a_dbl($dx), a_dbl($dy), a_dbl($r), a_dbl($sx), a_dbl($sy), a_dbl($fw), a_dbl($fh), a_dbl($ax), a_dbl($ay), a_dbl($px), a_dbl($py), o); o[1]; })`
     (lx, ly)
 }
+
+;; what the other files see of this module
+[Physics_screen=Physics_screen, PHS_NONE=PHS_NONE, phs=phs, f32=f32, drawn_scale=drawn_scale, sprite_drawn=sprite_drawn, Body=Body, body_remove=body_remove, body_set_size=body_set_size, body_reset=body_reset, compute_velocity=compute_velocity, update_motion=update_motion, physics_pre=physics_pre, physics_post=physics_post, physics_draw=physics_draw, sprite_reset=sprite_reset, sprite_kill=sprite_kill, qt_node=qt_node, qt_clear=qt_clear, qt_index=qt_index, qt_split=qt_split, qt_insert=qt_insert, qt_retrieve=qt_retrieve, overlap=overlap, overlap_list=overlap_list, overlap_any=overlap_any, separate_axis=separate_axis, collide=collide, sprite_corners=sprite_corners, sprite_bounds=sprite_bounds, in_world=in_world, collide_group=collide_group, Group=Group, group_remove=group_remove, group_first_dead=group_first_dead, group_living=group_living, group_draw=group_draw, group_first_not_alive=group_first_not_alive, sprite_local=sprite_local]

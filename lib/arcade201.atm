@@ -16,6 +16,16 @@
 ;; enabled: a scale of the sprite later does not change it.
 
 ;; physics.arcade.enable: a body of the size of the frame
+
+val lib_world = import "world.atm"
+val Camera, Physics = (lib_world.Camera, lib_world.Physics)
+val lib_sprite = import "sprite.atm"
+val sprite_update = (lib_sprite.sprite_update)
+val lib_physics = import "physics.atm"
+val qt_insert, qt_node, qt_retrieve = (lib_physics.qt_insert, lib_physics.qt_node, lib_physics.qt_retrieve)
+val lib_arcade116 = import "arcade116.atm"
+val NO_FACES = (lib_arcade116.NO_FACES)
+
 func body201 (s) {
     set s.body = [
         sw = s.img.fw, sh = s.img.fh,           ;; sourceWidth, sourceHeight
@@ -428,3 +438,6 @@ func tiles201_collide (m, s) {
         set wy += 1
     }
 }
+
+;; what the other files see of this module
+[body201=body201, sprite_reset201=sprite_reset201, body201_pre=body201_pre, scene_pre201=scene_pre201, body201_post=body201_post, scene_post201=scene_post201, body201_meet=body201_meet, separate201_y=separate201_y, separate201_x=separate201_x, group201=group201, collide201=collide201, overlap201=overlap201, group201_sprite=group201_sprite, Tilemap201=Tilemap201, map201_at=map201_at, map201_collides=map201_collides, map201_collision=map201_collision, tile201_meet=tile201_meet, tile201_x=tile201_x, tile201_y=tile201_y, tile201_separate=tile201_separate, tiles201_collide=tiles201_collide]

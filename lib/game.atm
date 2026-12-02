@@ -17,24 +17,27 @@
 ;; comparison with the clock of Phaser, in :update, as
 ;; `if (game.time.now > this.time)` was in an update.
 
-include "engine.atm"
-include "motion.atm"
-include "sprite.atm"
-include "physics.atm"
-include "particles.atm"
-include "input.atm"
-include "scene.atm"
-include "arcade116.atm"
-include "arcade201.atm"
 
 ;; Phaser 1.1.3, when it boots, seeds game.rnd with one draw of Math.random:
 ;; new Phaser.RandomDataGenerator([(Date.now() * Math.random()).toString()]),
 ;; with the clock of the harness at 1000
+
+val lib_engine = import "engine.atm"
+val eng = (lib_engine.eng)
+val lib_world = import "world.atm"
+val Camera, Physics = (lib_world.Camera, lib_world.Physics)
+val lib_motion = import "motion.atm"
+val Tweens, tweens_pass = (lib_motion.Tweens, lib_motion.tweens_pass)
+val lib_physics = import "physics.atm"
+val physics_draw, physics_post, physics_pre = (lib_physics.physics_draw, lib_physics.physics_post, lib_physics.physics_pre)
+val lib_input = import "input.atm"
+val Input_run = (lib_input.Input_run)
+
 eng.rnd_sow(eng.tostring(1000 * eng.random()))
 
 ;; Keys: the frame of the last press of each key (an :key.dn before
 ;; frame f is a keydown before the update of frame f)
-pin Keys = [ frame = 0, pressed = [] ]
+val Keys = [ frame = 0, pressed = [] ]
 
 ;; Cursor(): the keys of a state, as game.input.keyboard.createCursorKeys():
 ;; new keys, which are up until pressed after they were created. A key held
@@ -54,7 +57,7 @@ func cursor_down (c, k) {
 ;; all keys up, the pointer up, the camera at 0. A key or a button held from
 ;; the state before counts again only once pressed again. A screen of a port
 ;; calls input_reset() when it starts, as a state does.
-pin Input = [ reset = -1, mouse = -1 ]
+val Input = [ reset = -1, mouse = -1 ]
 
 func input_reset () {
     set Input.reset = Keys.frame
@@ -192,7 +195,7 @@ task Game (w, h, ver) {
 ;;
 ;;      pin trace_q = spawn Traced([ player=player, score=\{ score } ])
 ;;      set :out Trace.q = trace_q
-pin Trace = [ q = nil ]
+val Trace = [ q = nil ]
 
 task Traced (q) {
     set pub = q
@@ -208,3 +211,6 @@ task Tracer (f) {
     }
 }
 ;; [/trace]
+
+;; what the other files see of this module
+[Keys=Keys, Cursor=Cursor, cursor_down=cursor_down, Input=Input, input_reset=input_reset, key_down=key_down, pointer_down=pointer_down, Wait=Wait, Every=Every, Game=Game, Trace=Trace, Traced=Traced, Tracer=Tracer]

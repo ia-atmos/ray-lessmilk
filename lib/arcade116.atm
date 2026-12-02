@@ -16,7 +16,13 @@
 
 ;; the world: gravity, and its walls (setBoundsToWorld), and the response
 ;; of SAT, which some calls do not clear
-pin Arcade6 = [
+
+val lib_world = import "world.atm"
+val Camera, Physics = (lib_world.Camera, lib_world.Physics)
+val lib_physics = import "physics.atm"
+val overlap, qt_insert, qt_node, qt_retrieve = (lib_physics.overlap, lib_physics.qt_insert, lib_physics.qt_node, lib_physics.qt_retrieve)
+
+val Arcade6 = [
     gx = 0, gy = 0,
     walls = [],                 ;; left, right, top, bottom
     r = [ overlap = 0, nx = 0, ny = 0, ain = true, bin = true, vx = 0, vy = 0 ],
@@ -506,7 +512,7 @@ func map6_tiles (m, x0, y0, w0, h0) {
 }
 
 ;; the faces of a tile that does not collide (Tile of Phaser: all false)
-pin NO_FACES = [ top=false, bottom=false, left=false, right=false ]
+val NO_FACES = [ top=false, bottom=false, left=false, right=false ]
 
 ;; separateTile and processTileSeparation: the callback of the index first
 ;; (it may move the body); then the body, moving toward a face of the tile
@@ -590,3 +596,6 @@ func tiles6_collide (m, b, f) {
         }
     }
 }
+
+;; what the other files see of this module
+[Arcade6=Arcade6, poly6=poly6, box6=box6, poly6_scale=poly6_scale, sat6_clear=sat6_clear, sat6_flatten=sat6_flatten, sat6_axis=sat6_axis, sat6_test=sat6_test, walls6=walls6, Body6=Body6, sprite_w6=sprite_w6, sprite_h6=sprite_h6, body6_bounds=body6_bounds, body6_check_blocked=body6_check_blocked, body6_scale=body6_scale, body6_walls=body6_walls, body6_up_force=body6_up_force, body6_down_force=body6_down_force, body6_rebound=body6_rebound, body6_integrate=body6_integrate, body6_pre=body6_pre, body6_post=body6_post, body6_reset=body6_reset, overlap6=overlap6, Tilemap6=Tilemap6, map6_at=map6_at, map6_collides=map6_collides, map6_collision=map6_collision, map6_tiles=map6_tiles, NO_FACES=NO_FACES, tile6_separate=tile6_separate, tiles6_collide=tiles6_collide]

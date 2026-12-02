@@ -5,7 +5,7 @@
 ;; Click a side of a box to push it; it slides until a wall, a hole, or out
 ;; of the board. Fill all the holes of each level.
 
-include "../../lib/game.atm"
+include "../../lib/all.atm"
 
 val W, H = (500, 400)
 val BG = 0x1ABC9CFF

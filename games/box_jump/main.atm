@@ -6,7 +6,7 @@
 ;; that touches it sends it back to the start of the level. Play ends after
 ;; the last level, and End shows the deaths.
 
-include "../../lib/game.atm"
+include "../../lib/all.atm"
 
 val W, H = (600, 200)
 val BG = 0x9B59B6FF

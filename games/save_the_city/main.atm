@@ -6,7 +6,7 @@
 ;; the second sentence on, the bomb falls; when it reaches the city, the
 ;; city is gone, and a button plays again.
 
-include "../../lib/game.atm"
+include "../../lib/all.atm"
 
 val W, H = (500, 500)
 val BG = 0xE67E22FF

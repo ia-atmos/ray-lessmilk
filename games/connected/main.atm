@@ -5,7 +5,7 @@
 ;; Connect dots of the same color with the mouse; twenty moves; the more
 ;; dots in a move, the more each is worth.
 
-include "../../lib/game.atm"
+include "../../lib/all.atm"
 
 val W, H = (400, 500)
 val BG = 0xECF0F1FF

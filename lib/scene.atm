@@ -15,6 +15,15 @@
 ;; (:Text). Each has its worldTransform `wt`, the matrix of the last render,
 ;; which the bodies read, as in Phaser.
 
+val lib_engine = import "engine.atm"
+val eng = (lib_engine.eng)
+val lib_world = import "world.atm"
+val Camera, Physics, World = (lib_world.Camera, lib_world.Physics, lib_world.World)
+val lib_sprite = import "sprite.atm"
+val text_m = (lib_sprite.text_m)
+val lib_physics = import "physics.atm"
+val qt_insert, qt_node, qt_retrieve = (lib_physics.qt_insert, lib_physics.qt_node, lib_physics.qt_retrieve)
+
 func wt_new () {
     [ a=1, b=0, c=0, d=1, tx=0, ty=0 ]
 }
@@ -123,13 +132,6 @@ func scene_transform (g) {
     node_transform(g, world)
 }
 
-;; a text with its anchor at the origin, under the matrix m (as eng.draw_m)
-func text_m (s, m, size, color, ax, ay, align, alpha, font) {
-    val a, b, c, d, tx, ty = (m.a, m.b, m.c, m.d, m.tx, m.ty)
-    `eng_push_m(a_dbl($a), a_dbl($b), a_dbl($c), a_dbl($d), a_dbl($tx), a_dbl($ty));`
-    eng.text(s, 0, 0, size, color, ax, ay, align, alpha, font)
-    `rlPopMatrix();`
-}
 
 ;; the tree, in order, each node with its worldTransform
 func scene_draw (n, alpha) {
@@ -193,3 +195,6 @@ func in_camera (s) {
         !(((cx + cw) < x0) || ((cy + ch) < y0) || (cx > (x0 + bw)) || (cy > (y0 + bh)))
     }
 }
+
+;; what the other files see of this module
+[wt_new=wt_new, Group2=Group2, node_add=node_add, body2=body2, sprite_reset2=sprite_reset2, scene_pre=scene_pre, node_transform=node_transform, scene_transform=scene_transform, scene_draw=scene_draw, overlap2=overlap2, in_camera=in_camera]

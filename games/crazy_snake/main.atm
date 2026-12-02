@@ -4,7 +4,7 @@
 ;; A snake eats coins on a board; every five coins the board turns, shrinks,
 ;; stretches or moves, and from fifty on it turns for good.
 
-include "../../lib/game.atm"
+include "../../lib/all.atm"
 
 val W, H = (500, 500)
 val A = "assets/12/"

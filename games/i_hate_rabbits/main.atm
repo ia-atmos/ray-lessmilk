@@ -6,7 +6,7 @@
 ;; circle, and SPACE makes the next one jump over the bad one. Nine levels,
 ;; one per turn; then the rabbits saved.
 
-include "../../lib/game.atm"
+include "../../lib/all.atm"
 
 val W, H = (450, 450)
 val BG = 0x2ECC71FF

@@ -7,7 +7,7 @@
 ;;
 ;;      tools/atmos.sh games/run/main.atm out/run && out/run    (from the root)
 
-include "../../lib/game.atm"
+include "../../lib/all.atm"
 
 val W, H = (350, 350)
 val BG = 0x34495EFF

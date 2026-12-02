@@ -5,7 +5,7 @@
 ;; The player moves at the bottom and fires up; enemies and bullets fall;
 ;; a bonus adds fires. Three lives; then the score, and UP plays again.
 
-include "../../lib/game.atm"
+include "../../lib/all.atm"
 
 val W, H = (300, 500)
 val BG = 0x2980B9FF

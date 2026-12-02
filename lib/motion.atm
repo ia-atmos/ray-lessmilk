@@ -35,12 +35,18 @@
 ;;      }
 
 ;; the list of tweens, and the tweens added in this pass
-pin Tweens = [ list = [], add = [] ]
+
+val lib_engine = import "engine.atm"
+val eng = (lib_engine.eng)
+val lib_sprite = import "sprite.atm"
+val prop_get, prop_set = (lib_sprite.prop_get, lib_sprite.prop_set)
+
+val Tweens = [ list = [], add = [] ]
 
 ;; The easings that the originals use. The same formulas are in reasings.h of
 ;; raylib, but in 32-bit floats: here they are in doubles, as in JavaScript,
 ;; so that the positions are the same as the originals'.
-pin Ease = [
+val Ease = [
     ;; Phaser.Easing.Linear.None, the default of a tween
     linear = func (k) {
         k
@@ -126,3 +132,6 @@ func tweens_pass () {
     }
     vector.clear(Tweens.add)
 }
+
+;; what the other files see of this module
+[Tweens=Tweens, Ease=Ease, Motion=Motion, tweens_pass=tweens_pass]

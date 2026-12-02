@@ -1,0 +1,57 @@
+;; The state of the world that the modules share: the camera, the alpha of
+;; the world, the bounds of the world and the time of the physics, and the
+;; setter of the camera, which keeps it in the bounds.
+
+;; game.camera: its view (x, y), integers (lib/physics.atm sets it, as the
+;; setter of Phaser does). The world is drawn at -camera: a sprite is drawn at
+;; its x - camera.x.
+
+
+val Camera = :Camera [ x = 0, y = 0, w = 0, h = 0 ]
+
+;; the alpha of the world (game.world.alpha), which multiplies all
+val World = [ alpha = 1 ]
+
+val Physics = [
+    x = 0, y = 0,           ;; the world: (x, y, w, h) (world.setBounds)
+    w = 0, h = 0,
+    elapsed = 0,            ;; game.time.elapsed, in ms
+    dt = 0,                 ;; game.time.physicsElapsed, in seconds
+    gx = 0, gy = 0,         ;; game.physics.gravity
+    scr = nil,              ;; of the screen, which owns them (`set :out`):
+                            ;; its bodies, in the order they were created,
+                            ;; and the quadtree of the frame
+]
+
+;; camera.x and camera.y set (Camera in lib/sprite.atm): kept in the bounds of
+;; the world (Camera.checkBounds, with view.floor()), as the setter does
+func camera_set (k, v) {
+    set Camera@k = v
+    if Camera.v2 {
+        ;; Phaser 2: Camera.checkBounds
+        if Camera.x <= Physics.x { set Camera.x = Physics.x }
+        if (Camera.x + Camera.w) >= (Physics.x + Physics.w) { set Camera.x = (Physics.x + Physics.w) - Camera.w }
+        if Camera.y <= Physics.y { set Camera.y = Physics.y }
+        if (Camera.y + Camera.h) >= (Physics.y + Physics.h) { set Camera.y = (Physics.y + Physics.h) - Camera.h }
+        set Camera.x = math.floor(Camera.x)
+        set Camera.y = math.floor(Camera.y)
+        return nil
+    }
+    if Camera.x < Physics.x {
+        set Camera.x = Physics.x
+    }
+    if Camera.x > ((Physics.x + Physics.w) - Camera.w) {
+        set Camera.x = ((Physics.x + Physics.w) - Camera.w) + 1
+    }
+    if Camera.y < Physics.y {
+        set Camera.y = Physics.y
+    }
+    if Camera.y > ((Physics.y + Physics.h) - Camera.h) {
+        set Camera.y = ((Physics.y + Physics.h) - Camera.h) + 1
+    }
+    set Camera.x = math.floor(Camera.x)
+    set Camera.y = math.floor(Camera.y)
+}
+
+;; what the other files see of this module
+[Camera=Camera, World=World, Physics=Physics, camera_set=camera_set]

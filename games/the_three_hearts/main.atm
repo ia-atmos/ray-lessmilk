@@ -6,7 +6,7 @@
 ;; and forth, and three hearts end the game. The map is assets/11/levels/
 ;; map.json, as Atmos data (map.atm, tools/map11.py).
 
-include "../../lib/game.atm"
+include "../../lib/all.atm"
 
 val W, H = (480, 400)
 val BG = 0xA9A9A9FF

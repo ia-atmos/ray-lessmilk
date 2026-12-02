@@ -5,7 +5,7 @@
 ;; A platformer of five levels: take all the coins of a level to go to the
 ;; next; the red tiles and the enemies send the player back to the start.
 
-include "../../lib/game.atm"
+include "../../lib/all.atm"
 
 val W, H = (600, 400)
 val BG = 0x00A2FFFF

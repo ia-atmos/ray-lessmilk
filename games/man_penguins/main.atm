@@ -5,7 +5,7 @@
 ;; A platformer on one screen: take the coins, jump on the penguins; a
 ;; penguin that touches the man, or a fall, kills him, and he starts again.
 
-include "../../lib/game.atm"
+include "../../lib/all.atm"
 
 val W, H = (500, 350)
 val BG = 0x1BB7FFFF

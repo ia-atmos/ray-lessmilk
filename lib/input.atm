@@ -14,6 +14,10 @@
 ;; The pointer is over a sprite if it is in its frame, unscaled, in the
 ;; transform drawn in the last frame (getLocalUnmodifiedPosition).
 
+val lib_world = import "world.atm"
+val Physics = (lib_world.Physics)
+val lib_physics = import "physics.atm"
+val phs, sprite_local = (lib_physics.phs, lib_physics.sprite_local)
 
 func input_enable (s) {
     set s.input = [ down = false ]
@@ -72,3 +76,6 @@ task Input_run () {
         }
     }
 }
+
+;; what the other files see of this module
+[input_enable=input_enable, input_of=input_of, input_disable_all=input_disable_all, input_over=input_over, Input_run=Input_run]
