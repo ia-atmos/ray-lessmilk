@@ -13,8 +13,6 @@ val lib_game = import "../../lib/game.atm"
 val Every, Trace, Traced, input_reset, key_down = (lib_game.Every, lib_game.Trace, lib_game.Traced, lib_game.input_reset, lib_game.key_down)
 val common = import "common.atm"
 val W, H, A, G = (common.W, common.H, common.A, common.G)
-val menu_ = import "menu.atm"
-val over = (menu_.over)
 
 pin IMG_PLAYER = eng.image(A ++ "images/player.png")
 pin IMG_COIN   = eng.image(A ++ "images/coin.png")

@@ -71,4 +71,4 @@ task Menu () {
 }
 
 ;; what the other files of the game use of this one
-[over=over, Swing=Swing, Menu=Menu]
+[Swing=Swing, Menu=Menu]

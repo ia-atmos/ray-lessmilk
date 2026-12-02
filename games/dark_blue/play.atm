@@ -20,8 +20,6 @@ val common = import "common.atm"
 val W, H, BG, A, G = (common.W, common.H, common.BG, common.A, common.G)
 val levels_ = import "levels.atm"
 val LEVELS = (levels_.LEVELS)
-val menu_ = import "menu.atm"
-val over = (menu_.over)
 
 pin IMG_PLAYER = eng.image(A ++ "images/player3.png", 24, 30)
 pin IMG_COIN   = eng.image(A ++ "images/coin.png")
