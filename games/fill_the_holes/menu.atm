@@ -1,6 +1,23 @@
 ;; Menu: a box in the middle; a click on one of its sides pushes it; when it
 ;; leaves the world, the game starts.
 
+val lib_engine = import "../../lib/engine.atm"
+val eng = (lib_engine.eng)
+val lib_world = import "../../lib/world.atm"
+val Physics = (lib_world.Physics)
+val lib_sprite = import "../../lib/sprite.atm"
+val Sprite, Text, sprite_draw, text_draw = (lib_sprite.Sprite, lib_sprite.Text, lib_sprite.sprite_draw, lib_sprite.text_draw)
+val lib_motion = import "../../lib/motion.atm"
+val Motion = (lib_motion.Motion)
+val lib_physics = import "../../lib/physics.atm"
+val Body, Physics_screen, sprite_corners = (lib_physics.Body, lib_physics.Physics_screen, lib_physics.sprite_corners)
+val lib_input = import "../../lib/input.atm"
+val input_enable, input_of = (lib_input.input_enable, lib_input.input_of)
+val lib_game = import "../../lib/game.atm"
+val input_reset = (lib_game.input_reset)
+val common = import "common.atm"
+val W, H, BG, A = (common.W, common.H, common.BG, common.A)
+
 pin IMG_WALL   = eng.image(A ++ "images/wall.png")
 pin IMG_BOX    = eng.image(A ++ "images/box.png")
 pin IMG_HOLE   = eng.image(A ++ "images/hole.png")
@@ -77,3 +94,6 @@ task Menu () {
     ;; events.onOutOfBounds: the game starts there, in world.update
     await :particles until box.left_world
 }
+
+;; what the other files of the game use of this one
+[IMG_WALL=IMG_WALL, IMG_BOX=IMG_BOX, IMG_HOLE=IMG_HOLE, push_box=push_box, Pulse=Pulse, Menu=Menu]

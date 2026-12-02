@@ -1,11 +1,26 @@
 ;; End: the clicks of the whole game; boxes, holes, and walls fall.
 
+val lib_world = import "../../lib/world.atm"
+val Physics = (lib_world.Physics)
+val lib_sprite = import "../../lib/sprite.atm"
+val Text, text_draw = (lib_sprite.Text, lib_sprite.text_draw)
+val lib_physics = import "../../lib/physics.atm"
+val Physics_screen = (lib_physics.Physics_screen)
+val lib_particles = import "../../lib/particles.atm"
+val Emitter, Emitter_run, emitter_draw, emitter_start = (lib_particles.Emitter, lib_particles.Emitter_run, lib_particles.emitter_draw, lib_particles.emitter_start)
+val lib_game = import "../../lib/game.atm"
+val input_reset = (lib_game.input_reset)
+val common = import "common.atm"
+val W, H, BG, G = (common.W, common.H, common.BG, common.G)
+val menu_ = import "menu.atm"
+val IMG_BOX, IMG_HOLE, IMG_WALL, Pulse = (menu_.IMG_BOX, menu_.IMG_HOLE, menu_.IMG_WALL, menu_.Pulse)
+
 task End () {
     pin phys = spawn Physics_screen()         ;; the bodies of the screen (Physics)
     set :out Physics.scr = phys
     input_reset()
     pin l1 = Text(W/2, (H/2) - 20, "you won! :-D", 30)
-    pin l2 = Text(W/2, (H/2) + 20, "you clicked " ++ tostring(user_clicks) ++ " times during the game", 20)
+    pin l2 = Text(W/2, (H/2) + 20, "you clicked " ++ tostring(G.user_clicks) ++ " times during the game", 20)
     loop _, t in [l1, l2] {
         set t.ax, t.ay = (0.5, 0.5)
     }
@@ -22,3 +37,6 @@ task End () {
         emitter_draw(emitter)
     }
 }
+
+;; what the other files of the game use of this one
+[End=End]

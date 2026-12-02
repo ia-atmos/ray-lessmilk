@@ -1,6 +1,7 @@
 ;; The levels and their explanations, from levels.js of the original: a
 ;; hole (1), a box (2), or a wall (3), in a grid of 9 x 6.
 
+
 pin MAP = [
     [
         [0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -143,3 +144,6 @@ pin TEXT = [
     "and more!",
     "do you want to give up now?",
 ]
+
+;; what the other files of the game use of this one
+[MAP=MAP, TEXT=TEXT]

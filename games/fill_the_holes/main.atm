@@ -5,26 +5,18 @@
 ;; Click a side of a box to push it; it slides until a wall, a hole, or out
 ;; of the board. Fill all the holes of each level.
 
-include "../../lib/all.atm"
-
-val W, H = (500, 400)
-val BG = 0x1ABC9CFF
-val A = "assets/5/"
-val TILE = 50
-val OX, OY = (25, 50)
-
-var user_clicks = 0         ;; the global of the original
-
-;; [trace]
-var screen = "Menu"
-;; [/trace]
+val lib_game = import "../../lib/game.atm"
+val Game, Tracer = (lib_game.Game, lib_game.Tracer)
+val common = import "common.atm"
+val W, H, G = (common.W, common.H, common.G)
 
 ray.window [title="Fill the Holes", width=W, height=H]
 
-include "levels.atm"
-include "menu.atm"
-include "play.atm"
-include "end.atm"
+val levels_ = import "levels.atm"
+val menu_ = import "menu.atm"
+val play_ = import "play.atm"
+val end_ = import "end.atm"
+val End, Menu, Play, trace = (end_.End, menu_.Menu, play_.Play, play_.trace)
 
 spawn Game(W, H)
 
@@ -34,10 +26,10 @@ spawn Tracer(trace)
 
 await Menu()
 ;; [trace]
-set screen = "Play"
+set G.screen = "Play"
 ;; [/trace]
 await Play()
 ;; [trace]
-set screen = "End"
+set G.screen = "End"
 ;; [/trace]
 await End()

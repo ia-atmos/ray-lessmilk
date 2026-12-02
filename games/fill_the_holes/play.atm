@@ -1,5 +1,26 @@
 ;; Play: the levels: holes, boxes, and walls from groups of 10, recycled.
 
+val lib_engine = import "../../lib/engine.atm"
+val eng = (lib_engine.eng)
+val lib_world = import "../../lib/world.atm"
+val Physics = (lib_world.Physics)
+val lib_sprite = import "../../lib/sprite.atm"
+val Sprite, Text, sprite_draw, text_draw = (lib_sprite.Sprite, lib_sprite.Text, lib_sprite.sprite_draw, lib_sprite.text_draw)
+val lib_motion = import "../../lib/motion.atm"
+val Ease, Motion = (lib_motion.Ease, lib_motion.Motion)
+val lib_physics = import "../../lib/physics.atm"
+val Body, Group, Physics_screen, collide_group, group_draw, group_first_dead, group_living, overlap_list, sprite_kill, sprite_reset = (lib_physics.Body, lib_physics.Group, lib_physics.Physics_screen, lib_physics.collide_group, lib_physics.group_draw, lib_physics.group_first_dead, lib_physics.group_living, lib_physics.overlap_list, lib_physics.sprite_kill, lib_physics.sprite_reset)
+val lib_input = import "../../lib/input.atm"
+val input_enable, input_of = (lib_input.input_enable, lib_input.input_of)
+val lib_game = import "../../lib/game.atm"
+val Trace, Traced, input_reset = (lib_game.Trace, lib_game.Traced, lib_game.input_reset)
+val common = import "common.atm"
+val W, H, BG, A, TILE, OX, OY, G = (common.W, common.H, common.BG, common.A, common.TILE, common.OX, common.OY, common.G)
+val levels_ = import "levels.atm"
+val MAP, TEXT = (levels_.MAP, levels_.TEXT)
+val menu_ = import "menu.atm"
+val IMG_BOX, IMG_HOLE, IMG_WALL, push_box = (menu_.IMG_BOX, menu_.IMG_HOLE, menu_.IMG_WALL, menu_.push_box)
+
 val SND_HIT  = eng.sound(A ++ "sounds/hit.wav")
 val SND_NEXT = eng.sound(A ++ "sounds/next.wav")
 val SND_MUSIC = eng.sound(A ++ "sounds/music.wav")
@@ -112,7 +133,7 @@ task Play () {
             loop _, x in boxes.slots {
                 if input_of(e) == x.s {
                     loop in x.s.listeners {
-                        set user_clicks += 1
+                        set G.user_clicks += 1
                         if x.s.alive && (x.b.vx == 0) && (x.b.vy == 0) {
                             push_box(x.s, x.b, ray.mouse_x(), ray.mouse_y())
                         }
@@ -126,7 +147,7 @@ task Play () {
     spawn {
         loop e on :input.down {
             if input_of(e) == reset_button {
-                set user_clicks += 1
+                set G.user_clicks += 1
                 clear_level()
                 draw_level()
             }
@@ -195,8 +216,8 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/5.js
 func trace (p) {
     val f = ray.frame()
-    if screen != "Play" {
-        return tostring(f) ++ " " ++ screen ++ " " ++ tostring(user_clicks)
+    if G.screen != "Play" {
+        return tostring(f) ++ " " ++ G.screen ++ " " ++ tostring(G.user_clicks)
     }
     var n, a, sx, sy, sv = (0, 0, 0, 0, 0)
     loop _, x in p.boxes.slots {
@@ -208,10 +229,13 @@ func trace (p) {
             if x.s.alive { set a += 1 }
         }
     }
-    tostring(f) ++ " Play " ++ tostring(user_clicks) ++ " " ++ tostring(p.level()) ++ " " ++
+    tostring(f) ++ " Play " ++ tostring(G.user_clicks) ++ " " ++ tostring(p.level()) ++ " " ++
         tostring(p.holes_to_fill()) ++ " " ++ (if p.timer() != 0 => "1" => "0") ++ " " ++
         tostring(n) ++ " " ++ tostring(a) ++ " " ++ eng.fixed(sx, 2) ++ " " ++ eng.fixed(sy, 2) ++ " " ++
         eng.tostring(sv) ++ " " ++ tostring(#group_living(p.walls)) ++ " " ++
         tostring(#group_living(p.holes)) ++ " " ++ eng.fixed(p.expl.x, 2)
 }
 ;; [/trace]
+
+;; what the other files of the game use of this one
+[Play=Play, trace=trace]
