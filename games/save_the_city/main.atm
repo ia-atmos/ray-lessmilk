@@ -6,18 +6,15 @@
 ;; the second sentence on, the bomb falls; when it reaches the city, the
 ;; city is gone, and a button plays again.
 
-include "../../lib/all.atm"
-
-val W, H = (500, 500)
-val BG = 0xE67E22FF
-val A = "assets/8/"
-
-;; what the trace reads
-pin Save = [ level=0, i=0, score=0, dead=false, letters=0 ]
+val lib_game = import "../../lib/game.atm"
+val Game, Tracer = (lib_game.Game, lib_game.Tracer)
+val common = import "common.atm"
+val W, H = (common.W, common.H)
 
 ray.window [title="Save the City", width=W, height=H]
 
-include "play.atm"
+val play_ = import "play.atm"
+val Play, trace = (play_.Play, play_.trace)
 
 spawn Game(W, H)
 

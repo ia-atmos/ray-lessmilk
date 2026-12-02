@@ -1,5 +1,20 @@
 ;; Play: the sentences, the bomb, and the end of the city.
 
+val lib_engine = import "../../lib/engine.atm"
+val FONT_MONO, eng = (lib_engine.FONT_MONO, lib_engine.eng)
+val lib_world = import "../../lib/world.atm"
+val Physics = (lib_world.Physics)
+val lib_sprite = import "../../lib/sprite.atm"
+val Sprite, Text, sprite_draw, text_draw = (lib_sprite.Sprite, lib_sprite.Text, lib_sprite.sprite_draw, lib_sprite.text_draw)
+val lib_motion = import "../../lib/motion.atm"
+val Motion = (lib_motion.Motion)
+val lib_physics = import "../../lib/physics.atm"
+val Body, Physics_screen, body_remove, sprite_bounds = (lib_physics.Body, lib_physics.Physics_screen, lib_physics.body_remove, lib_physics.sprite_bounds)
+val lib_game = import "../../lib/game.atm"
+val Trace, Traced, input_reset, key_down = (lib_game.Trace, lib_game.Traced, lib_game.input_reset, lib_game.key_down)
+val common = import "common.atm"
+val W, H, BG, A, Save = (common.W, common.H, common.BG, common.A, common.Save)
+
 pin IMG_BOMB      = eng.image(A ++ "images/bomb.png")
 pin IMG_CITY      = eng.image(A ++ "images/city.png", 400, 48)
 pin IMG_EXPLOSION = eng.image(A ++ "images/explosion.png")
@@ -238,3 +253,6 @@ func trace (q) {
         tostring(q.city.frame)
 }
 ;; [/trace]
+
+;; what the other files of the game use of this one
+[Play=Play, trace=trace]
