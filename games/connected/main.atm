@@ -5,25 +5,17 @@
 ;; Connect dots of the same color with the mouse; twenty moves; the more
 ;; dots in a move, the more each is worth.
 
-include "../../lib/all.atm"
-
-val W, H = (400, 500)
-val BG = 0xECF0F1FF
-val INK = 0x2C3E50FF
-val A = "assets/7/"
-
-var score, best_score = (0, 0)      ;; the globals of the original
-var sound = true
-
-;; [trace]
-var screen = "Menu"
-;; [/trace]
+val lib_game = import "../../lib/game.atm"
+val Game, Tracer = (lib_game.Game, lib_game.Tracer)
+val common = import "common.atm"
+val W, H, G = (common.W, common.H, common.G)
 
 ray.window [title="Connected", width=W, height=H]
 
-include "menu.atm"
-include "play.atm"
-include "end.atm"
+val menu_ = import "menu.atm"
+val play_ = import "play.atm"
+val end_ = import "end.atm"
+val End, Menu, Play, trace = (end_.End, menu_.Menu, play_.Play, play_.trace)
 
 spawn Game(W, H)
 
@@ -34,11 +26,11 @@ spawn Tracer(trace)
 await Menu()
 loop {
     ;; [trace]
-    set screen = "Play"
+    set G.screen = "Play"
     ;; [/trace]
     await Play()
     ;; [trace]
-    set screen = "End"
+    set G.screen = "End"
     ;; [/trace]
     await End()
 }

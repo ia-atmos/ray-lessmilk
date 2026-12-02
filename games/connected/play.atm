@@ -1,5 +1,22 @@
 ;; Play: a grid of 6 x 6 dots of four colors, each dot a task.
 
+val lib_engine = import "../../lib/engine.atm"
+val eng = (lib_engine.eng)
+val lib_world = import "../../lib/world.atm"
+val Physics = (lib_world.Physics)
+val lib_sprite = import "../../lib/sprite.atm"
+val Sprite, Text, prop_get, prop_set, sprite_draw, text_draw = (lib_sprite.Sprite, lib_sprite.Text, lib_sprite.prop_get, lib_sprite.prop_set, lib_sprite.sprite_draw, lib_sprite.text_draw)
+val lib_motion = import "../../lib/motion.atm"
+val Motion = (lib_motion.Motion)
+val lib_physics = import "../../lib/physics.atm"
+val Body, Physics_screen, body_remove, body_set_size, sprite_kill, sprite_reset = (lib_physics.Body, lib_physics.Physics_screen, lib_physics.body_remove, lib_physics.body_set_size, lib_physics.sprite_kill, lib_physics.sprite_reset)
+val lib_game = import "../../lib/game.atm"
+val Trace, Traced, Wait, input_reset, pointer_down = (lib_game.Trace, lib_game.Traced, lib_game.Wait, lib_game.input_reset, lib_game.pointer_down)
+val common = import "common.atm"
+val W, H, BG, INK, A, G = (common.W, common.H, common.BG, common.INK, common.A, common.G)
+val menu_ = import "menu.atm"
+val Button, IMG_DOT, SND_COMBO, SND_TAP1, contains, pointer_x, pointer_y = (menu_.Button, menu_.IMG_DOT, menu_.SND_COMBO, menu_.SND_TAP1, menu_.contains, menu_.pointer_x, menu_.pointer_y)
+
 pin IMG_BAR      = eng.image(A ++ "images/bar.png")
 pin IMG_PROGRESS = eng.image(A ++ "images/progress.png")
 pin IMG_TUTO     = eng.image(A ++ "images/tuto.png")
@@ -44,7 +61,7 @@ task Play () {
     var pos_i, pos_j = (-1, -1)
     val offset_x = ((W - (6 * TILE)) / 2) + (TILE / 2)
     val offset_y = 80
-    set score = 0
+    set G.score = 0
 
     ;; [trace]
     pin trace_q = spawn Traced([ dots=dots, progress=progress,
@@ -136,7 +153,7 @@ task Play () {
     }
 
     val func select (d) {
-        if sound {
+        if G.sound {
             ifs {
                 width_bar() <= 3 => eng.play(SND_TAP1, 0.5)
                 width_bar() <= 7 => eng.play(SND_TAP2, 0.7)
@@ -261,11 +278,11 @@ task Play () {
             move_down()
             add_missing()
             ;; update_score_and_labels
-            if sound { eng.play(SND_COMBO, 0.4) }
+            if G.sound { eng.play(SND_COMBO, 0.4) }
             set moves += 1
             set label_moves.s = tostring(moves) ++ "/20"
-            set score += count * multiplier()
-            set label_score.s = tostring(score)
+            set G.score += count * multiplier()
+            set label_score.s = tostring(G.score)
             clear_bar()
         } else {
             unselect_all()
@@ -284,8 +301,8 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/7.js
 func trace (p) {
     val f = ray.frame()
-    if screen != "Play" {
-        return tostring(f) ++ " " ++ screen ++ " " ++ tostring(score)
+    if G.screen != "Play" {
+        return tostring(f) ++ " " ++ G.screen ++ " " ++ tostring(G.score)
     }
     var n, fr, sy, sc = (0, 0, 0, 0)
     loop _, t in p.dots {
@@ -297,9 +314,12 @@ func trace (p) {
             set sc += math.floor((e.sx * 1000) + 0.5)    ;; as trace/7.js
         }
     }
-    tostring(f) ++ " Play " ++ tostring(score) ++ " " ++ tostring(p.moves()) ++ " " ++
+    tostring(f) ++ " Play " ++ tostring(G.score) ++ " " ++ tostring(p.moves()) ++ " " ++
         tostring(p.count()) ++ " " ++ tostring(p.kind()) ++ " " ++
         eng.fixed(prop_get(p.progress, "width"), 2) ++ " " ++ tostring(n) ++ " " ++
         tostring(fr) ++ " " ++ eng.fixed(sy, 2) ++ " " ++ eng.fixed(sc / 1000, 3)
 }
 ;; [/trace]
+
+;; what the other files of the game use of this one
+[Play=Play, trace=trace]

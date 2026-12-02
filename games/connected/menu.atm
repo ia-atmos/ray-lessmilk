@@ -1,5 +1,20 @@
 ;; Menu: connect the two dots to start.
 
+val lib_engine = import "../../lib/engine.atm"
+val eng = (lib_engine.eng)
+val lib_world = import "../../lib/world.atm"
+val Physics = (lib_world.Physics)
+val lib_sprite = import "../../lib/sprite.atm"
+val Sprite, Text, sprite_draw, text_draw = (lib_sprite.Sprite, lib_sprite.Text, lib_sprite.sprite_draw, lib_sprite.text_draw)
+val lib_motion = import "../../lib/motion.atm"
+val Motion = (lib_motion.Motion)
+val lib_physics = import "../../lib/physics.atm"
+val Body, Physics_screen = (lib_physics.Body, lib_physics.Physics_screen)
+val lib_game = import "../../lib/game.atm"
+val input_reset, pointer_down = (lib_game.input_reset, lib_game.pointer_down)
+val common = import "common.atm"
+val W, H, BG, INK, A, G = (common.W, common.H, common.BG, common.INK, common.A, common.G)
+
 pin IMG_DOT   = eng.image(A ++ "images/dot.png", 50, 50)
 pin IMG_SOUND = eng.image(A ++ "images/sound.png", 28, 22)
 val SND_TAP1  = eng.sound(A ++ "sounds/tap1.wav")
@@ -60,7 +75,7 @@ task Menu () {
         loop {
             await Button(snd_btn)
             set snd_btn.frame = if snd_btn.frame == 0 => 1 => 0
-            set sound = snd_btn.frame == 0
+            set G.sound = snd_btn.frame == 0
         }
     }
     spawn {
@@ -79,19 +94,22 @@ task Menu () {
         if pointer_down() {
             if (dot1.frame == 0) && in1 {
                 set dot1.frame += 1
-                if sound { eng.play(SND_TAP1, 0.5) }
+                if G.sound { eng.play(SND_TAP1, 0.5) }
             }
             if (dot2.frame == 0) && in2 {
                 set dot2.frame += 1
-                if sound { eng.play(SND_TAP1, 0.5) }
+                if G.sound { eng.play(SND_TAP1, 0.5) }
             }
         } else {
             if (dot1.frame == 0) || (dot2.frame == 0) {
                 set dot1.frame, dot2.frame = (0, 0)
             } else {
-                if sound { eng.play(SND_COMBO, 0.5) }
+                if G.sound { eng.play(SND_COMBO, 0.5) }
                 break
             }
         }
     }
 }
+
+;; what the other files of the game use of this one
+[IMG_DOT=IMG_DOT, SND_TAP1=SND_TAP1, SND_COMBO=SND_COMBO, pointer_x=pointer_x, pointer_y=pointer_y, contains=contains, Swing=Swing, Button=Button, Menu=Menu]
