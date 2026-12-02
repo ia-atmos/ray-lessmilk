@@ -5,23 +5,17 @@
 ;; The player moves at the bottom and fires up; enemies and bullets fall;
 ;; a bonus adds fires. Three lives; then the score, and UP plays again.
 
-include "../../lib/all.atm"
-
-val W, H = (300, 500)
-val BG = 0x2980B9FF
-val A = "assets/2/"
-
-var score = 0               ;; the global `score` of the original
-
-;; [trace]
-var screen = "Intro"
-;; [/trace]
+val lib_game = import "../../lib/game.atm"
+val Game, Tracer = (lib_game.Game, lib_game.Tracer)
+val common = import "common.atm"
+val W, H, G = (common.W, common.H, common.G)
 
 ray.window [title="Pixel War", width=W, height=H]
 
-include "intro.atm"
-include "play.atm"
-include "over.atm"
+val intro_ = import "intro.atm"
+val play_ = import "play.atm"
+val over_ = import "over.atm"
+val Intro, Over, Play, trace = (intro_.Intro, over_.Over, play_.Play, play_.trace)
 
 spawn Game(W, H)
 
@@ -32,11 +26,11 @@ spawn Tracer(trace)
 await Intro()
 loop {
     ;; [trace]
-    set screen = "Play"
+    set G.screen = "Play"
     ;; [/trace]
     val shown = await Play()
     ;; [trace]
-    set screen = "Over"
+    set G.screen = "Over"
     ;; [/trace]
     await Over(shown)
 }

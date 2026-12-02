@@ -1,0 +1,10 @@
+;; What the files of the game share: the constants of main.atm and the state
+;; of the game (G: the variables that the files read and write).
+
+val W, H = (300, 500)
+val BG = 0x2980B9FF
+val A = "assets/2/"
+
+val G = [ score = 0, screen = "Intro" ]
+
+[W=W, H=H, BG=BG, A=A, G=G]
