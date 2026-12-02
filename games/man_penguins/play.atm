@@ -1,5 +1,20 @@
 ;; Play: the man, the penguins (each a task, 40 at most), the coin, the level.
 
+val lib_engine = import "../../lib/engine.atm"
+val eng = (lib_engine.eng)
+val lib_world = import "../../lib/world.atm"
+val Camera, Physics = (lib_world.Camera, lib_world.Physics)
+val lib_sprite = import "../../lib/sprite.atm"
+val Sprite, Text, sprite_add, sprite_draw, sprite_play, sprite_stop, sprite_update, text_draw = (lib_sprite.Sprite, lib_sprite.Text, lib_sprite.sprite_add, lib_sprite.sprite_draw, lib_sprite.sprite_play, lib_sprite.sprite_stop, lib_sprite.sprite_update, lib_sprite.text_draw)
+val lib_motion = import "../../lib/motion.atm"
+val Motion = (lib_motion.Motion)
+val lib_physics = import "../../lib/physics.atm"
+val Body, Physics_screen, body_remove, collide_group, group_draw, overlap, overlap_list, sprite_corners, sprite_kill, sprite_reset = (lib_physics.Body, lib_physics.Physics_screen, lib_physics.body_remove, lib_physics.collide_group, lib_physics.group_draw, lib_physics.overlap, lib_physics.overlap_list, lib_physics.sprite_corners, lib_physics.sprite_kill, lib_physics.sprite_reset)
+val lib_game = import "../../lib/game.atm"
+val Cursor, Trace, Traced, cursor_down = (lib_game.Cursor, lib_game.Trace, lib_game.Traced, lib_game.cursor_down)
+val common = import "common.atm"
+val W, H, BG, A, G = (common.W, common.H, common.BG, common.A, common.G)
+
 pin IMG_BRICK  = eng.image(A ++ "images/brick.png")
 pin IMG_PLAYER = eng.image(A ++ "images/player.png", 27, 33)
 pin IMG_ENEMY  = eng.image(A ++ "images/enemy.png", 18, 27)
@@ -348,8 +363,8 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/4.js
 func trace (p) {
     val f = ray.frame()
-    if screen != "Play" {
-        return tostring(f) ++ " " ++ screen
+    if G.screen != "Play" {
+        return tostring(f) ++ " " ++ G.screen
     }
     var n, a, sx, sy = (0, 0, 0, 0)
     loop _, t in p.enemies {
@@ -372,3 +387,6 @@ func trace (p) {
         tostring(Camera.x) ++ " " ++ tostring(Camera.y)
 }
 ;; [/trace]
+
+;; what the other files of the game use of this one
+[Play=Play, trace=trace]

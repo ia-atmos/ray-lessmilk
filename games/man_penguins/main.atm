@@ -5,20 +5,16 @@
 ;; A platformer on one screen: take the coins, jump on the penguins; a
 ;; penguin that touches the man, or a fall, kills him, and he starts again.
 
-include "../../lib/all.atm"
-
-val W, H = (500, 350)
-val BG = 0x1BB7FFFF
-val A = "assets/4/"
-
-;; [trace]
-var screen = "Menu"
-;; [/trace]
+val lib_game = import "../../lib/game.atm"
+val Game, Tracer = (lib_game.Game, lib_game.Tracer)
+val common = import "common.atm"
+val W, H, G = (common.W, common.H, common.G)
 
 ray.window [title="Man vs Penguins", width=W, height=H]
 
-include "menu.atm"
-include "play.atm"
+val menu_ = import "menu.atm"
+val play_ = import "play.atm"
+val Menu, Play, trace = (menu_.Menu, play_.Play, play_.trace)
 
 spawn Game(W, H)
 
@@ -28,6 +24,6 @@ spawn Tracer(trace)
 
 await Menu()
 ;; [trace]
-set screen = "Play"
+set G.screen = "Play"
 ;; [/trace]
 await Play()

@@ -1,5 +1,16 @@
 ;; Menu: the picture, a label that swings; UP starts.
 
+val lib_engine = import "../../lib/engine.atm"
+val eng = (lib_engine.eng)
+val lib_sprite = import "../../lib/sprite.atm"
+val Text, text_draw = (lib_sprite.Text, lib_sprite.text_draw)
+val lib_motion = import "../../lib/motion.atm"
+val Motion = (lib_motion.Motion)
+val lib_game = import "../../lib/game.atm"
+val Cursor, cursor_down = (lib_game.Cursor, lib_game.cursor_down)
+val common = import "common.atm"
+val W, H, BG, A = (common.W, common.H, common.BG, common.A)
+
 pin IMG_BG = eng.image(A ++ "images/bg.png")
 
 task Menu () {
@@ -22,3 +33,6 @@ task Menu () {
     }
     await :update until cursor_down(keys, 'UP')
 }
+
+;; what the other files of the game use of this one
+[Menu=Menu]
