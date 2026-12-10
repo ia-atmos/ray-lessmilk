@@ -43,12 +43,6 @@ pin SENTENCES = [
     " - are you a hacker? - ",
 ]
 
-;; the key of a character code, as `isDown(charCode - 32)` in the original: the
-;; code of the upper case letter
-func key_of (c) {
-    c - 32
-}
-
 ;; a letter: it appears, waits to be fired, flies to the bomb, and dies when
 ;; it reaches it (or leaves the top of the screen)
 task Letter (t, i, bomb) {
@@ -182,7 +176,7 @@ task Play () {
         if (Save.i < #s) && (s@(Save.i) == ' ') {
             set Save.i += 1
         }
-        val k = if Save.i < #s => key_of(s@(Save.i)) => nil
+        val k = if Save.i < #s => s@(Save.i) => nil     ;; isDown(charCode - 32): the key of the char
         ifs {
             k && key_down(k) && !reset => {
                 set reset = true

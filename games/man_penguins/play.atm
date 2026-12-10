@@ -314,12 +314,12 @@ task Play () {
         }
 
         ifs {
-            cursor_down(keys, :LEFT) && player.alive => {
+            cursor_down(keys, :Arrow.Left) && player.alive => {
                 set pbody.vx = if pbody.touching.down => -200 => -150
                 sprite_play(player, :walk)
                 set player.sx, player.sy = (-1, 1)
             }
-            cursor_down(keys, :RIGHT) && player.alive => {
+            cursor_down(keys, :Arrow.Right) && player.alive => {
                 set pbody.vx = if pbody.touching.down => 200 => 150
                 sprite_play(player, :walk)
                 set player.sx, player.sy = (1, 1)
@@ -333,12 +333,12 @@ task Play () {
         ;; the jump: higher while UP is held, up to 20 updates (the count of
         ;; the original)
         ifs {
-            cursor_down(keys, :UP) && pbody.touching.down => {
+            cursor_down(keys, :Arrow.Up) && pbody.touching.down => {
                 eng.play(SND_JUMP, 0.08)
                 set jump_count = 1
                 set pbody.vy = -200
             }
-            cursor_down(keys, :UP) && (jump_count < 20) && (jump_count != 0) => {
+            cursor_down(keys, :Arrow.Up) && (jump_count < 20) && (jump_count != 0) => {
                 set jump_count += 1
                 set pbody.vy = -200
             }

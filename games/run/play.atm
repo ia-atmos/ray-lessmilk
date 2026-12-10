@@ -63,7 +63,7 @@ task Play () {
 
     ;; the arrows: the label fades at the first UP (the flag firstKey)
     spawn {
-        await :update -> filter \{ cursor_down(keys, :UP) }
+        await :update -> filter \{ cursor_down(keys, :Arrow.Up) }
         await Motion(label_keys, [alpha=0], 800)
     }
 
@@ -72,10 +72,10 @@ task Play () {
         loop on :update {
             set body.vx, body.vy = (0, 0)
             ifs {
-                cursor_down(keys, :LEFT)  => { set body.vx = -300 ; sprite_play(player, :left)   }
-                cursor_down(keys, :RIGHT) => { set body.vx =  300 ; sprite_play(player, :right)  }
-                cursor_down(keys, :UP)    => { set body.vy = -300 ; sprite_play(player, :top)    }
-                cursor_down(keys, :DOWN)  => { set body.vy =  300 ; sprite_play(player, :bottom) }
+                cursor_down(keys, :Arrow.Left)  => { set body.vx = -300 ; sprite_play(player, :left)   }
+                cursor_down(keys, :Arrow.Right) => { set body.vx =  300 ; sprite_play(player, :right)  }
+                cursor_down(keys, :Arrow.Up)    => { set body.vy = -300 ; sprite_play(player, :top)    }
+                cursor_down(keys, :Arrow.Down)  => { set body.vy =  300 ; sprite_play(player, :bottom) }
                 else => sprite_stop(player)
             }
         }

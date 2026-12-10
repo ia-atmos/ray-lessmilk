@@ -198,7 +198,7 @@ task Play () {
     do :play {
         loop on :update {
             collide(body, lbody)
-            val jumped = cursor_down(keys, :SPACE) && body.touching.down
+            val jumped = cursor_down(keys, :Space) && body.touching.down
             if jumped {
                 jump()
                 set body.vx = 170
@@ -211,7 +211,7 @@ task Play () {
         }
         loop on :update {
             collide(body, lbody)
-            if cursor_down(keys, :SPACE) && body.touching.down {
+            if cursor_down(keys, :Space) && body.touching.down {
                 jump()
             }
             if rest(true) == :end {

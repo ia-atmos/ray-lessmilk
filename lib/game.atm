@@ -45,7 +45,7 @@ val Keys = [ frame = 0, pressed = [] ]
 ;; from the previous state is not down in the next one until pressed again.
 ;;
 ;;      val keys = Cursor()
-;;      if cursor_down(keys, :UP) { ... }
+;;      if cursor_down(keys, :Arrow.Up) { ... }
 func Cursor () {
     :Cursor [ born = Keys.frame ]
 }
@@ -127,7 +127,9 @@ task Game (w, h, ver) {
     set Camera.w, Camera.h = (w, h)
     spawn {
         loop e on :key.dn {
-            set Keys.pressed@(e.code) = Keys.frame + 1          ;; by code
+            if e.char {
+                set Keys.pressed@(e.char) = Keys.frame + 1      ;; by char
+            }
             if e.key {
                 set Keys.pressed@(e.key) = Keys.frame + 1       ;; and by name
             }

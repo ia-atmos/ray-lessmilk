@@ -39,7 +39,7 @@ task End () {
             text_draw(label)
         }
     }
-    await :update -> filter \{ cursor_down(keys, :UP) && (time < eng.now()) }
+    await :update -> filter \{ cursor_down(keys, :Arrow.Up) && (time < eng.now()) }
 }
 
 ;; what the other files of the game use of this one

@@ -25,8 +25,8 @@ task Over (shown) {
         }
     }
     await Wait(800)
-    if !cursor_down(keys, :UP) {
-        await :update -> filter \{ cursor_down(keys, :UP) }
+    if !cursor_down(keys, :Arrow.Up) {
+        await :update -> filter \{ cursor_down(keys, :Arrow.Up) }
     }
 }
 

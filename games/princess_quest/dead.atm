@@ -45,7 +45,7 @@ task Dead () {
             sprite_draw(zoom)
         }
     }
-    await :update -> filter \{ cursor_down(keys, :UP) || pointer_down() }
+    await :update -> filter \{ cursor_down(keys, :Arrow.Up) || pointer_down() }
 }
 
 ;; what the other files of the game use of this one

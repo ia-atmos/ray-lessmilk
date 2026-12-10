@@ -204,10 +204,10 @@ task Play () {
 
             ;; player_movements
             ifs {
-                key_down(:LEFT) && (current != 3) => set direction = 4
-                key_down(:RIGHT) && (current != 4) => set direction = 3
-                key_down(:UP) && (current != 2) => set direction = 1
-                key_down(:DOWN) && (current != 1) => set direction = 2
+                key_down(:Arrow.Left) && (current != 3) => set direction = 4
+                key_down(:Arrow.Right) && (current != 4) => set direction = 3
+                key_down(:Arrow.Up) && (current != 2) => set direction = 1
+                key_down(:Arrow.Down) && (current != 1) => set direction = 2
             }
 
             if !in_camera(snake_array@0) {

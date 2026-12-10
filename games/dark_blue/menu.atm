@@ -67,7 +67,7 @@ task Menu () {
             sprite_draw(snd_btn)
         }
     }
-    await :update -> filter \{ cursor_down(keys, :UP) }
+    await :update -> filter \{ cursor_down(keys, :Arrow.Up) }
 }
 
 ;; what the other files of the game use of this one

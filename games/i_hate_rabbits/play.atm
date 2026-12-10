@@ -144,7 +144,7 @@ task Play () {
     ;; already there
     spawn {
         loop e on :key.dn {
-            if e.key == :SPACE {
+            if e.key == :Space {
                 var min, r, rt = (20, nil, nil)
                 loop t in rabbits {
                     val x = t.pub.s

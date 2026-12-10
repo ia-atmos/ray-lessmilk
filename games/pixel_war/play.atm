@@ -138,8 +138,8 @@ task Play () {
         loop on :update {
             set pbody.vx = 0
             ifs {
-                cursor_down(keys, :LEFT)  => set pbody.vx = -350
-                cursor_down(keys, :RIGHT) => set pbody.vx = 350
+                cursor_down(keys, :Arrow.Left)  => set pbody.vx = -350
+                cursor_down(keys, :Arrow.Right) => set pbody.vx = 350
             }
         }
     }
@@ -147,8 +147,8 @@ task Play () {
     ;; fire while UP is down, every 300 ms (fireTime)
     spawn {
         loop {
-            if !cursor_down(keys, :UP) {
-                await :update -> filter \{ cursor_down(keys, :UP) }
+            if !cursor_down(keys, :Arrow.Up) {
+                await :update -> filter \{ cursor_down(keys, :Arrow.Up) }
             }
             fire()
             await Wait(300)

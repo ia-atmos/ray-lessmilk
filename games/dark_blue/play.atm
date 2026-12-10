@@ -266,14 +266,14 @@ task Play () {
         if player.alive != false {
             val down = pbody.blocked.down
             ifs {
-                cursor_down(keys, :LEFT) => {
+                cursor_down(keys, :Arrow.Left) => {
                     if (player.sx == 1) || (player.frame == 0) {
                         set player.sx, player.sy = (-1, 1)
                         set player.frame = 1
                     }
                     set pbody.vx = if down => -250 => -200
                 }
-                cursor_down(keys, :RIGHT) => {
+                cursor_down(keys, :Arrow.Right) => {
                     if (player.sx == -1) || (player.frame == 0) {
                         set player.sx, player.sy = (1, 1)
                         set player.frame = 1
@@ -283,7 +283,7 @@ task Play () {
                 else => set player.frame = 0
             }
             set pbody.gy = if pbody.blocked.down => 200 => 500
-            val up = cursor_down(keys, :UP)
+            val up = cursor_down(keys, :Arrow.Up)
             ifs {
                 up && pbody.blocked.down => {
                     set pbody.vy = -200

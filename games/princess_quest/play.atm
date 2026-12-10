@@ -309,14 +309,14 @@ task Play () {
         val touch_right = pointer_down() && (ray.mouse_x() > (W/2))
         val touch_left  = pointer_down() && (ray.mouse_x() < (W/2))
         ifs {
-            (cursor_down(keys, :LEFT) || touch_left) && princess.alive => {
+            (cursor_down(keys, :Arrow.Left) || touch_left) && princess.alive => {
                 set princess.frame = 0
                 set pb.vx = -300
                 if princess.sx == 1 {
                     set princess.sx, princess.sy = (-1, 1)
                 }
             }
-            (cursor_down(keys, :RIGHT) || touch_right) && princess.alive => {
+            (cursor_down(keys, :Arrow.Right) || touch_right) && princess.alive => {
                 set princess.frame = 0
                 set pb.vx = 300
                 if princess.sx == -1 {

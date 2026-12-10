@@ -243,22 +243,22 @@ task Play () {
         if player.alive {
             val speed = if st.tween => 50 => 230
             ifs {
-                key_down(:LEFT) => {
+                key_down(:Arrow.Left) => {
                     set b.vx = -speed
                     set player.direction = 4
                     sprite_play(player, :left)
                 }
-                key_down(:RIGHT) => {
+                key_down(:Arrow.Right) => {
                     set b.vx = speed
                     set player.direction = 3
                     sprite_play(player, :right)
                 }
-                key_down(:UP) => {
+                key_down(:Arrow.Up) => {
                     set b.vy = -speed
                     set player.direction = 1
                     sprite_play(player, :up)
                 }
-                key_down(:DOWN) => {
+                key_down(:Arrow.Down) => {
                     set b.vy = speed
                     set player.direction = 2
                     sprite_play(player, :down)

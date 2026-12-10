@@ -50,7 +50,7 @@ task Menu () {
             text_draw(title)
         }
     }
-    await :key.dn -> filter \{ it.key == :SPACE }          ;; space_key.onDown
+    await :key.dn -> filter \{ it.key == :Space }          ;; space_key.onDown
 }
 
 ;; what the other files of the game use of this one
