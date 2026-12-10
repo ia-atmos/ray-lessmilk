@@ -5,6 +5,6 @@ val W, H = (450, 450)
 val BG = 0x2ECC71FF
 val A = "assets/9/"
 
-val G = [ score = 0, level = 0, best_score = 0, screen = "Menu" ]
+val G = [ score = 0, level = 0, best_score = 0, screen = :Menu ]
 
 [W=W, H=H, BG=BG, A=A, G=G]

@@ -4,6 +4,7 @@
 ;; frame 5), in frame 7; started after the end of another (in the pass of
 ;; the tweens), in the next frame.
 
+import string
 val lib_motion = import "../../lib/motion.atm"
 val Ease, Motion = (lib_motion.Ease, lib_motion.Motion)
 val lib_game = import "../../lib/game.atm"

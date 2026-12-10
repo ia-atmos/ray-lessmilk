@@ -1,5 +1,6 @@
 ;; Play: a grid of 6 x 6 dots of four colors, each dot a task.
 
+import math, vector, to
 val lib_engine = import "../../lib/engine.atm"
 val eng = (lib_engine.eng)
 val lib_world = import "../../lib/world.atm"
@@ -31,8 +32,8 @@ func rand (n) {
 }
 
 ;; the dots that grow, are removed, or fall, and the bar
-task Tween (o, to, ms, delay) {
-    await Motion(o, to, ms, nil, delay)
+task Tween (o, goal, ms, delay) {
+    await Motion(o, goal, ms, nil, delay)
 }
 
 task Play () {
@@ -49,7 +50,7 @@ task Play () {
     set progress.ax, progress.ay = (0, 0.5)
     pin bar = Sprite(IMG_BAR, W/2, H - 50)
     set bar.ax, bar.ay = (0.5, 0.5)
-    prop_set(progress, "width", 0)
+    prop_set(progress, :width, 0)
     set progress.x -= IMG_BAR.fw / 2
     pin question = Sprite(IMG_QUESTION, W/2, 30)
     set question.ax, question.ay = (0.5, 0.5)
@@ -72,7 +73,7 @@ task Play () {
     spawn {
         loop on :draw {
             ray.clear(BG)
-            loop _, t in dots {
+            loop t in dots {
                 if t.pub.s.visible {
                     sprite_draw(t.pub.s)
                 }
@@ -98,7 +99,7 @@ task Play () {
         }
     }
 
-    val func width_bar () { prop_get(progress, "width") / 28 }
+    val func width_bar () { prop_get(progress, :width) / 28 }
 
     ;; a dot: it grows in, may be selected, falls, and when it is removed
     ;; grows to 2 and fades, and dies (the update below kills it). Its
@@ -123,7 +124,7 @@ task Play () {
         set d.alive2 = true
         sprite_reset(d, b, offset_x + (j * TILE), offset_y + (i * TILE))
         spawn @tw Tween(d, [sx=1, sy=1], 400, if first => (j * 100) + 1 => 400)
-        await :update until !d.alive
+        await :update -> filter \{ !d.alive }
     }
 
     val func clear_bar () {
@@ -132,7 +133,7 @@ task Play () {
 
     val func unselect_all () {
         set count = 0
-        loop _, t in dots {
+        loop t in dots {
             val e = t.pub.s
             if e.alive && e.selected {
                 set e.selected = false
@@ -172,7 +173,7 @@ task Play () {
     ;; try_select_a_dot: the dots under the pointer, in the order of the group
     val func try_select () {
         val px, py = (pointer_x(), pointer_y())
-        loop _, t in dots {
+        loop t in dots {
             val e = t.pub.s
             if e.alive && !e.selected && contains(t.pub.b, px, py) {
                 if kind == -1 {
@@ -188,7 +189,7 @@ task Play () {
     }
 
     val func remove_selected () {
-        loop _, t in dots {
+        loop t in dots {
             val e = t.pub.s
             if e.alive && e.selected {
                 spawn @(t.pub.tw) Tween(e, [sx=2, sy=2], 300)
@@ -201,14 +202,14 @@ task Play () {
 
     val func move_down () {
         loop _, del in deleted {
-            loop _, t in dots {
+            loop t in dots {
                 val e = t.pub.s
                 if e.alive && !e.selected && (e.pos_j == del.j) && (e.pos_i < del.i) {
                     set e.move_y += TILE
                 }
             }
         }
-        loop _, t in dots {
+        loop t in dots {
             val e = t.pub.s
             if e.alive && (e.move_y != 0) {
                 val coef = e.move_y / TILE
@@ -222,7 +223,7 @@ task Play () {
 
     val func add_missing () {
         pin min = [6, 6, 6, 6, 6, 6]
-        loop _, t in dots {
+        loop t in dots {
             val e = t.pub.s
             if e.alive && (e.pos_i < min@(e.pos_j)) && e.alive2 {
                 set min@(e.pos_j) = e.pos_i
@@ -253,7 +254,7 @@ task Play () {
     ;; the dots grown to 2 die, first in each update
     spawn {
         loop on :update {
-            loop _, t in dots {
+            loop t in dots {
                 if t.pub.s.alive && (t.pub.s.sx == 2) {
                     sprite_kill(t.pub.s)
                 }
@@ -265,7 +266,7 @@ task Play () {
     ;; under the pointer are selected while it stays down, and the move
     ;; ends when it goes up; the flags clicked and next_time of the original
     ;; are this sequence
-    await :update until pointer_down()
+    await :update -> filter \{ pointer_down() }
     loop {
         try_select()                        ;; in the update of the press
         loop on :update {
@@ -280,9 +281,9 @@ task Play () {
             ;; update_score_and_labels
             if G.sound { eng.play(SND_COMBO, 0.4) }
             set moves += 1
-            set label_moves.s = tostring(moves) ++ "/20"
+            set label_moves.s = to.string(moves) ++ "/20"
             set G.score += count * multiplier()
-            set label_score.s = tostring(G.score)
+            set label_score.s = to.string(G.score)
             clear_bar()
         } else {
             unselect_all()
@@ -292,7 +293,7 @@ task Play () {
         set pos_i, pos_j = (-1, -1)
         await Wait(300)                     ;; next_time: now > the release + 300
         if !pointer_down() {
-            await :update until pointer_down()
+            await :update -> filter \{ pointer_down() }
         }
     }
 }
@@ -301,11 +302,11 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/7.js
 func trace (p) {
     val f = ray.frame()
-    if G.screen != "Play" {
-        return tostring(f) ++ " " ++ G.screen ++ " " ++ tostring(G.score)
+    if G.screen != :Play {
+        return to.string(f) ++ " " ++ to.string(G.screen, true) ++ " " ++ to.string(G.score)
     }
     var n, fr, sy, sc = (0, 0, 0, 0)
-    loop _, t in p.dots {
+    loop t in p.dots {
         val e = t.pub.s
         if e.alive {
             set n += 1
@@ -314,10 +315,10 @@ func trace (p) {
             set sc += math.floor((e.sx * 1000) + 0.5)    ;; as trace/7.js
         }
     }
-    tostring(f) ++ " Play " ++ tostring(G.score) ++ " " ++ tostring(p.moves()) ++ " " ++
-        tostring(p.count()) ++ " " ++ tostring(p.kind()) ++ " " ++
-        eng.fixed(prop_get(p.progress, "width"), 2) ++ " " ++ tostring(n) ++ " " ++
-        tostring(fr) ++ " " ++ eng.fixed(sy, 2) ++ " " ++ eng.fixed(sc / 1000, 3)
+    to.string(f) ++ " Play " ++ to.string(G.score) ++ " " ++ to.string(p.moves()) ++ " " ++
+        to.string(p.count()) ++ " " ++ to.string(p.kind()) ++ " " ++
+        eng.fixed(prop_get(p.progress, :width), 2) ++ " " ++ to.string(n) ++ " " ++
+        to.string(fr) ++ " " ++ eng.fixed(sy, 2) ++ " " ++ eng.fixed(sc / 1000, 3)
 }
 ;; [/trace]
 

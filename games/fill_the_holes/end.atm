@@ -1,5 +1,6 @@
 ;; End: the clicks of the whole game; boxes, holes, and walls fall.
 
+import to
 val lib_world = import "../../lib/world.atm"
 val Physics = (lib_world.Physics)
 val lib_sprite = import "../../lib/sprite.atm"
@@ -20,7 +21,7 @@ task End () {
     set :out Physics.scr = phys
     input_reset()
     pin l1 = Text(W/2, (H/2) - 20, "you won! :-D", 30)
-    pin l2 = Text(W/2, (H/2) + 20, "you clicked " ++ tostring(G.user_clicks) ++ " times during the game", 20)
+    pin l2 = Text(W/2, (H/2) + 20, "you clicked " ++ to.string(G.user_clicks) ++ " times during the game", 20)
     loop _, t in [l1, l2] {
         set t.ax, t.ay = (0.5, 0.5)
     }

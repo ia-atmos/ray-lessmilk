@@ -1,5 +1,6 @@
 ;; Dead: the score, the best; UP (or a press) plays again.
 
+import math, to
 val lib_engine = import "../../lib/engine.atm"
 val eng = (lib_engine.eng)
 val lib_sprite = import "../../lib/sprite.atm"
@@ -20,8 +21,8 @@ task Dead () {
     input_reset()
     pin keys = Cursor()
     pin t1 = Text(math.floor(W/2) + 0.5, 50, "oh no, you died", 40)
-    pin t2 = Text(math.floor(W/2) + 0.5, 130, "your score: " ++ tostring(G.score) ++
-                  "\nbest score: " ++ tostring(G.best_score), 30, 0.5)
+    pin t2 = Text(math.floor(W/2) + 0.5, 130, "your score: " ++ to.string(G.score) ++
+                  "\nbest score: " ++ to.string(G.best_score), 30, 0.5)
     pin t3 = Text(math.floor(W/2) + 0.5, 200, "press the UP arrow key to restart", 25)
     pin t4 = Text(math.floor(W/2) + 0.5, H + 300, "I'm sure you can do better!", 25)
     loop _, t in [t1, t2, t3, t4] {
@@ -44,7 +45,7 @@ task Dead () {
             sprite_draw(zoom)
         }
     }
-    await :update until cursor_down(keys, 'UP') || pointer_down()
+    await :update -> filter \{ cursor_down(keys, :UP) || pointer_down() }
 }
 
 ;; what the other files of the game use of this one

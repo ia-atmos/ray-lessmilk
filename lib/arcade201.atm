@@ -17,6 +17,7 @@
 
 ;; physics.arcade.enable: a body of the size of the frame
 
+import math
 val lib_world = import "world.atm"
 val Camera, Physics = (lib_world.Camera, lib_world.Physics)
 val lib_sprite = import "sprite.atm"

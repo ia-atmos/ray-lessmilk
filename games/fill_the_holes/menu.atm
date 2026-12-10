@@ -92,7 +92,7 @@ task Menu () {
         }
     }
     ;; events.onOutOfBounds: the game starts there, in world.update
-    await :particles until box.left_world
+    await :particles -> filter \{ box.left_world }
 }
 
 ;; what the other files of the game use of this one

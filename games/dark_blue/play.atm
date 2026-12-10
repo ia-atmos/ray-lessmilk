@@ -2,6 +2,7 @@
 ;; of a level, all taken, open the next one; a red tile or an enemy sends
 ;; the player back to the start of the level, with all its coins again.
 
+import math, vector, to
 val lib_engine = import "../../lib/engine.atm"
 val eng = (lib_engine.eng)
 val lib_world = import "../../lib/world.atm"
@@ -96,14 +97,14 @@ task Play () {
         set s.ax, s.ay = (0, 1)
         set pub = [ s=s, b=Body6(s) ]
         set :out s.tw = tw
-        await :update until s.exists == false
+        await :update -> filter \{ s.exists == false }
     }
     val task Enemy (o) {
         val s = Sprite(IMG_ENEMY, o@1, o@2)
         set s.fresh = true
         set s.ax, s.ay = (0, 1)
         set pub = [ s=s, b=Body6(s), move=o@3, dir=nil ]
-        await :update until s.exists == false
+        await :update -> filter \{ s.exists == false }
     }
 
     if G.sound {
@@ -120,7 +121,7 @@ task Play () {
         }
     }
     val func float_coins () {
-        loop _, t in coins {
+        loop t in coins {
             val c = t.pub
             if c.s.alive != false {
                 set c.s.ax, c.s.ay = (0.5, 0.5)
@@ -142,7 +143,7 @@ task Play () {
             body6_reset(pbody, (W/2) - 50, H/2)
         }
         set pbody.gy = 0
-        loop _, t in coins {
+        loop t in coins {
             set t.pub.s.alive, t.pub.s.exists, t.pub.s.visible = (false, false, false)
         }
         set st.taken = 0
@@ -154,7 +155,7 @@ task Play () {
     val func load_map () {
         ;; clear_map
         loop _, pool in [coins, enemies] {
-            loop _, t in pool {
+            loop t in pool {
                 set t.pub.s.alive, t.pub.s.exists, t.pub.s.visible = (false, false, false)
             }
         }
@@ -188,13 +189,13 @@ task Play () {
         set st.total, st.taken = (0, 0)
 
         ;; add_objects
-        loop _, t in coins {
+        loop t in coins {
             if t.pub.s.alive != false {
                 set st.total += 1
             }
         }
         float_coins()
-        loop _, t in enemies {
+        loop t in enemies {
             val e = t.pub
             if e.s.alive != false {
                 ifs {
@@ -265,14 +266,14 @@ task Play () {
         if player.alive != false {
             val down = pbody.blocked.down
             ifs {
-                cursor_down(keys, 'LEFT') => {
+                cursor_down(keys, :LEFT) => {
                     if (player.sx == 1) || (player.frame == 0) {
                         set player.sx, player.sy = (-1, 1)
                         set player.frame = 1
                     }
                     set pbody.vx = if down => -250 => -200
                 }
-                cursor_down(keys, 'RIGHT') => {
+                cursor_down(keys, :RIGHT) => {
                     if (player.sx == -1) || (player.frame == 0) {
                         set player.sx, player.sy = (1, 1)
                         set player.frame = 1
@@ -282,7 +283,7 @@ task Play () {
                 else => set player.frame = 0
             }
             set pbody.gy = if pbody.blocked.down => 200 => 500
-            val up = cursor_down(keys, 'UP')
+            val up = cursor_down(keys, :UP)
             ifs {
                 up && pbody.blocked.down => {
                     set pbody.vy = -200
@@ -308,10 +309,10 @@ task Play () {
     spawn {
         loop on :pre {
             body6_pre(pbody)
-            loop _, t in coins {
+            loop t in coins {
                 body6_pre(t.pub.b)
             }
-            loop _, t in enemies {
+            loop t in enemies {
                 body6_pre(t.pub.b)
             }
         }
@@ -320,10 +321,10 @@ task Play () {
         loop on :post {
             body6_post(pbody)
             follow(player)
-            loop _, t in coins {
+            loop t in coins {
                 body6_post(t.pub.b)
             }
-            loop _, t in enemies {
+            loop t in enemies {
                 body6_post(t.pub.b)
             }
         }
@@ -332,7 +333,7 @@ task Play () {
         loop on :render {
             sprite_drawn(player)
             loop _, pool in [coins, enemies] {
-                loop _, t in pool {
+                loop t in pool {
                     if t.pub.s.visible != false {
                         sprite_drawn(t.pub.s)
                     }
@@ -345,7 +346,7 @@ task Play () {
             ray.clear(BG)
             sprite_draw(player)
             loop _, pool in [coins, enemies] {
-                loop _, t in pool {
+                loop t in pool {
                     sprite_draw(t.pub.s)
                 }
             }
@@ -372,16 +373,16 @@ task Play () {
     ;; [/trace]
 
     par :any {
-        await :update until over.done
+        await :update -> filter \{ over.done }
     } with {
         loop on :update {
             tiles6_collide(st.map, pbody, nil)
             overlap6(pbody, do {
                 val bs = []
-                loop _, t in coins { set bs@+ = t.pub.b }
+                loop t in coins { set bs@+ = t.pub.b }
                 bs
             }, take_coin)
-            loop _, t in enemies {
+            loop t in enemies {
                 val e = t.pub
                 if e.s.exists != false {
                     tiles6_collide(st.map, e.b, \(tl) { enemy_collide(e) })
@@ -389,7 +390,7 @@ task Play () {
             }
             overlap6(pbody, do {
                 val bs = []
-                loop _, t in enemies { set bs@+ = t.pub.b }
+                loop t in enemies { set bs@+ = t.pub.b }
                 bs
             }, \(b) { player_dead() })
             movements()
@@ -407,11 +408,11 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/10.js
 func trace (q) {
     val f = ray.frame()
-    var r = tostring(f) ++ " " ++ G.screen ++ " " ++ tostring(G.dead)
+    var r = to.string(f) ++ " " ++ to.string(G.screen, true) ++ " " ++ to.string(G.dead)
     if q {
         val st, p, b = (q.st, q.player, q.pbody)
         var nc, cx, cy, ne, ex, ey = (0, 0, 0, 0, 0, 0)
-        loop _, t in q.coins {
+        loop t in q.coins {
             val c = t.pub
             if c.s.alive != false {
                 set nc += 1
@@ -419,7 +420,7 @@ func trace (q) {
                 set cy += c.s.y
             }
         }
-        loop _, t in q.enemies {
+        loop t in q.enemies {
             val e = t.pub
             if e.s.alive != false {
                 set ne += 1
@@ -427,13 +428,13 @@ func trace (q) {
                 set ey += e.s.y
             }
         }
-        set r = r ++ " " ++ tostring(st.level) ++ " " ++ tostring(st.taken) ++ " " ++ tostring(st.total) ++ " " ++
+        set r = r ++ " " ++ to.string(st.level) ++ " " ++ to.string(st.taken) ++ " " ++ to.string(st.total) ++ " " ++
             eng.fixed(p.x, 2) ++ " " ++ eng.fixed(p.y, 2) ++ " " ++ eng.fixed(b.vx, 2) ++ " " ++ eng.fixed(b.vy, 2) ++ " " ++
             eng.tostring(b.gy) ++ " " ++ (if b.blocked.down => "1" => "0") ++ " " ++ (if p.alive != false => "1" => "0") ++ " " ++
-            tostring(p.frame) ++ " " ++ eng.tostring(p.sx) ++ " " ++ eng.fixed(angle_get(p), 2) ++ " " ++
+            to.string(p.frame) ++ " " ++ eng.tostring(p.sx) ++ " " ++ eng.fixed(angle_get(p), 2) ++ " " ++
             eng.tostring(Camera.x) ++ " " ++ eng.tostring(Camera.y) ++ " " ++
-            tostring(nc) ++ " " ++ eng.fixed(cx, 2) ++ " " ++ eng.fixed(cy, 2) ++ " " ++
-            tostring(ne) ++ " " ++ eng.fixed(ex, 2) ++ " " ++ eng.fixed(ey, 2)
+            to.string(nc) ++ " " ++ eng.fixed(cx, 2) ++ " " ++ eng.fixed(cy, 2) ++ " " ++
+            to.string(ne) ++ " " ++ eng.fixed(ex, 2) ++ " " ++ eng.fixed(ey, 2)
     }
     r
 }

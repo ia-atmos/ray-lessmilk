@@ -27,11 +27,11 @@ spawn Tracer(trace)
 await Menu()
 loop {
     ;; [trace]
-    set G.screen = "Play"
+    set G.screen = :Play
     ;; [/trace]
     await Play()
     ;; [trace]
-    set G.screen = "Dead"
+    set G.screen = :Dead
     ;; [/trace]
     await Dead()
 }

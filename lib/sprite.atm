@@ -1,5 +1,6 @@
 
 
+import math
 val lib_engine = import "engine.atm"
 val FONT_SANS, eng = (lib_engine.FONT_SANS, lib_engine.eng)
 val lib_world = import "world.atm"
@@ -75,17 +76,17 @@ func group_angle_set (g, v) {
 ;; and sprite.width, as scale.x * the width of a frame
 func prop_get (o, k) {
     ifs {
-        (k == "angle") && (o ?? :Sprite) => angle_get(o)
-        (k == "angle") && (o ?? :Group2) => group_angle(o)
-        (k == "width") && (o ?? :Sprite) => o.sx * o.img.fw
+        (k == :angle) && (o ?? :Sprite) => angle_get(o)
+        (k == :angle) && (o ?? :Group2) => group_angle(o)
+        (k == :width) && (o ?? :Sprite) => o.sx * o.img.fw
         else => o@k
     }
 }
 func prop_set (o, k, v) {
     ifs {
-        (k == "angle") && (o ?? :Sprite) => angle_set(o, v)
-        (k == "angle") && (o ?? :Group2) => group_angle_set(o, v)
-        (k == "width") && (o ?? :Sprite) => set o.sx = v / o.img.fw
+        (k == :angle) && (o ?? :Sprite) => angle_set(o, v)
+        (k == :angle) && (o ?? :Group2) => group_angle_set(o, v)
+        (k == :width) && (o ?? :Sprite) => set o.sx = v / o.img.fw
         o ?? :Camera => camera_set(k, v)
         else => set o@k = v
     }

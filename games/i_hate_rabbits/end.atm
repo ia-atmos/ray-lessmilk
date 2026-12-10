@@ -1,5 +1,6 @@
 ;; End: the rabbits saved, the best score; SPACE starts again, after 500 ms.
 
+import to
 val lib_engine = import "../../lib/engine.atm"
 val eng = (lib_engine.eng)
 val lib_world = import "../../lib/world.atm"
@@ -22,8 +23,8 @@ task End () {
     }
     pin circle = Sprite(IMG_CIRCLE, W/2, H/2)
     set circle.ax, circle.ay = (0.5, 0.5)
-    pin l1 = Text((W/2) + 0.5, 40, "you saved " ++ tostring(G.score) ++ " rabbits", 30, 0.5)
-    pin l2 = Text((W/2) + 0.5, 70, "best score: " ++ tostring(G.best_score), 20, 0.5)
+    pin l1 = Text((W/2) + 0.5, 40, "you saved " ++ to.string(G.score) ++ " rabbits", 30, 0.5)
+    pin l2 = Text((W/2) + 0.5, 70, "best score: " ++ to.string(G.best_score), 20, 0.5)
     pin l3 = Text((W/2) + 0.5, (H/2) + 0.5, "press space to\nrestart the game", 20, 0.5)
     pin l4 = Text(((W/2) - 70) + 0.5, H - 50, "share your score on Twitter:", 20, 0.5)
     loop _, t in [l1, l2, l3, l4] {
@@ -51,7 +52,7 @@ task End () {
         }
     }
     ;; space_key.onDown, which starts only after 500 ms
-    await :key.dn until (it.key == 'SPACE') && (time < eng.now())
+    await :key.dn -> filter \{ (it.key == :SPACE) && (time < eng.now()) }
     set World.alpha = 1
 }
 

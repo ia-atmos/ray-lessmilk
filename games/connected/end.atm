@@ -1,5 +1,6 @@
 ;; End: the score of the twenty moves; dots fall; a click plays again.
 
+import to
 val lib_world = import "../../lib/world.atm"
 val Physics = (lib_world.Physics)
 val lib_sprite = import "../../lib/sprite.atm"
@@ -19,8 +20,8 @@ task End () {
     pin phys = spawn Physics_screen()         ;; the bodies of the screen (Physics)
     set :out Physics.scr = phys
     input_reset()
-    pin text = Text(W/2, H/2, "you ended your 20 turns\n\nyou scored: " ++ tostring(G.score) ++
-                    "\nyour best score: " ++ tostring(G.best_score), 30, 0.5)
+    pin text = Text(W/2, H/2, "you ended your 20 turns\n\nyou scored: " ++ to.string(G.score) ++
+                    "\nyour best score: " ++ to.string(G.best_score), 30, 0.5)
     set text.ax, text.ay, text.color = (0.5, 0.5, INK)
     if G.score > G.best_score {
         set G.best_score = G.score          ;; localStorage: in memory here
@@ -41,7 +42,7 @@ task End () {
             emitter_draw(emitter)
         }
     }
-    await :update until pointer_down()
+    await :update -> filter \{ pointer_down() }
 }
 
 ;; what the other files of the game use of this one

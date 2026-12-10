@@ -19,6 +19,7 @@
 ;; of the `max` particles is drawn from game.rnd when the emitter is made, as
 ;; Phaser does; a particle takes the first slot that is free, and its image.
 
+import math, vector
 val lib_engine = import "engine.atm"
 val eng = (lib_engine.eng)
 val lib_world = import "world.atm"

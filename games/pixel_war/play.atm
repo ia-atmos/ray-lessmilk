@@ -1,6 +1,7 @@
 ;; Play: the player, and four groups of sprites recycled as in Phaser:
 ;; enemies, fires, bonuses, bullets.
 
+import to
 val lib_engine = import "../../lib/engine.atm"
 val eng = (lib_engine.eng)
 val lib_world = import "../../lib/world.atm"
@@ -103,7 +104,7 @@ task Play () {
 
     val func update_score (n) {
         set G.score += n
-        set score_text.s = tostring(G.score)
+        set score_text.s = to.string(G.score)
     }
 
     ;; oneFire
@@ -137,8 +138,8 @@ task Play () {
         loop on :update {
             set pbody.vx = 0
             ifs {
-                cursor_down(keys, 'LEFT')  => set pbody.vx = -350
-                cursor_down(keys, 'RIGHT') => set pbody.vx = 350
+                cursor_down(keys, :LEFT)  => set pbody.vx = -350
+                cursor_down(keys, :RIGHT) => set pbody.vx = 350
             }
         }
     }
@@ -146,8 +147,8 @@ task Play () {
     ;; fire while UP is down, every 300 ms (fireTime)
     spawn {
         loop {
-            if !cursor_down(keys, 'UP') {
-                await :update until cursor_down(keys, 'UP')
+            if !cursor_down(keys, :UP) {
+                await :update -> filter \{ cursor_down(keys, :UP) }
             }
             fire()
             await Wait(300)
@@ -214,7 +215,7 @@ task Play () {
         eng.play(SND_HIT, 0.2)
         spawn @tweens Bump(player, player_y, 20, 100)
         set evolution = 1
-        set lives_text.s = tostring(lives)
+        set lives_text.s = to.string(lives)
     }
     loop on :overlap {
         loop _, e in overlap_list(pbody, :enemy) {
@@ -251,8 +252,8 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/2.js
 func trace (p) {
     val f = ray.frame()
-    if G.screen != "Play" {
-        return tostring(f) ++ " " ++ G.screen ++ " " ++ tostring(G.score)
+    if G.screen != :Play {
+        return to.string(f) ++ " " ++ to.string(G.screen, true) ++ " " ++ to.string(G.score)
     }
     var n, sx, sy = (0, 0, 0)
     loop _, x in group_living(p.enemies) {
@@ -260,12 +261,12 @@ func trace (p) {
         set sx += x.s.x
         set sy += x.s.y
     }
-    tostring(f) ++ " Play " ++ tostring(G.score) ++ " " ++ tostring(p.lives()) ++ " " ++
-        tostring(p.evolution()) ++ " " ++ eng.fixed(p.player.x, 2) ++ " " ++
-        eng.fixed(p.player.y, 2) ++ " " ++ tostring(n) ++ " " ++ eng.fixed(sx, 2) ++ " " ++
-        eng.fixed(sy, 2) ++ " " ++ tostring(#group_living(p.fires)) ++ " " ++
-        tostring(#group_living(p.bullets)) ++ " " ++ tostring(#group_living(p.bonuses)) ++ " " ++
-        tostring(#p.emitter.sprites)
+    to.string(f) ++ " Play " ++ to.string(G.score) ++ " " ++ to.string(p.lives()) ++ " " ++
+        to.string(p.evolution()) ++ " " ++ eng.fixed(p.player.x, 2) ++ " " ++
+        eng.fixed(p.player.y, 2) ++ " " ++ to.string(n) ++ " " ++ eng.fixed(sx, 2) ++ " " ++
+        eng.fixed(sy, 2) ++ " " ++ to.string(#group_living(p.fires)) ++ " " ++
+        to.string(#group_living(p.bullets)) ++ " " ++ to.string(#group_living(p.bonuses)) ++ " " ++
+        to.string(#p.emitter.sprites)
 }
 ;; [/trace]
 

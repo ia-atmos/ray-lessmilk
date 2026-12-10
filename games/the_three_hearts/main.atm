@@ -26,6 +26,6 @@ spawn Tracer(trace)
 
 await Menu()
 ;; [trace]
-set G.screen = "Play"
+set G.screen = :Play
 ;; [/trace]
 await Play()

@@ -1,5 +1,6 @@
 ;; Play: the man, the penguins (each a task, 40 at most), the coin, the level.
 
+import math, to
 val lib_engine = import "../../lib/engine.atm"
 val eng = (lib_engine.eng)
 val lib_world = import "../../lib/world.atm"
@@ -46,10 +47,10 @@ pin PLATFORMS = [
 pin WALLS = [ [0, 0, 0, 0, 1, 17.5], [W, 0, 1, 0, 1, 17.5] ]
 
 ;; a group made with group.create, of sprites that exist
-func Bricks (list, tag) {
+func Bricks (list, grp) {
     val slots = []
     loop _, d in list {
-        val b = Body(Sprite(IMG_BRICK, d@0, d@1), tag)
+        val b = Body(Sprite(IMG_BRICK, d@0, d@1), grp)
         val s = b.spr
         set s.ax, s.ay, s.sx, s.sy = (d@2, d@3, d@4, d@5)
         set b.immovable = true
@@ -124,7 +125,7 @@ task Play () {
         loop on :draw {
             ray.clear(BG)
             sprite_draw(player)
-            loop _, t in enemies {
+            loop t in enemies {
                 if t.pub.s.visible {
                     sprite_draw(t.pub.s)
                 }
@@ -140,7 +141,7 @@ task Play () {
     spawn {
         loop on :pre {
             sprite_update(player)
-            loop _, t in enemies {
+            loop t in enemies {
                 if t.pub.s.exists {
                     sprite_update(t.pub.s)
                 }
@@ -149,8 +150,8 @@ task Play () {
     }
 
     val func shake (i, t) {
-        spawn @tweens Shake("y", i, t)
-        spawn @tweens Shake("x", i, t)
+        spawn @tweens Shake(:y, i, t)
+        spawn @tweens Shake(:x, i, t)
     }
 
     val func enemy_die (e, all) {
@@ -172,13 +173,13 @@ task Play () {
             ;; updateBestScore
             if best < score {
                 set best = score
-                set label_best.s = "best: " ++ tostring(best)
+                set label_best.s = "best: " ++ to.string(best)
                 set label_best.sx, label_best.sy = (2, 2)
                 spawn @tweens Motion(label_best, [sx=1, sy=1], 300)
             }
             set score = 0
             set label_score.s = "score: 0"
-            loop _, t in enemies {
+            loop t in enemies {
                 if t.pub.s.alive {
                     enemy_die(t.pub.s, true)
                 }
@@ -213,7 +214,7 @@ task Play () {
         } else {
             set half = 1
         }
-        await :update until !e.exists
+        await :update -> filter \{ !e.exists }
     }
     val func new_enemy () {
         if #enemies < 40 {
@@ -232,7 +233,7 @@ task Play () {
     loop on :update {
         collide_group(pbody, :platform)
         collide_group(pbody, :wall)
-        loop _, t in enemies {
+        loop t in enemies {
             if t.pub.s.exists {
                 collide_group(t.pub.b, :platform)
             }
@@ -240,7 +241,7 @@ task Play () {
         collide_group(cbody, :platform)
 
         ;; overlap(enemies, walls): the penguin turns at a wall
-        loop _, t in enemies {
+        loop t in enemies {
             val x = t.pub
             if x.s.exists {
                 loop _, wb in overlap_list(x.b, :wall) {
@@ -275,7 +276,7 @@ task Play () {
         ;; overlap(player, coin): the coin goes elsewhere
         if overlap(pbody, cbody) {
             set score += 1
-            set label_score.s = "score: " ++ tostring(score)
+            set label_score.s = "score: " ++ to.string(score)
             val tab = ifs {
                 score <= 5  => COINS0
                 score <= 10 => COINS1
@@ -294,7 +295,7 @@ task Play () {
         set pbody.vx = 0
         ;; updateEnemy: a penguin that lands walks; one that falls out is
         ;; replaced
-        loop _, t in enemies {
+        loop t in enemies {
             val x = t.pub
             val e = x.s
             if e.alive {
@@ -313,12 +314,12 @@ task Play () {
         }
 
         ifs {
-            cursor_down(keys, 'LEFT') && player.alive => {
+            cursor_down(keys, :LEFT) && player.alive => {
                 set pbody.vx = if pbody.touching.down => -200 => -150
                 sprite_play(player, :walk)
                 set player.sx, player.sy = (-1, 1)
             }
-            cursor_down(keys, 'RIGHT') && player.alive => {
+            cursor_down(keys, :RIGHT) && player.alive => {
                 set pbody.vx = if pbody.touching.down => 200 => 150
                 sprite_play(player, :walk)
                 set player.sx, player.sy = (1, 1)
@@ -332,12 +333,12 @@ task Play () {
         ;; the jump: higher while UP is held, up to 20 updates (the count of
         ;; the original)
         ifs {
-            cursor_down(keys, 'UP') && pbody.touching.down => {
+            cursor_down(keys, :UP) && pbody.touching.down => {
                 eng.play(SND_JUMP, 0.08)
                 set jump_count = 1
                 set pbody.vy = -200
             }
-            cursor_down(keys, 'UP') && (jump_count < 20) && (jump_count != 0) => {
+            cursor_down(keys, :UP) && (jump_count < 20) && (jump_count != 0) => {
                 set jump_count += 1
                 set pbody.vy = -200
             }
@@ -363,11 +364,11 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/4.js
 func trace (p) {
     val f = ray.frame()
-    if G.screen != "Play" {
-        return tostring(f) ++ " " ++ G.screen
+    if G.screen != :Play {
+        return to.string(f) ++ " " ++ to.string(G.screen, true)
     }
     var n, a, sx, sy = (0, 0, 0, 0)
-    loop _, t in p.enemies {
+    loop t in p.enemies {
         val e = t.pub.s
         if e.exists {
             set n += 1
@@ -378,13 +379,13 @@ func trace (p) {
             }
         }
     }
-    tostring(f) ++ " Play " ++ tostring(p.score()) ++ " " ++ tostring(p.best()) ++ " " ++
+    to.string(f) ++ " Play " ++ to.string(p.score()) ++ " " ++ to.string(p.best()) ++ " " ++
         eng.fixed(p.player.x, 2) ++ " " ++ eng.fixed(p.player.y, 2) ++ " " ++
         eng.fixed(p.pbody.vx, 2) ++ " " ++ eng.fixed(p.pbody.vy, 2) ++ " " ++
-        (if p.player.alive => "1" => "0") ++ " " ++ tostring(p.jump()) ++ " " ++
-        tostring(n) ++ " " ++ tostring(a) ++ " " ++ eng.fixed(sx, 2) ++ " " ++ eng.fixed(sy, 2) ++ " " ++
+        (if p.player.alive => "1" => "0") ++ " " ++ to.string(p.jump()) ++ " " ++
+        to.string(n) ++ " " ++ to.string(a) ++ " " ++ eng.fixed(sx, 2) ++ " " ++ eng.fixed(sy, 2) ++ " " ++
         eng.fixed(p.coin.x, 2) ++ " " ++ eng.fixed(p.coin.y, 2) ++ " " ++
-        tostring(Camera.x) ++ " " ++ tostring(Camera.y)
+        to.string(Camera.x) ++ " " ++ to.string(Camera.y)
 }
 ;; [/trace]
 

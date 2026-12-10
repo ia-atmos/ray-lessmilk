@@ -17,7 +17,7 @@ task Intro () {
             eng.draw(IMG_BG, 0, 0, 0)
         }
     }
-    await :update until cursor_down(keys, 'UP')
+    await :update -> filter \{ cursor_down(keys, :UP) }
 }
 
 ;; what the other files of the game use of this one

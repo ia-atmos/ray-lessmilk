@@ -26,6 +26,6 @@ spawn Tracer(trace)
 
 await Play()
 ;; [trace]
-set G.screen = "End"
+set G.screen = :End
 ;; [/trace]
 await End()

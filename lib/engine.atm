@@ -10,6 +10,7 @@
 ;; The games run from the root of the repository: paths are relative to it.
 
 
+import math, vector, os, to
 ```:prelude.h
 // What the other modules see of the C of the engine: the matrix of a
 // transform of Pixi, pushed for what is drawn under it (text_m, sprite.atm)
@@ -280,7 +281,8 @@ val ENG_MUSIC  = [ by = [], playing = [] ]  ;; music by path, and the ones playi
 val ENG_FONTS = []
 func eng_font (f, size) {
     val sz = math.floor(size)
-    val key = f.path ++ ":" ++ tostring(sz)
+    ;; a key of a cache is a tag (a text is compared by identity)
+    val key = to.tag(f.path ++ ":" ++ to.string(sz), true)
     if !ENG_FONTS@key {
         val want = sz * ((f.asc + f.desc) / f.upem)
         ;; a size of 0 loads at 0 (raylib takes its default), as the C did
@@ -334,7 +336,7 @@ val eng = [
 
     ;; eng.tostring(x): a number as JavaScript writes it
     tostring = func (x) {
-        `:string ({ static char b[64]; js_tostring(a_dbl($x), b); b; })`
+        `:bytes ({ static char b[64]; js_tostring(a_dbl($x), b); b; })`
     },
 
     ;; eng.rand(n): an integer in [0,n), as `Math.floor(Math.random() * n)`
@@ -361,18 +363,19 @@ val eng = [
 
     ;; eng.fixed(x, n): x with n decimals, as Number.toFixed in the traces
     fixed = func (x, n) {
-        `:string ({ static char b[600]; js_tofixed(a_dbl($x), (int)a_dbl($n), b); b; })`
+        `:bytes ({ static char b[600]; js_tofixed(a_dbl($x), (int)a_dbl($n), b); b; })`
     },
 
     ;; eng.image(path, [fw, fh]): an image, or a sheet of frames of fw x fh;
     ;; loaded once per path (ray.texture)
     image = func (path, fw, fh) {
-        val t = ENG_IMAGES@path || do {
+        val key = to.tag(path, true)    ;; a key of a cache is a tag
+        val t = ENG_IMAGES@key || do {
             val tx = ray.texture(path)
             if ray.texture_id(tx) == 0 {
                 throw :error, "engine : cannot load image : " ++ path
             }
-            set ENG_IMAGES@path = tx
+            set ENG_IMAGES@key = tx
             tx
         }
         val w, h = (ray.texture_width(t), ray.texture_height(t))
@@ -442,9 +445,10 @@ val eng = [
     ;; audio device, as in the tests, sounds do nothing
     sound = func (path) {
         eng_sound_init()
-        ENG_SOUNDS@path || do {
+        val key = to.tag(path, true)
+        ENG_SOUNDS@key || do {
             val snd = ray.sound(path)
-            set ENG_SOUNDS@path = snd
+            set ENG_SOUNDS@key = snd
             snd
         }
     },
@@ -463,9 +467,10 @@ val eng = [
     ;; device, as in the tests, it does nothing
     music = func (path) {
         eng_sound_init()
-        ENG_MUSIC.by@path || do {
+        val key = to.tag(path, true)
+        ENG_MUSIC.by@key || do {
             val m = ray.music(path)
-            set ENG_MUSIC.by@path = m
+            set ENG_MUSIC.by@key = m
             m
         }
     },
@@ -498,12 +503,12 @@ val eng = [
 do {
     val fps = os.getenv("RL_FPS")
     if fps {
-        set ENG_CLOCK.fps = tonumber(fps)
+        set ENG_CLOCK.fps = to.number(fps)
     }
 }
 do {
     val s = os.getenv("RL_SEED")
-    eng.seed(if s => tonumber(s) => 1)
+    eng.seed(if s => to.number(s) => 1)
 }
 
 ;; what the other files see of this module

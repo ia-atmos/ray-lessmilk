@@ -15,6 +15,7 @@
 ;; (:Text). Each has its worldTransform `wt`, the matrix of the last render,
 ;; which the bodies read, as in Phaser.
 
+import math
 val lib_engine = import "engine.atm"
 val eng = (lib_engine.eng)
 val lib_world = import "world.atm"

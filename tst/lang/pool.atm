@@ -7,7 +7,7 @@ task T (i) {
 pin ts = tasks()
 spawn @ts T(1)
 spawn @ts T(2)
-loop _, t in ts {
+loop t in ts {
     abort t
 }
 print("after loop", #ts)

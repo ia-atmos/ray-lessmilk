@@ -22,6 +22,7 @@
 ;; new Phaser.RandomDataGenerator([(Date.now() * Math.random()).toString()]),
 ;; with the clock of the harness at 1000
 
+import vector, os
 val lib_engine = import "engine.atm"
 val eng = (lib_engine.eng)
 val lib_world = import "world.atm"
@@ -44,7 +45,7 @@ val Keys = [ frame = 0, pressed = [] ]
 ;; from the previous state is not down in the next one until pressed again.
 ;;
 ;;      val keys = Cursor()
-;;      if cursor_down(keys, 'UP') { ... }
+;;      if cursor_down(keys, :UP) { ... }
 func Cursor () {
     :Cursor [ born = Keys.frame ]
 }
@@ -76,7 +77,7 @@ func pointer_down () {
 
 task Wait (ms) {
     val t = eng.now() + ms
-    await :update until eng.now() > t
+    await :update -> filter \{ eng.now() > t }
 }
 
 ;; Every(ms, f): game.time.events.loop(ms, f) of Phaser 2.0.2 (Timer), on
@@ -206,7 +207,7 @@ task Tracer (f) {
     if os.getenv("RL_FRAMES") {
         loop on :frame {
             val q = Trace.q
-            print(f(if q && !(q ?? :xtask.dead) => q.pub => nil))
+            print(f(if q && !(q ?? :dead) => q.pub => nil))
         }
     }
 }

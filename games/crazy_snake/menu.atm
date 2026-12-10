@@ -68,8 +68,8 @@ task Menu () {
             sprite_draw(snd_btn)
         }
     }
-    await :update until key_down('UP')
-    await :state                    ;; state.start('Play'), in the next frame
+    await :update -> filter \{ key_down(:UP) }
+    await :state                    ;; state.start(:Play), in the next frame
 }
 
 ;; what the other files of the game use of this one

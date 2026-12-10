@@ -28,6 +28,7 @@
 ;; Out of bounds: `in_world(spr)` tests the bounds of the sprite as drawn in
 ;; the last frame, rotated, against the world, as Sprite.updateBounds does.
 
+import math, vector
 val lib_world = import "world.atm"
 val Camera, Physics = (lib_world.Camera, lib_world.Physics)
 val lib_sprite = import "sprite.atm"
@@ -146,7 +147,7 @@ val PHS_NONE = [ bodies=[], qt=nil, inputs=[] ]    ;; no screen: nothing
 ;; place keeps the task of the screen that ended: it is dead)
 func phs () {
     val t = Physics.scr
-    if t && !(t ?? :xtask.dead) => t.pub => PHS_NONE
+    if t && !(t ?? :dead) => t.pub => PHS_NONE
 }
 
 
@@ -668,11 +669,11 @@ func collide_group (a, group) {
 ;; dead, in slots, recycled with group_first_dead (getFirstExists(false)).
 ;; A sprite keeps what it had in its last life (its angle, its frame, the
 ;; size of its body, inWorld), as in Phaser.
-func Group (img, n, tag) {
+func Group (img, n, grp) {
     ;; the slots, held only by their name while they are filled
     val slots = []
     loop in n {
-        val b = Body(Sprite(img, 0, 0), tag)
+        val b = Body(Sprite(img, 0, 0), grp)
         val s = b.spr
         set s.alive, s.exists, s.visible = (false, false, false)
         set slots@+ = [ s=s, b=b ]

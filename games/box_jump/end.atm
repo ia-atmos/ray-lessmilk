@@ -1,5 +1,6 @@
 ;; End: the deaths, until the window closes.
 
+import to
 val lib_sprite = import "../../lib/sprite.atm"
 val Text, text_draw = (lib_sprite.Text, lib_sprite.text_draw)
 val common = import "common.atm"
@@ -7,7 +8,7 @@ val W, H, BG, G = (common.W, common.H, common.BG, common.G)
 
 task End () {
     pin l1 = Text(W/2, (H/2) - 20, "you finished the game! :-D", 30)
-    pin l2 = Text(W/2, (H/2) + 20, "and died " ++ tostring(G.death) ++ " times\ncan you do better?", 20)
+    pin l2 = Text(W/2, (H/2) + 20, "and died " ++ to.string(G.death) ++ " times\ncan you do better?", 20)
     set l1.ax, l1.ay = (0.5, 0.5)
     set l2.ax, l2.ay = (0.5, 0.5)
     loop on :draw {

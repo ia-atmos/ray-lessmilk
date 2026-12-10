@@ -7,6 +7,6 @@ val A = "assets/5/"
 val TILE = 50
 val OX, OY = (25, 50)
 
-val G = [ user_clicks = 0, screen = "Menu" ]
+val G = [ user_clicks = 0, screen = :Menu ]
 
 [W=W, H=H, BG=BG, A=A, TILE=TILE, OX=OX, OY=OY, G=G]

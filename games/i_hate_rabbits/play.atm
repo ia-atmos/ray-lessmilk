@@ -1,5 +1,6 @@
 ;; Play: the bad one turns around the circle; a level of rabbits each turn.
 
+import math, to
 val lib_engine = import "../../lib/engine.atm"
 val eng = (lib_engine.eng)
 val lib_world = import "../../lib/world.atm"
@@ -47,7 +48,7 @@ task Rabbit (angle, i, cw) {
     set r.ax, r.ay = (0.5, 1)
     spawn @tw Enter(r, (W/2) + (((cw / 2) - 2) * math.cos(angle)),
                        (H/2) + (((cw / 2) - 2) * math.sin(angle)))
-    await :update until !r.alive
+    await :update -> filter \{ !r.alive }
 }
 
 ;; a rabbit comes to the circle: its tween is running until it is there
@@ -100,7 +101,7 @@ task Play () {
     spawn {
         loop on :draw {
             ray.clear(BG)
-            loop _, t in rabbits {
+            loop t in rabbits {
                 sprite_draw(t.pub.s)
             }
             sprite_draw(bad)
@@ -117,12 +118,12 @@ task Play () {
 
     ;; draw_level: the rabbits left fade; :end after the last level
     val func draw_level () {
-        loop _, t in rabbits {
+        loop t in rabbits {
             if t.pub.s.alive {
                 spawn @(t.pub.tw) Fade(t.pub.s)
             }
         }
-        set world.s = tostring(9 - G.level)
+        set world.s = to.string(9 - G.level)
         if G.level == 9 {
             return :end
         }
@@ -143,9 +144,9 @@ task Play () {
     ;; already there
     spawn {
         loop e on :key.dn {
-            if e.key == 'SPACE' {
+            if e.key == :SPACE {
                 var min, r, rt = (20, nil, nil)
-                loop _, t in rabbits {
+                loop t in rabbits {
                     val x = t.pub.s
                     if x.alive && (x.jump == false) && (x.pos < min) {
                         set min, r, rt = (x.pos, x, t)
@@ -196,11 +197,11 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/9.js
 func trace (p) {
     val f = ray.frame()
-    var r = tostring(f) ++ " " ++ G.screen ++ " " ++ tostring(G.score) ++ " " ++
-            tostring(G.level) ++ " " ++ tostring(G.best_score)
-    if G.screen == "Play" {
+    var r = to.string(f) ++ " " ++ to.string(G.screen, true) ++ " " ++ to.string(G.score) ++ " " ++
+            to.string(G.level) ++ " " ++ to.string(G.best_score)
+    if G.screen == :Play {
         var n, sx, sy, sa = (0, 0, 0, 0)
-        loop _, t in p.rabbits {
+        loop t in p.rabbits {
             val x = t.pub.s
             if x.alive {
                 set n += 1
@@ -209,7 +210,7 @@ func trace (p) {
                 set sa += x.alpha
             }
         }
-        set r = r ++ " " ++ eng.fixed(angle_get(p.bad), 2) ++ " " ++ tostring(n) ++ " " ++
+        set r = r ++ " " ++ eng.fixed(angle_get(p.bad), 2) ++ " " ++ to.string(n) ++ " " ++
                 eng.fixed(sx, 2) ++ " " ++ eng.fixed(sy, 2) ++ " " ++ eng.fixed(sa, 3)
     }
     r

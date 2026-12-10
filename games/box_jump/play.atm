@@ -3,6 +3,7 @@
 ;; that touches it is a death: particles, and the start of the level again.
 ;; At the right end, the next level; after the last one, Play ends.
 
+import math, to
 val lib_engine = import "../../lib/engine.atm"
 val eng = (lib_engine.eng)
 val lib_world = import "../../lib/world.atm"
@@ -81,7 +82,7 @@ task Play () {
     set lbody.immovable = true
 
     pin label_death = Text(100, H - 35, "0", 18, 0.5)
-    pin label_level = Text((W - 100) + 0.5, H - 35, "1/" ++ tostring(#MAP), 18, 0.5)
+    pin label_level = Text((W - 100) + 0.5, H - 35, "1/" ++ to.string(#MAP), 18, 0.5)
     pin label_tuto  = Text(math.floor(W/2) + 0.5, (H - 35) + 0.5, "press space to jump", 18, 0.5)
     loop _, l in [label_death, label_level, label_tuto] {
         set l.ax, l.ay = (0.5, 0.5)
@@ -128,7 +129,7 @@ task Play () {
             }
         }
         set Box.level += 1
-        set label_level.s = tostring(Box.level) ++ "/" ++ tostring(#MAP)
+        set label_level.s = to.string(Box.level) ++ "/" ++ to.string(#MAP)
         init_player()
         if Box.level == 2 {
             set label_tuto.s = ""
@@ -145,7 +146,7 @@ task Play () {
         loop on :draw {
             ray.clear(BG)
             sprite_draw(player)
-            loop _, c in cubes {
+            loop c in cubes {
                 sprite_draw(c.pub)
             }
             sprite_draw(line)
@@ -159,14 +160,14 @@ task Play () {
     ;; the hits, while the player is alive: it dies until it lands again
     spawn {
         loop {
-            await :overlap until player.alive && overlap_any(body, :cube)
+            await :overlap -> filter \{ player.alive && overlap_any(body, :cube) }
             set player.alive = false
             set emitter.x = player.x + ((player.img.fw * player.sx) / 2)
             set emitter.y = player.y + ((player.img.fh * player.sy) / 2)
             emitter_start(emitter, true, 300, nil, 8)
             eng.play(SND_HIT, 0.2)
             set G.death += 1
-            set label_death.s = tostring(G.death)
+            set label_death.s = to.string(G.death)
             init_player()
         }
     }
@@ -197,7 +198,7 @@ task Play () {
     do :play {
         loop on :update {
             collide(body, lbody)
-            val jumped = cursor_down(keys, 'SPACE') && body.touching.down
+            val jumped = cursor_down(keys, :SPACE) && body.touching.down
             if jumped {
                 jump()
                 set body.vx = 170
@@ -210,7 +211,7 @@ task Play () {
         }
         loop on :update {
             collide(body, lbody)
-            if cursor_down(keys, 'SPACE') && body.touching.down {
+            if cursor_down(keys, :SPACE) && body.touching.down {
                 jump()
             }
             if rest(true) == :end {
@@ -224,20 +225,20 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/3.js
 func trace (q) {
     val f = ray.frame()
-    if G.screen == "Play" {
+    if G.screen == :Play {
         val p, b = (q.player, q.body)
         var nc, np = (0, 0)
         loop _, x in Physics.scr.pub.bodies {
             if (x.group == :cube) && (x.spr.alive != false) { set nc += 1 }
         }
         set np = #q.emitter.sprites
-        tostring(f) ++ " Play " ++ tostring(Box.level) ++ " " ++ tostring(G.death) ++ " " ++
+        to.string(f) ++ " Play " ++ to.string(Box.level) ++ " " ++ to.string(G.death) ++ " " ++
             eng.fixed(p.x, 2) ++ " " ++ eng.fixed(p.y, 2) ++ " " ++ eng.fixed(angle_get(p), 2) ++ " " ++
             eng.fixed(b.vx, 2) ++ " " ++ eng.fixed(b.vy, 2) ++ " " ++
             (if b.touching.down => "1" => "0") ++ " " ++ (if p.alive => "1" => "0") ++ " " ++
-            tostring(nc) ++ " " ++ tostring(np)
+            to.string(nc) ++ " " ++ to.string(np)
     } else {
-        tostring(f) ++ " " ++ G.screen ++ " " ++ tostring(G.death)
+        to.string(f) ++ " " ++ to.string(G.screen, true) ++ " " ++ to.string(G.death)
     }
 }
 ;; [/trace]

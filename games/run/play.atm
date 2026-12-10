@@ -1,6 +1,7 @@
 ;; Play: the player moves with the arrows; an enemy every 500 ms; a point
 ;; every second; it ends when an enemy touches the player, with the G.score.
 
+import math, to
 val lib_engine = import "../../lib/engine.atm"
 val eng = (lib_engine.eng)
 val lib_world = import "../../lib/world.atm"
@@ -45,7 +46,7 @@ task Play () {
         loop on :draw {
             ray.clear(BG)
             sprite_draw(player)
-            loop _, e in enemies {
+            loop e in enemies {
                 sprite_draw(e.pub)
             }
             text_draw(label_score)
@@ -62,7 +63,7 @@ task Play () {
 
     ;; the arrows: the label fades at the first UP (the flag firstKey)
     spawn {
-        await :update until cursor_down(keys, 'UP')
+        await :update -> filter \{ cursor_down(keys, :UP) }
         await Motion(label_keys, [alpha=0], 800)
     }
 
@@ -71,10 +72,10 @@ task Play () {
         loop on :update {
             set body.vx, body.vy = (0, 0)
             ifs {
-                cursor_down(keys, 'LEFT')  => { set body.vx = -300 ; sprite_play(player, :left)   }
-                cursor_down(keys, 'RIGHT') => { set body.vx =  300 ; sprite_play(player, :right)  }
-                cursor_down(keys, 'UP')    => { set body.vy = -300 ; sprite_play(player, :top)    }
-                cursor_down(keys, 'DOWN')  => { set body.vy =  300 ; sprite_play(player, :bottom) }
+                cursor_down(keys, :LEFT)  => { set body.vx = -300 ; sprite_play(player, :left)   }
+                cursor_down(keys, :RIGHT) => { set body.vx =  300 ; sprite_play(player, :right)  }
+                cursor_down(keys, :UP)    => { set body.vy = -300 ; sprite_play(player, :top)    }
+                cursor_down(keys, :DOWN)  => { set body.vy =  300 ; sprite_play(player, :bottom) }
                 else => sprite_stop(player)
             }
         }
@@ -94,13 +95,13 @@ task Play () {
         await :update
         loop {
             set G.score += 1
-            set label_score.s = "score: " ++ tostring(G.score)
+            set label_score.s = "score: " ++ to.string(G.score)
             await Wait(1000)
         }
     }
 
     ;; physics.overlap(player, enemies): the end of the game
-    await :overlap until overlap_any(body, :enemy)
+    await :overlap -> filter \{ overlap_any(body, :enemy) }
     G.score
 }
 
@@ -108,7 +109,7 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/1.js
 func trace () {
     val f = ray.frame()
-    if G.screen == "Play" {
+    if G.screen == :Play {
         var n, sx, sy = (0, 0, 0)
         loop _, b in Physics.scr.pub.bodies {
             if b.group == :enemy {
@@ -118,11 +119,11 @@ func trace () {
             }
         }
         val p = Physics.scr.pub.bodies@0
-        tostring(f) ++ " Play " ++ tostring(G.score) ++ " " ++
+        to.string(f) ++ " Play " ++ to.string(G.score) ++ " " ++
             eng.fixed(p.spr.x, 2) ++ " " ++ eng.fixed(p.spr.y, 2) ++ " " ++
-            tostring(n) ++ " " ++ eng.fixed(sx, 2) ++ " " ++ eng.fixed(sy, 2)
+            to.string(n) ++ " " ++ eng.fixed(sx, 2) ++ " " ++ eng.fixed(sy, 2)
     } else {
-        tostring(f) ++ " " ++ G.screen ++ " " ++ tostring(G.score)
+        to.string(f) ++ " " ++ to.string(G.screen, true) ++ " " ++ to.string(G.score)
     }
 }
 ;; [/trace]

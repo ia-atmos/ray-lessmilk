@@ -1,6 +1,7 @@
 ;; Play: the platforms, hearts, spikes, and clouds, from groups recycled;
 ;; the screen goes up with the princess.
 
+import math, to
 val lib_engine = import "../../lib/engine.atm"
 val eng = (lib_engine.eng)
 val lib_world = import "../../lib/world.atm"
@@ -61,19 +62,19 @@ task Play () {
 
     ;; a thing of the level (a cloud, a platform, a heart, a spike): a sprite
     ;; with a body, set up by f, until it no longer exists. pub: its body.
-    val task Thing (img, tag, f) {
-        val b = Body(Sprite(img, 0, 0), tag)
+    val task Thing (img, grp, f) {
+        val b = Body(Sprite(img, 0, 0), grp)
         set pub = b
         defer {
             body_remove(b)
         }
         f(b.spr, b)
-        await :update until !b.spr.exists
+        await :update -> filter \{ !b.spr.exists }
     }
     ;; a new thing in a pool, if it is not full (its body), or nil
-    val func thing (pool, max, img, tag, f) {
+    val func thing (pool, max, img, grp, f) {
         if #pool < max {
-            val t = spawn @pool Thing(img, tag, f)
+            val t = spawn @pool Thing(img, grp, f)
             t.pub
         } else {
             nil
@@ -82,7 +83,7 @@ task Play () {
     ;; the bodies of a pool whose sprites exist
     val func living (pool) {
         val out = []
-        loop _, t in pool {
+        loop t in pool {
             if t.pub.spr.exists {
                 set out@+ = t.pub
             }
@@ -128,7 +129,7 @@ task Play () {
         loop on :draw {
             ray.clear(BG)
             loop _, pool in [clouds, platforms, hearts, spikes] {
-                loop _, t in pool {
+                loop t in pool {
                     if t.pub.spr.visible {
                         sprite_draw(t.pub.spr)
                     }
@@ -254,15 +255,15 @@ task Play () {
         if pb.y < (Camera.y + (H/2)) {
             ;; move_screen_up
             val delta = (Camera.y + math.floor(H/2)) - pb.y
-            camera_set("y", Camera.y - delta)
+            camera_set(:y, Camera.y - delta)
             set score_label.y = Camera.y + 10
             set G.score = -math.floor(Camera.y / 10)
-            set score_label.s = tostring(G.score)
+            set score_label.s = to.string(G.score)
             generate_level()
         }
         if count_update == 20 {
             set count_update = 0
-            loop _, t in platforms {
+            loop t in platforms {
                 val b = t.pub
                 val p = b.spr
                 if p.alive {
@@ -279,13 +280,13 @@ task Play () {
             ;; update_heart: a heart below the screen dies (in the original,
             ;; its parameter `h` hid the height, the test compared a number
             ;; with a string, and no heart ever died: fixed, 6.patch)
-            loop _, t in hearts {
+            loop t in hearts {
                 val hs = t.pub.spr
                 if hs.alive && ((hs.y - (IMG_HEART.fh * hs.sy)) > (Camera.y + H)) {
                     sprite_kill(hs)
                 }
             }
-            loop _, t in spikes {
+            loop t in spikes {
                 val sp = t.pub.spr
                 if sp.alive && ((sp.y - (IMG_SPIKE.fh * sp.sy)) > (Camera.y + H)) {
                     sprite_kill(sp)
@@ -308,14 +309,14 @@ task Play () {
         val touch_right = pointer_down() && (ray.mouse_x() > (W/2))
         val touch_left  = pointer_down() && (ray.mouse_x() < (W/2))
         ifs {
-            (cursor_down(keys, 'LEFT') || touch_left) && princess.alive => {
+            (cursor_down(keys, :LEFT) || touch_left) && princess.alive => {
                 set princess.frame = 0
                 set pb.vx = -300
                 if princess.sx == 1 {
                     set princess.sx, princess.sy = (-1, 1)
                 }
             }
-            (cursor_down(keys, 'RIGHT') || touch_right) && princess.alive => {
+            (cursor_down(keys, :RIGHT) || touch_right) && princess.alive => {
                 set princess.frame = 0
                 set pb.vx = 300
                 if princess.sx == -1 {
@@ -337,11 +338,11 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/6.js
 func trace (p) {
     val f = ray.frame()
-    var r = tostring(f) ++ " " ++ G.screen ++ " " ++ tostring(G.score) ++ " " ++ tostring(G.best_score)
-    if G.screen == "Play" {
+    var r = to.string(f) ++ " " ++ to.string(G.screen, true) ++ " " ++ to.string(G.score) ++ " " ++ to.string(G.best_score)
+    if G.screen == :Play {
         val pr = p.princess
         var n, sx, sy = (0, 0, 0)
-        loop _, t in p.platforms {
+        loop t in p.platforms {
             val ps = t.pub.spr
             if ps.exists {
                 set n += 1
@@ -352,10 +353,10 @@ func trace (p) {
         set r = r ++ " " ++ eng.fixed(pr.x, 2) ++ " " ++ eng.fixed(pr.y, 2) ++ " " ++
             eng.fixed(p.pb.vx, 2) ++ " " ++ eng.fixed(p.pb.vy, 2) ++ " " ++
             (if pr.alive => "1" => "0") ++ " " ++ eng.fixed(pr.sx, 3) ++ " " ++ eng.fixed(pr.sy, 3) ++ " " ++
-            tostring(pr.frame) ++ " " ++ eng.tostring(Camera.y) ++ " " ++ tostring(n) ++ " " ++
-            eng.fixed(sx, 2) ++ " " ++ eng.fixed(sy, 2) ++ " " ++ tostring(#p.living(p.hearts)) ++ " " ++
-            tostring(#p.living(p.spikes)) ++ " " ++ tostring(#p.living(p.clouds)) ++ " " ++
-            tostring(#p.emitter.sprites) ++ " " ++ (if p.emitter.on => "1" => "0") ++ " " ++
+            to.string(pr.frame) ++ " " ++ eng.tostring(Camera.y) ++ " " ++ to.string(n) ++ " " ++
+            eng.fixed(sx, 2) ++ " " ++ eng.fixed(sy, 2) ++ " " ++ to.string(#p.living(p.hearts)) ++ " " ++
+            to.string(#p.living(p.spikes)) ++ " " ++ to.string(#p.living(p.clouds)) ++ " " ++
+            to.string(#p.emitter.sprites) ++ " " ++ (if p.emitter.on => "1" => "0") ++ " " ++
             eng.tostring(p.next()) ++ " " ++ (if p.took() => "1" => "0")
     }
     r

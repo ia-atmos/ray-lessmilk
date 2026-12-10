@@ -1,5 +1,6 @@
 ;; Play: the levels: holes, boxes, and walls from groups of 10, recycled.
 
+import to
 val lib_engine = import "../../lib/engine.atm"
 val eng = (lib_engine.eng)
 val lib_world = import "../../lib/world.atm"
@@ -52,7 +53,7 @@ task Play () {
     set reset_button.sx, reset_button.sy = (1.5, 0.8)
     input_enable(reset_button)
     pin title = Text(10, 10, "Fill the Holes", 20)
-    pin level_label = Text(W/2, 10, "1/" ++ tostring(#MAP), 20)
+    pin level_label = Text(W/2, 10, "1/" ++ to.string(#MAP), 20)
     set level_label.ax = 0.5
     pin restart_label = Text(W - 70, 10, "restart", 20)
     pin expl = Text(W/2, H - 35, "", 20)
@@ -206,7 +207,7 @@ task Play () {
             clear_level()
             set level += 1
             until level == #MAP
-            set level_label.s = tostring(level + 1) ++ "/" ++ tostring(#MAP)
+            set level_label.s = to.string(level + 1) ++ "/" ++ to.string(#MAP)
             draw_level()
         }
     }
@@ -216,8 +217,8 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/5.js
 func trace (p) {
     val f = ray.frame()
-    if G.screen != "Play" {
-        return tostring(f) ++ " " ++ G.screen ++ " " ++ tostring(G.user_clicks)
+    if G.screen != :Play {
+        return to.string(f) ++ " " ++ to.string(G.screen, true) ++ " " ++ to.string(G.user_clicks)
     }
     var n, a, sx, sy, sv = (0, 0, 0, 0, 0)
     loop _, x in p.boxes.slots {
@@ -229,11 +230,11 @@ func trace (p) {
             if x.s.alive { set a += 1 }
         }
     }
-    tostring(f) ++ " Play " ++ tostring(G.user_clicks) ++ " " ++ tostring(p.level()) ++ " " ++
-        tostring(p.holes_to_fill()) ++ " " ++ (if p.timer() != 0 => "1" => "0") ++ " " ++
-        tostring(n) ++ " " ++ tostring(a) ++ " " ++ eng.fixed(sx, 2) ++ " " ++ eng.fixed(sy, 2) ++ " " ++
-        eng.tostring(sv) ++ " " ++ tostring(#group_living(p.walls)) ++ " " ++
-        tostring(#group_living(p.holes)) ++ " " ++ eng.fixed(p.expl.x, 2)
+    to.string(f) ++ " Play " ++ to.string(G.user_clicks) ++ " " ++ to.string(p.level()) ++ " " ++
+        to.string(p.holes_to_fill()) ++ " " ++ (if p.timer() != 0 => "1" => "0") ++ " " ++
+        to.string(n) ++ " " ++ to.string(a) ++ " " ++ eng.fixed(sx, 2) ++ " " ++ eng.fixed(sy, 2) ++ " " ++
+        eng.tostring(sv) ++ " " ++ to.string(#group_living(p.walls)) ++ " " ++
+        to.string(#group_living(p.holes)) ++ " " ++ eng.fixed(p.expl.x, 2)
 }
 ;; [/trace]
 

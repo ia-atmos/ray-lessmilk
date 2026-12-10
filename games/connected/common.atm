@@ -6,6 +6,6 @@ val BG = 0xECF0F1FF
 val INK = 0x2C3E50FF
 val A = "assets/7/"
 
-val G = [ score = 0, best_score = 0, sound = true, screen = "Menu" ]
+val G = [ score = 0, best_score = 0, sound = true, screen = :Menu ]
 
 [W=W, H=H, BG=BG, INK=INK, A=A, G=G]

@@ -7,6 +7,6 @@ val A = "assets/3/"
 ;; the level, and what the trace reads
 val Box = [ level = 0 ]
 
-val G = [ death = 0, screen = "Play" ]
+val G = [ death = 0, screen = :Play ]
 
 [W=W, H=H, BG=BG, A=A, Box=Box, G=G]

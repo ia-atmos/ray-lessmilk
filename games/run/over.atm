@@ -1,5 +1,6 @@
 ;; Over: the score, and UP to play again, but only after 800 ms.
 
+import to
 val lib_engine = import "../../lib/engine.atm"
 val eng = (lib_engine.eng)
 val lib_sprite = import "../../lib/sprite.atm"
@@ -13,7 +14,7 @@ val SND_HIT = eng.sound(A ++ "sounds/hit.wav")     ;; the same sound as Play (by
 
 task Over (score) {
     pin keys = Cursor()
-    pin label = Text(W/2, H/2, "game over\n\nscore: " ++ tostring(score) ++
+    pin label = Text(W/2, H/2, "game over\n\nscore: " ++ to.string(score) ++
                      "\n\npress the UP arrow key\nto restart", 30, 0.5)
     set label.ax, label.ay = (0.5, 0.5)
     eng.play(SND_HIT, 0.1)
@@ -24,8 +25,8 @@ task Over (score) {
         }
     }
     await Wait(800)
-    if !cursor_down(keys, 'UP') {
-        await :update until cursor_down(keys, 'UP')
+    if !cursor_down(keys, :UP) {
+        await :update -> filter \{ cursor_down(keys, :UP) }
     }
 }
 

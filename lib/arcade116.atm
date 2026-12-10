@@ -17,6 +17,7 @@
 ;; the world: gravity, and its walls (setBoundsToWorld), and the response
 ;; of SAT, which some calls do not clear
 
+import math, string, vector
 val lib_world = import "world.atm"
 val Camera, Physics = (lib_world.Camera, lib_world.Physics)
 val lib_physics = import "physics.atm"
@@ -437,7 +438,7 @@ func Tilemap6 (rows, tw, th) {
     val data = []
     loop _, row in rows {
         loop i in #row {
-            set data@+ = string.byte(row, i, i) - 48        ;; a digit per tile
+            set data@+ = row@i - 48        ;; a digit per tile
         }
     }
     :Tilemap6 [ data=data, w=#rows@0, h=#rows, tw=tw, th=th, collides=[], faces=[], callbacks=[] ]

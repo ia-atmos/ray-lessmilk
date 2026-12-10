@@ -1,5 +1,6 @@
 ;; Play: the sentences, the bomb, and the end of the city.
 
+import string, to
 val lib_engine = import "../../lib/engine.atm"
 val FONT_MONO, eng = (lib_engine.FONT_MONO, lib_engine.eng)
 val lib_world = import "../../lib/world.atm"
@@ -42,10 +43,10 @@ pin SENTENCES = [
     " - are you a hacker? - ",
 ]
 
-;; the key of a character, as `isDown(charCode - 32)` in the original: the
+;; the key of a character code, as `isDown(charCode - 32)` in the original: the
 ;; code of the upper case letter
 func key_of (c) {
-    string.byte(c) - 32
+    c - 32
 }
 
 ;; a letter: it appears, waits to be fired, flies to the bomb, and dies when
@@ -57,10 +58,10 @@ task Letter (t, i, bomb) {
     }
     set pub = t
     spawn Motion(t, [alpha=1], 200, nil, i * 20)
-    await :fire until it.i == i
+    await :fire -> filter \{ it.i == i }
     eng.play(SND_FIRE, 0.2)
     spawn Motion(t, [y=bomb.y - 20, x=W/2], (H - bomb.y) * 3)
-    await :update until ((t.y + 20) < 0) || ((t.alpha > 0) && ((t.y + 20) < Save.bomb_bottom))
+    await :update -> filter \{ ((t.y + 20) < 0) || ((t.alpha > 0) && ((t.y + 20) < Save.bomb_bottom)) }
     if (t.y + 20) >= 0 {
         ;; it reached the bomb, which goes up
         eng.play(SND_HIT, 0.2)
@@ -75,7 +76,7 @@ task Shake (g) {
     loop _, d in [ [-m, t], [m*2, t*2], [-m, t],
                    [-m, t], [m*2, t*2], [-m, t],
                    [-m/2, t], [m, t*2], [-m/2, t] ] {
-        await Motion(g, [y=(if d@0 >= 0 => "+" => "") ++ tostring(d@0)], d@1)
+        await Motion(g, [y=(if d@0 >= 0 => "+" => "") ++ to.string(d@0)], d@1)
     }
 }
 
@@ -132,7 +133,7 @@ task Play () {
             if !Save.dead {
                 sprite_draw(bomb)
             }
-            loop _, l in letters {
+            loop l in letters {
                 text_draw(l.pub)
             }
             text_draw(tuto)
@@ -155,8 +156,8 @@ task Play () {
     val func draw_sentence () {
         set s = SENTENCES@(Save.level)
         loop i in #s {
-            val c = string.sub(s, i, i)
-            if c != " " {
+            if s@i != ' ' {
+                val c = string.format("%c", s@i)
                 val offset = ((W - (#s * 13)) / 2) + (i * 13)
                 val t = Text(offset, H - 40, c, 20, 0, FONT_MONO)
                 set t.alpha = 0
@@ -178,10 +179,10 @@ task Play () {
         if (Save.level == 1) && (Save.i == 1) {
             spawn @tweens Motion(tuto, [alpha=0], 500)
         }
-        if string.sub(s, Save.i, Save.i) == " " {
+        if (Save.i < #s) && (s@(Save.i) == ' ') {
             set Save.i += 1
         }
-        val k = if Save.i < #s => key_of(string.sub(s, Save.i, Save.i)) => nil
+        val k = if Save.i < #s => key_of(s@(Save.i)) => nil
         ifs {
             k && key_down(k) && !reset => {
                 set reset = true
@@ -213,7 +214,7 @@ task Play () {
 
     ;; annimation_ended
     set city.frame = 1
-    set fin.gone = Text(W/2, 100, "the city is gone. you saved " ++ tostring(Save.score) ++ " lives", 18, 0, FONT_MONO)
+    set fin.gone = Text(W/2, 100, "the city is gone. you saved " ++ to.string(Save.score) ++ " lives", 18, 0, FONT_MONO)
     set fin.gone.ax, fin.gone.ay = (0.5, 0)
     set fin.gone.alpha = 0
     spawn @tweens Motion(fin.gone, [alpha=1], 1000, nil, 1000)
@@ -244,13 +245,13 @@ func over (s, x, y) {
 func trace (q) {
     val f = ray.frame()
     if !q {
-        return tostring(f) ++ " Play"
+        return to.string(f) ++ " Play"
     }
-    tostring(f) ++ " Play " ++ tostring(Save.level) ++ " " ++ tostring(Save.i) ++ " " ++
-        tostring(Save.score) ++ " " ++ eng.fixed(q.bomb.y, 2) ++ " " ++
+    to.string(f) ++ " Play " ++ to.string(Save.level) ++ " " ++ to.string(Save.i) ++ " " ++
+        to.string(Save.score) ++ " " ++ eng.fixed(q.bomb.y, 2) ++ " " ++
         eng.fixed(q.body.vy, 2) ++ " " ++ (if Save.dead => "1" => "0") ++ " " ++
-        tostring(Save.letters) ++ " " ++ eng.fixed(q.tuto.alpha, 3) ++ " " ++
-        tostring(q.city.frame)
+        to.string(Save.letters) ++ " " ++ eng.fixed(q.tuto.alpha, 3) ++ " " ++
+        to.string(q.city.frame)
 }
 ;; [/trace]
 

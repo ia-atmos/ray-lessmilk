@@ -2,6 +2,7 @@
 ;; when it leaves the world. Its life is the task: the group of Phaser,
 ;; recycled with getFirstExists, is a pool of tasks.
 
+import math
 val lib_engine = import "../../lib/engine.atm"
 val eng = (lib_engine.eng)
 val lib_sprite = import "../../lib/sprite.atm"
@@ -53,7 +54,7 @@ task Enemy (kind, x, y, tox, toy) {
         await Motion(spr, [x=tox, y=toy], 3000)
         await false                         ;; stays where it stopped
     } with {
-        await :pre until !in_world(spr)     ;; outOfBoundsKill
+        await :pre -> filter \{ !in_world(spr) }     ;; outOfBoundsKill
     } with {
         loop on :pre {
             sprite_update(spr)

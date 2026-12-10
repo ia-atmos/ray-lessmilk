@@ -5,6 +5,6 @@ val W, H = (500, 350)
 val BG = 0x1BB7FFFF
 val A = "assets/4/"
 
-val G = [ screen = "Menu" ]
+val G = [ screen = :Menu ]
 
 [W=W, H=H, BG=BG, A=A, G=G]

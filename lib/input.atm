@@ -14,6 +14,7 @@
 ;; The pointer is over a sprite if it is in its frame, unscaled, in the
 ;; transform drawn in the last frame (getLocalUnmodifiedPosition).
 
+import vector
 val lib_world = import "world.atm"
 val Physics = (lib_world.Physics)
 val lib_physics = import "physics.atm"

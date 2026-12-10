@@ -28,11 +28,11 @@ spawn Tracer(trace)
 
 loop {
     ;; [trace]
-    set G.screen = "Play"
+    set G.screen = :Play
     ;; [/trace]
     set G.score = await Play()
     ;; [trace]
-    set G.screen = "Over"
+    set G.screen = :Over
     ;; [/trace]
     await Over(G.score)
 }

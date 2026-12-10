@@ -1,6 +1,7 @@
 ;; Play: the snake moves a square every 200 ms (a timer of Phaser), in the
 ;; group `level`, which the effects turn, scale and move; the arrows turn it.
 
+import vector, to
 val lib_engine = import "../../lib/engine.atm"
 val eng = (lib_engine.eng)
 val lib_sprite = import "../../lib/sprite.atm"
@@ -149,7 +150,7 @@ task Play () {
         }
         sprite_reset2(coin, rx, ry)
         set G.score += 1
-        set score_label.s = tostring(G.score)
+        set score_label.s = to.string(G.score)
         new_square(0, 10)
         ifs {
             (G.score > 20) && (G.score < 30) => set bg.frame = (bg.frame + 1) % 6
@@ -189,7 +190,7 @@ task Play () {
     ]
 
     par :any {
-        await :state until over.dead        ;; the switch, in the next frame
+        await :state -> filter \{ over.dead }        ;; the switch, in the next frame
     } with {
         loop on :update {
             overlap2(snake, coin, take_coin)
@@ -203,10 +204,10 @@ task Play () {
 
             ;; player_movements
             ifs {
-                key_down('LEFT') && (current != 3) => set direction = 4
-                key_down('RIGHT') && (current != 4) => set direction = 3
-                key_down('UP') && (current != 2) => set direction = 1
-                key_down('DOWN') && (current != 1) => set direction = 2
+                key_down(:LEFT) && (current != 3) => set direction = 4
+                key_down(:RIGHT) && (current != 4) => set direction = 3
+                key_down(:UP) && (current != 2) => set direction = 1
+                key_down(:DOWN) && (current != 1) => set direction = 2
             }
 
             if !in_camera(snake_array@0) {
@@ -218,11 +219,11 @@ task Play () {
         ;; the update above, which takes the coin); from 50 on, the level
         ;; turns in each update
         loop i, e in effects {
-            await :update until G.score == e@0
+            await :update -> filter \{ G.score == e@0 }
             set effect = i + 1
             e@1()
         }
-        await :update until G.score >= 50
+        await :update -> filter \{ G.score >= 50 }
         loop {
             group_angle_set(level, group_angle(level) - 0.2)
             await :update
@@ -234,14 +235,14 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/12.js
 func trace (p) {
     val f = ray.frame()
-    var r = tostring(f) ++ " " ++ G.screen ++ " " ++ tostring(G.score) ++ " " ++ tostring(G.best_score)
+    var r = to.string(f) ++ " " ++ to.string(G.screen, true) ++ " " ++ to.string(G.score) ++ " " ++ to.string(G.best_score)
     if p {
         val a = p.snake
         val h, t, L = (a@0, a@(#a - 1), p.level)
-        set r = r ++ " " ++ tostring(p.dir()) ++ " " ++ tostring(p.effect()) ++ " " ++
+        set r = r ++ " " ++ to.string(p.dir()) ++ " " ++ to.string(p.effect()) ++ " " ++
             (if p.dead() => "1" => "0") ++ " " ++
             eng.tostring(h.x) ++ " " ++ eng.tostring(h.y) ++ " " ++
-            eng.tostring(t.x) ++ " " ++ eng.tostring(t.y) ++ " " ++ tostring(#a) ++ " " ++
+            eng.tostring(t.x) ++ " " ++ eng.tostring(t.y) ++ " " ++ to.string(#a) ++ " " ++
             eng.tostring(p.coin.x) ++ " " ++ eng.tostring(p.coin.y) ++ " " ++
             eng.fixed(L.x, 2) ++ " " ++ eng.fixed(L.y, 2) ++ " " ++
             eng.fixed(group_angle(L), 2) ++ " " ++
