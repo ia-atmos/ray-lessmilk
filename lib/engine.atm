@@ -282,7 +282,7 @@ val ENG_FONTS = []
 func eng_font (f, size) {
     val sz = math.floor(size)
     ;; a key of a cache is a tag (a text is compared by identity)
-    val key = to.tag(f.path ++ ":" ++ to.string(sz), true)
+    val key = to.tag(f.path ++ ":" ++ to.string(sz), :hash)
     if !ENG_FONTS@key {
         val want = sz * ((f.asc + f.desc) / f.upem)
         ;; a size of 0 loads at 0 (raylib takes its default), as the C did
@@ -369,7 +369,7 @@ val eng = [
     ;; eng.image(path, [fw, fh]): an image, or a sheet of frames of fw x fh;
     ;; loaded once per path (ray.texture)
     image = func (path, fw, fh) {
-        val key = to.tag(path, true)    ;; a key of a cache is a tag
+        val key = to.tag(path, :hash)    ;; a key of a cache is a tag
         val t = ENG_IMAGES@key || do {
             val tx = ray.texture(path)
             if ray.texture_id(tx) == 0 {
@@ -445,7 +445,7 @@ val eng = [
     ;; audio device, as in the tests, sounds do nothing
     sound = func (path) {
         eng_sound_init()
-        val key = to.tag(path, true)
+        val key = to.tag(path, :hash)
         ENG_SOUNDS@key || do {
             val snd = ray.sound(path)
             set ENG_SOUNDS@key = snd
@@ -467,7 +467,7 @@ val eng = [
     ;; device, as in the tests, it does nothing
     music = func (path) {
         eng_sound_init()
-        val key = to.tag(path, true)
+        val key = to.tag(path, :hash)
         ENG_MUSIC.by@key || do {
             val m = ray.music(path)
             set ENG_MUSIC.by@key = m
