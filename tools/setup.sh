@@ -5,7 +5,7 @@
 #                     games in www.lessmilk.com/games/<n>/, with the assets of
 #                     assets/<n>/ copied next to them, and Phaser
 #   ext/student       the first port to Atmos (jessicacoliveira/atmos-lessmilk)
-#   ext/ceu-atmos     the Atmos compiler (branch main): ext/ceu-atmos/atmos
+#   ext/ceu-atmos     the Atmos compiler, at LANG_REV: ext/ceu-atmos/atmos
 #   ext/env-ray       the environment (ia-atmos/env-ray), which the .cfg of
 #                     each program names; with its raylib 6.2 and its patch
 #                     (the test mode), built for the platform with no screen
@@ -20,6 +20,7 @@ ROOT=$(pwd)
 mkdir -p ext
 
 RAYLIB_TAG=6.2
+LANG_REV=087ffba         # the compiler the port is tested with (2026-12-02)
 ENVRAY_REV=1dac348       # main, 2026-12-02 (env.atm ends with its table; RL_INPUT read once)
 ORIGINALS_REV=bf5ef89
 STUDENT_REV=3e24458
@@ -34,7 +35,7 @@ clone () {  # <repo> <dir> [rev]
 
 clone leokaplan/lessmilk             originals $ORIGINALS_REV
 clone jessicacoliveira/atmos-lessmilk student   $STUDENT_REV
-clone ia-atmos/lang            ceu-atmos
+clone ia-atmos/lang            ceu-atmos $LANG_REV
 clone ia-atmos/env-ray         env-ray   $ENVRAY_REV
 
 make -s -C ext/ceu-atmos >/dev/null
