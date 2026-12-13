@@ -11,93 +11,6 @@
 
 
 import math, vector, os, to
-```:prelude.h
-// What the other modules see of the C of the engine: the matrix of a
-// transform of Pixi, pushed for what is drawn under it (text_m, sprite.atm)
-#include "rlgl.h"
-void eng_push_m (double a, double b, double c, double d, double tx, double ty);
-```
-
-```:prelude.c
-#include <stdint.h>
-#include "rlgl.h"
-
-///////////////////////////////////////////////////////////////////////////////
-// FONTS: one per path and size
-///////////////////////////////////////////////////////////////////////////////
-
-// The height of a line of text, as Pixi measures it in the browser (a div
-// with an "M"): the ascent, descent, and gap of the font (hhea, in units of
-// the em), each rounded, as Chromium does. Measured in the container for
-// Liberation Sans (Arial) at 18 sizes from 10 to 80 px, and for Liberation
-// Mono (Courier) at 13: the same.
-static double eng_line_height (int size, double asc, double desc, double gap, double upem) {
-    return round(size * asc/upem) + round(size * desc/upem) + round(size * gap/upem);
-}
-
-// The text, line by line, each line aligned in the box of the widest one
-// (align: 0 left, 0.5 center, 1 right), and the box with its anchor (ax,ay)
-// at (x,y). Returns the width of the box, and draws only if "draw".
-static double eng_text (Font* f, double fs, double asc, double desc, double gap,
-                        double upem, int size, const char* s,
-                        double x, double y, double ax, double ay,
-                        double align, Color c, double alpha, int draw,
-                        double angle) {
-    char buf[1024];
-    strncpy(buf, s, sizeof(buf)-1);
-    buf[sizeof(buf)-1] = '\0';
-    char* lines[64];
-    int n = 0;
-    for (char* p=buf; n<64; ) {
-        lines[n++] = p;
-        char* q = strchr(p, '\n');
-        if (q == NULL) break;
-        *q = '\0';
-        p = q + 1;
-    }
-    double w = 0;
-    for (int i=0; i<n; i++) {
-        double lw = MeasureTextEx(*f, lines[i], (float)fs, 0).x;
-        if (lw > w) w = lw;
-    }
-    double lh = eng_line_height(size, asc, desc, gap, upem);
-    w = (int)w;                 // the width of the canvas of a text in Pixi
-    double h = lh * n;
-    if (draw) {
-        c.a = (unsigned char)(c.a * (alpha <= 0 ? 0 : alpha >= 1 ? 1 : alpha));
-        double x0 = x - ax * w;
-        double y0 = y - ay * h;
-        for (int i=0; i<n; i++) {
-            double lw = MeasureTextEx(*f, lines[i], (float)fs, 0).x;
-            // the browser draws a line higher than raylib does, by about 0.12
-            // of the size: measured 4 px at 30 px and 2 px at 20 px (Run!)
-            // rotated around the anchor (x,y): each line from its offset
-            Vector2 org = { (float)(x - (x0 + align*(w - lw))), (float)(y - (y0 + i*lh - round(size*0.12))) };
-            DrawTextPro(*f, lines[i], (Vector2){ (float)x, (float)y }, org, (float)angle, (float)fs, 0, c);
-        }
-    }
-    return w;
-}
-
-// Pixi 1.5 (Phaser 2): what is drawn under the transform of the world, a
-// matrix (a, b, c, d, tx, ty) that maps (x, y) to (a*x + b*y + tx,
-// c*x + d*y + ty), the worldTransform of a display object
-void eng_push_m (double a, double b, double c, double d, double tx, double ty) {
-    float m[16] = { (float)a, (float)c, 0, 0,  (float)b, (float)d, 0, 0,
-                    0, 0, 1, 0,  (float)tx, (float)ty, 0, 1 };
-    rlPushMatrix();
-    rlMultMatrixf(m);
-}
-
-// the frame (sx,sy,fw,fh) of a texture, with its anchor (ax,ay) at the origin
-static void eng_draw_frame (Texture2D t, double sx, double sy, double fw, double fh,
-                            double ax, double ay, Color col) {
-    DrawTexturePro(t, (Rectangle){ (float)sx, (float)sy, (float)fw, (float)fh },
-        (Rectangle){ (float)(-ax*fw), (float)(-ay*fh), (float)fw, (float)fh },
-        (Vector2){ 0, 0 }, 0, col);
-}
-
-```
 
 ;; RANDOM: mulberry32, the generator of tools/original/harness.js, in
 ;; integers of 32 bits (64-bit integers masked; a product of two words is
@@ -274,11 +187,12 @@ func rdg_frac () {
 
 ;; The fonts of the originals: they ask for Arial and Courier, which the
 ;; browser draws with Liberation Sans and Liberation Mono, fonts with the
-;; same metrics (lib/fonts/, SIL OFL 1.1). Each with its hhea metrics: ascent,
-;; descent, line gap, and units per em. Paths are relative to the root of the
-;; repository, where the games run.
-val FONT_SANS = [ path="lib/fonts/LiberationSans-Regular.ttf", asc=1854, desc=434, gap=67, upem=2048 ]
-val FONT_MONO = [ path="lib/fonts/LiberationMono-Regular.ttf", asc=1705, desc=615, gap=0,  upem=2048 ]
+;; same metrics (lib/fonts/, SIL OFL 1.1). Each with its hhea metrics,
+;; read from the file at its first use (eng_font, after the window, which
+;; silences the log of raylib): ascent, descent, line gap, and units per em.
+;; Paths are relative to the root of the repository, where the games run.
+val FONT_SANS = [ path="lib/fonts/LiberationSans-Regular.ttf" ]
+val FONT_MONO = [ path="lib/fonts/LiberationMono-Regular.ttf" ]
 
 ;; the images and sounds, by path
 val ENG_IMAGES = []
@@ -293,6 +207,9 @@ val ENG_MUSIC  = [ by = [], playing = [] ]  ;; music by path, and the ones playi
 ;; came out 10% narrower than in the browser.
 val ENG_FONTS = []
 func eng_font (f, size) {
+    if !f.upem {
+        set f.asc, f.desc, f.gap, f.upem = ray.font_metrics(f.path)
+    }
     val sz = math.floor(size)
     ;; a key of a cache is a tag (a text is compared by identity)
     val key = to.tag(f.path ++ ":" ++ to.string(sz), :hash)
@@ -317,6 +234,68 @@ func eng_sound_init () {
             ray.audio_init()
         }
     }
+}
+
+;; The height of a line of text, as Pixi measures it in the browser (a div
+;; with an "M"): the ascent, descent, and gap of the font (hhea, in units of
+;; the em), each rounded, as Chromium does. Measured in the container for
+;; Liberation Sans (Arial) at 18 sizes from 10 to 80 px, and for Liberation
+;; Mono (Courier) at 13: the same.
+func eng_line_height (size, f) {
+    math.floor(((size * f.asc) / f.upem) + 0.5) +
+        math.floor(((size * f.desc) / f.upem) + 0.5) +
+        math.floor(((size * f.gap) / f.upem) + 0.5)
+}
+
+;; the lines of a text
+func eng_lines (s) {
+    val lines = []
+    var l = *""
+    loop _, c in s {
+        if c == '\n' {
+            set lines@+ = l
+            set l = *""
+        } else {
+            set l@+ = c
+        }
+    }
+    set lines@+ = l
+    lines
+}
+
+;; The text, line by line, each line aligned in the box of the widest one
+;; (align: 0 left, 0.5 center, 1 right), and the box with its anchor (ax,ay)
+;; at (x,y), turned `angle` degrees around it. Returns the width of the box,
+;; and draws only if `draw`.
+func eng_text (f, size, s, x, y, ax, ay, align, color, alpha, draw, angle) {
+    val ef = eng_font(f, size)
+    val fn, fs = (ef.font, ef.draw)
+    val sz = math.floor(size)
+    val lines = eng_lines(s)
+    var w = 0
+    loop _, l in lines {
+        set w = math.max(w, ray.measure_ex(fn, l, fs, 0))
+    }
+    set w = math.floor(w) + 0.0                 ;; the width of the canvas of a text in Pixi (a float)
+    if draw {
+        val lh = eng_line_height(sz, f)
+        val h = lh * #lines
+        val k = math.floor((color & 0xFF) * math.max(0, math.min(1, alpha)))
+        val c = (color & 0xFFFFFF00) | k
+        val x0 = x - (ax * w)
+        val y0 = y - (ay * h)
+        val up = math.floor((sz * 0.12) + 0.5)
+        loop i, l in lines {
+            val lw = ray.measure_ex(fn, l, fs, 0)
+            ;; the browser draws a line higher than raylib does, by about 0.12
+            ;; of the size: measured 4 px at 30 px and 2 px at 20 px (Run!);
+            ;; rotated around the anchor (x,y): each line from its offset
+            val ox = x - (x0 + (align * (w - lw)))
+            val oy = y - ((y0 + (i * lh)) - up)
+            ray.draw_text_pro(fn, l, x, y, ox, oy, angle, fs, 0, c)
+        }
+    }
+    w
 }
 
 val eng = [
@@ -420,11 +399,7 @@ val eng = [
         val ax_, ay_, al_ = (ax || 0, ay || 0, align || 0)
         val a = if alpha == nil => 1 => alpha
         val f = font || FONT_SANS
-        val as, ds, gp, em = (f.asc, f.desc, f.gap, f.upem)
-        val ef = eng_font(f, size)
-        val fn, fs = (ef.font, ef.draw)
-        val an = angle || 0
-        `Font eng_f = rl_font($fn); eng_text(&eng_f, a_dbl($fs), a_dbl($as), a_dbl($ds), a_dbl($gp), a_dbl($em), (int)a_dbl($size), rl_s($s), a_dbl($x), a_dbl($y), a_dbl($ax_), a_dbl($ay_), a_dbl($al_), rl_color($c), a_dbl($a), 1, a_dbl($an));`
+        eng_text(f, size, s, x, y, ax_, ay_, al_, c, a, true, angle || 0)
     },
 
     ;; eng.draw_m(img, frame, m, [ax, ay, alpha]): a frame of the sheet, with
@@ -436,22 +411,16 @@ val eng = [
         val fx, fy = ((frame % cols) * fw, (frame // cols) * fh)
         val al = if alpha == nil => 1 => alpha
         val k = math.floor((math.max(0, math.min(1, al)) * 255) + 0.5)
-        val t = img.tex
-        val a, b, c, d, tx, ty = (m.a, m.b, m.c, m.d, m.tx, m.ty)
         val ax_, ay_ = (ax || 0, ay || 0)
-        `eng_push_m(a_dbl($a), a_dbl($b), a_dbl($c), a_dbl($d), a_dbl($tx), a_dbl($ty));`
-        `eng_draw_frame(rl_texture($t), a_dbl($fx), a_dbl($fy), a_dbl($fw), a_dbl($fh), a_dbl($ax_), a_dbl($ay_), (Color){ 255, 255, 255, (unsigned char)a_dbl($k) });`
-        `rlPopMatrix();`
+        ray.push_matrix(m.a, m.b, m.c, m.d, m.tx, m.ty)
+        ray.draw_texture_pro(img.tex, fx, fy, fw, fh, (-ax_) * fw, (-ay_) * fh, fw, fh, 0, 0, 0, 0xFFFFFF00 | k)
+        ray.pop_matrix()
     },
 
     ;; eng.measure(s, size, [font]): the width of the text
     measure = func (s, size, font) {
         val f = font || FONT_SANS
-        val as, ds, gp, em = (f.asc, f.desc, f.gap, f.upem)
-        val ef = eng_font(f, size)
-        val fn, fs = (ef.font, ef.draw)
-        `Font eng_f = rl_font($fn);`
-        `:number eng_text(&eng_f, a_dbl($fs), a_dbl($as), a_dbl($ds), a_dbl($gp), a_dbl($em), (int)a_dbl($size), rl_s($s), 0, 0, 0, 0, 0, WHITE, 1, 0, 0)`
+        eng_text(f, size, s, 0, 0, 0, 0, 0, 0xFFFFFFFF, 1, false, 0)
     },
 
     ;; eng.sound(path): a sound, loaded once per path (ray.sound); with no

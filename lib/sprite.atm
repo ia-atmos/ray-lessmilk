@@ -208,10 +208,9 @@ func text_draw (t) {
 
 ;; a text with its anchor at the origin, under the matrix m (as eng.draw_m)
 func text_m (s, m, size, color, ax, ay, align, alpha, font) {
-    val a, b, c, d, tx, ty = (m.a, m.b, m.c, m.d, m.tx, m.ty)
-    `eng_push_m(a_dbl($a), a_dbl($b), a_dbl($c), a_dbl($d), a_dbl($tx), a_dbl($ty));`
+    ray.push_matrix(m.a, m.b, m.c, m.d, m.tx, m.ty)
     eng.text(s, 0, 0, size, color, ax, ay, align, alpha, font)
-    `rlPopMatrix();`
+    ray.pop_matrix()
 }
 
 ;; what the other files see of this module
