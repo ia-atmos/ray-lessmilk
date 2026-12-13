@@ -4,7 +4,7 @@
 ;; frame 5), in frame 7; started after the end of another (in the pass of
 ;; the tweens), in the next frame.
 
-import string
+import to
 val lib_motion = import "../../lib/motion.atm"
 val Ease, Motion = (lib_motion.Ease, lib_motion.Motion)
 val lib_game = import "../../lib/game.atm"
@@ -35,7 +35,7 @@ spawn {
 }
 spawn {
     loop on :frame {
-        print(ray.frame(), string.format("%.4f %.4f %.4f %.4f", a.x, a.y, b.s, c.angle))
+        print(ray.frame(), to.stringf("%.4f %.4f %.4f %.4f", a.x, a.y, b.s, c.angle))
     }
 }
 await :quit
