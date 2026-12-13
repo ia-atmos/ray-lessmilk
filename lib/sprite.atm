@@ -6,14 +6,12 @@ val FONT_SANS, eng = (lib_engine.FONT_SANS, lib_engine.eng)
 val lib_world = import "world.atm"
 val Camera, World, camera_set = (lib_world.Camera, lib_world.World, lib_world.camera_set)
 
-```:prelude.c
-// Phaser.Math.wrapAngle: wrap(angle, -180, 180), with the % of JavaScript
-static double spr_wrap_angle (double a) {
-    double r = fmod(a - (-180), 360);
-    if (r < 0) r += 360;
-    return r + (-180);
+;; Phaser.Math.wrapAngle: wrap(angle, -180, 180), with the % of JavaScript
+;; (the % of floats, as fmod)
+func wrap_angle (a) {
+    val r = (a + 180) % 360
+    (if r < 0 => r + 360 => r) - 180
 }
-```
 
 
 ;; Sprite: an image or a sheet, with a position, an anchor, an angle, a
@@ -55,11 +53,10 @@ func Sprite (img, x, y) {
 ;;      get: wrapAngle(radToDeg(rotation))
 ;;      set: rotation = degToRad(wrapAngle(value))
 func angle_get (s) {
-    val r = s.rot
-    `:number.float spr_wrap_angle(a_dbl($r) * (180 / M_PI))`
+    wrap_angle(s.rot * (180 / math.pi))
 }
 func angle_set (s, v) {
-    set s.rot = `:number.float spr_wrap_angle(a_dbl($v)) * (M_PI / 180)`
+    set s.rot = wrap_angle(v) * (math.pi / 180)
 }
 
 ;; the angle of a group of Phaser 2 (lib/scene.atm), as Phaser.Group:

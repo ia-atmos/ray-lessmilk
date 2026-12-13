@@ -64,17 +64,20 @@ func poly6_scale (p, sx, sy) {
     }
 }
 
+;; Number.MAX_VALUE of JavaScript, the largest double
+val MAX_VALUE = 1.7976931348623157e308
+
 ;; Response.clear
 func sat6_clear () {
     val r = Arcade6.r
     set r.ain, r.bin = (true, true)
-    set r.overlap = `:number.float 1.7976931348623157e308`
+    set r.overlap = MAX_VALUE
 }
 
 ;; flattenPointsOn: the smallest and the largest projections
 func sat6_flatten (pts, nx, ny) {
-    var mn = `:number.float 1.7976931348623157e308`
-    var mx = `:number.float (-1.7976931348623157e308)`
+    var mn = MAX_VALUE
+    var mx = -MAX_VALUE
     loop _, p in pts {
         val d = (p@0 * nx) + (p@1 * ny)
         if d < mn { set mn = d }
