@@ -10,22 +10,22 @@
 ;; The games run from the root of the repository: paths are relative to it.
 
 
-import math, vector, os, to, data
+import math, vector, os, to, data, bit
 
 ;; RANDOM: mulberry32, the generator of tools/original/harness.js, in
 ;; integers of 32 bits (64-bit integers masked; a product of two words is
 ;; taken in halves, so that it does not overflow)
 val U32 = 0xFFFFFFFF
 func mul32 (a, b) {
-    ((a * (b & 0xFFFF)) + (((a * (b >> 16)) & 0xFFFF) << 16)) & U32
+    bit.and((a * bit.and(b, 0xFFFF)) + bit.shl(bit.and(a * bit.shr(b, 16), 0xFFFF), 16), U32)
 }
 val ENG_SEED = [ v = 1 ]
 func eng_random () {
-    set ENG_SEED.v = (ENG_SEED.v + 0x6D2B79F5) & U32
+    set ENG_SEED.v = bit.and(ENG_SEED.v + 0x6D2B79F5, U32)
     var t = ENG_SEED.v
-    set t = mul32(t ^ (t >> 15), t | 1)
-    set t = t ^ ((t + mul32(t ^ (t >> 7), t | 61)) & U32)
-    (t ^ (t >> 14)) / 4294967296.0
+    set t = mul32(bit.xor(t, bit.shr(t, 15)), bit.or(t, 1))
+    set t = bit.xor(t, bit.and(t + mul32(bit.xor(t, bit.shr(t, 7)), bit.or(t, 61)), U32))
+    bit.xor(t, bit.shr(t, 14)) / 4294967296.0
 }
 
 ;; PHASER'S GENERATOR: game.rnd, Phaser.RandomDataGenerator of 1.1.3, in the
@@ -280,8 +280,8 @@ func eng_text (f, size, s, x, y, ax, ay, align, color, alpha, draw, angle) {
     if draw {
         val lh = eng_line_height(sz, f)
         val h = lh * #lines
-        val k = math.floor((color & 0xFF) * math.max(0, math.min(1, alpha)))
-        val c = (color & 0xFFFFFF00) | k
+        val k = math.floor(bit.and(color, 0xFF) * math.max(0, math.min(1, alpha)))
+        val c = bit.or(bit.and(color, 0xFFFFFF00), k)
         val x0 = x - (ax * w)
         val y0 = y - (ay * h)
         val up = math.floor((sz * 0.12) + 0.5)
@@ -303,7 +303,7 @@ val eng = [
     ;; eng.seed(s): the seed of the generator, as SEED of a run;
     ;; RL_SEED by default, or 1
     seed = func (s) {
-        set ENG_SEED.v = math.floor(s) & U32
+        set ENG_SEED.v = bit.and(math.floor(s), U32)
     },
 
     ;; eng.random(): a number in [0,1), as Math.random in the originals
@@ -388,7 +388,7 @@ val eng = [
         val al = if alpha == nil => 1 => alpha
         val a = math.floor((math.max(0, math.min(1, al)) * 255) + 0.5)
         ray.draw_texture_pro(img.tex, (frame % cols) * fw, (frame // cols) * fh, sw, sh,
-            x, y, w, h, (ax || 0) * w, (ay || 0) * h, angle || 0, 0xFFFFFF00 | a)
+            x, y, w, h, (ax || 0) * w, (ay || 0) * h, angle || 0, bit.or(0xFFFFFF00, a))
     },
 
     ;; eng.text(s, x, y, size, [color, ax, ay, align, alpha, font, angle]):
@@ -413,7 +413,7 @@ val eng = [
         val k = math.floor((math.max(0, math.min(1, al)) * 255) + 0.5)
         val ax_, ay_ = (ax || 0, ay || 0)
         ray.push_matrix(m.a, m.b, m.c, m.d, m.tx, m.ty)
-        ray.draw_texture_pro(img.tex, fx, fy, fw, fh, (-ax_) * fw, (-ay_) * fh, fw, fh, 0, 0, 0, 0xFFFFFF00 | k)
+        ray.draw_texture_pro(img.tex, fx, fy, fw, fh, (-ax_) * fw, (-ay_) * fh, fw, fh, 0, 0, 0, bit.or(0xFFFFFF00, k))
         ray.pop_matrix()
     },
 
