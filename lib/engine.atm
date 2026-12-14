@@ -10,7 +10,7 @@
 ;; The games run from the root of the repository: paths are relative to it.
 
 
-import math, vector, os, to
+import math, vector, os, to, data
 
 ;; RANDOM: mulberry32, the generator of tools/original/harness.js, in
 ;; integers of 32 bits (64-bit integers masked; a product of two words is
@@ -59,7 +59,7 @@ func js_tostring (x) {
                 val b = to.stringf("%." ++ to.string(p - 1) ++ "e", x)
                 until (to.number(b) == x) || (p == 17), b
             }
-            var digits = *""
+            var digits = data.copy("")
             val e = loop i, c in buf {
                 until c == 'e', i
                 if c != '.' {
@@ -81,7 +81,7 @@ func js_tostring (x) {
                 }
                 (0 < n) && (n <= 21) => digits@(0, n) ++ "." ++ digits@(n, k)
                 (-6 < n) && (n <= 0) => {
-                    var s = *"0."
+                    var s = data.copy("0.")
                     loop _ in (-n) {
                         set s ++= "0"
                     }
@@ -136,9 +136,9 @@ func js_tofixed (x, n) {
 
 val RDG = [ c = 1, s0 = 0, s1 = 0, s2 = 0 ]
 
-func rdg_hash_s (data) {
+func rdg_hash_s (str) {
     var n = 0xefc8249d
-    loop _, c in data {
+    loop _, c in str {
         set n += c
         var h = 0.02519603282416938 * n
         set n = js_touint32(h)
@@ -250,11 +250,11 @@ func eng_line_height (size, f) {
 ;; the lines of a text
 func eng_lines (s) {
     val lines = []
-    var l = *""
+    var l = data.copy("")
     loop _, c in s {
         if c == '\n' {
             set lines@+ = l
-            set l = *""
+            set l = data.copy("")
         } else {
             set l@+ = c
         }
