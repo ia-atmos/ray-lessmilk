@@ -221,15 +221,15 @@ task Play () {
     val func camera_movements () {
         if !st.tween {
             set st.tween = true
-            var move = true
+            var moving = true
             ifs {
                 player.y > (Camera.y + H) => set st.cy += 1
                 player.y < Camera.y => set st.cy -= 1
                 player.x > (Camera.x + W) => set st.cx += 1
                 player.x < Camera.x => set st.cx -= 1
-                else => set move = false
+                else => set moving = false
             }
-            if move {
+            if moving {
                 spawn @tweens Slide()
             } else {
                 set st.tween = false
