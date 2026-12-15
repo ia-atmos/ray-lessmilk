@@ -123,12 +123,12 @@ task Play () {
         set d.sx, d.sy = (0.01, 0.01)
         set d.alive2 = true
         sprite_reset(d, b, offset_x + (j * TILE), offset_y + (i * TILE))
-        spawn @tw Tween(d, [sx=1, sy=1], 400, if first => (j * 100) + 1 => 400)
+        spawn @tw Tween(d, &[sx=1, sy=1], 400, if first => (j * 100) + 1 => 400)
         await :update -> filter \{ !d.alive }
     }
 
     val func clear_bar () {
-        spawn @tweens Tween(progress, [width=0], 300)
+        spawn @tweens Tween(progress, &[width=0], 300)
     }
 
     val func unselect_all () {
@@ -166,7 +166,7 @@ task Play () {
         set count += 1
         set pos_j, pos_i = (d.pos_j, d.pos_i)
         if width_bar() <= 11 {
-            spawn @tweens Tween(progress, [width="+28"], 100)
+            spawn @tweens Tween(progress, &[width="+28"], 100)
         }
     }
 
@@ -192,8 +192,8 @@ task Play () {
         loop t in dots {
             val e = t.pub.s
             if e.alive && e.selected {
-                spawn @(t.pub.tw) Tween(e, [sx=2, sy=2], 300)
-                spawn @(t.pub.tw) Tween(e, [alpha=0], 300)
+                spawn @(t.pub.tw) Tween(e, &[sx=2, sy=2], 300)
+                spawn @(t.pub.tw) Tween(e, &[alpha=0], 300)
                 set deleted@+ = [i=e.pos_i, j=e.pos_j]
                 set e.alive2 = false
             }

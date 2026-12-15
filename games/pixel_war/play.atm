@@ -193,7 +193,7 @@ task Play () {
             sprite_reset(x.s, x.b, rand(W - IMG_BONUS.fw) + (IMG_BONUS.fw / 2), -IMG_BONUS.fh / 2)
             set x.b.vy = 150
             set x.s.ax, x.s.ay = (0.5, 0.5)
-            spawn @tweens Motion(x.s, [angle=360], 3500)
+            spawn @tweens Motion(x.s, &[angle=360], 3500)
             await Wait(5000)
         }
     }

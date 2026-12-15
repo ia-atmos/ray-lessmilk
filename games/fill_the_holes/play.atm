@@ -28,8 +28,8 @@ val SND_MUSIC = eng.sound(A ++ "sounds/music.wav")
 
 ;; remove_from_board: a tween of nothing (alpha to 1) then out to the left
 task Remove (o) {
-    await Motion(o, [alpha=1], 500)
-    await Motion(o, [x="-500"], 500, Ease.quad_in)
+    await Motion(o, &[alpha=1], 500)
+    await Motion(o, &[x="-500"], 500, Ease.quad_in)
 }
 
 task Play () {
@@ -101,7 +101,7 @@ task Play () {
         set t.s.ax, t.s.ay = (0.5, 0.5)
         sprite_reset(t.s, t.b, x + (IMG_BOX.fw / 2), y + (IMG_BOX.fh / 2))
         set t.s.sx, t.s.sy = (0.1, 0.1)
-        spawn @tweens Motion(t.s, [sx=1, sy=1], 1000, Ease.bounce_out)
+        spawn @tweens Motion(t.s, &[sx=1, sy=1], 1000, Ease.bounce_out)
     }
 
     val func draw_level () {
@@ -116,7 +116,7 @@ task Play () {
         set expl.x, expl.y = (W/2, H - 35)
         set expl.s = TEXT@level
         set expl.sx, expl.sy = (0.1, 0.1)
-        spawn @tweens Motion(expl, [sx=1, sy=1], 1000, Ease.bounce_out)
+        spawn @tweens Motion(expl, &[sx=1, sy=1], 1000, Ease.bounce_out)
     }
 
     val func clear_level () {
@@ -185,7 +185,7 @@ task Play () {
                         set box.alive = false
                         set hole.alive = false
                         eng.play(SND_HIT, 0.3)
-                        spawn @tweens Motion(box, [sx=0.8, sy=0.8], 300)
+                        spawn @tweens Motion(box, &[sx=0.8, sy=0.8], 300)
                     }
                 }
             }

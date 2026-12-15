@@ -53,7 +53,7 @@ func push_box (s, b, px, py) {
 task Pulse (o, big, ms) {
     loop {
         await Motion(o, [sx=big, sy=big], ms)
-        await Motion(o, [sx=1, sy=1], ms)
+        await Motion(o, &[sx=1, sy=1], ms)
     }
 }
 
@@ -86,7 +86,7 @@ task Menu () {
     spawn {
         loop e on :input.up {
             if input_of(e) == box {
-                spawn Motion(arrows, [alpha=0], 400)
+                spawn Motion(arrows, &[alpha=0], 400)
                 push_box(box, body, ray.mouse_x(), ray.mouse_y())
             }
         }

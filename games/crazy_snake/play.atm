@@ -29,7 +29,7 @@ func rand (n) {
 
 ;; the death: the level shrinks to nothing, then End (state.start)
 task Vanish (level, over) {
-    await Motion(level, [sx=0, sy=0], 500)
+    await Motion(level, &[sx=0, sy=0], 500)
     eng.stop_music(SND_MUSIC)               ;; onComplete: music.stop()
     set over.dead = true
 }
@@ -157,7 +157,7 @@ task Play () {
             G.score == 30 => set bg.frame = 0
         }
         set coin.sx, coin.sy = (0, 0)
-        spawn @tweens Motion(coin, [sx=1, sy=1], 300)
+        spawn @tweens Motion(coin, &[sx=1, sy=1], 300)
     }
 
     ;; [trace]
@@ -168,25 +168,25 @@ task Play () {
 
     ;; the effects on the level, by score
     val effects = [
-        [5,  \{ spawn @tweens Motion(level, [angle=30], 5000) }],
-        [10, \{ spawn @tweens Motion(level, [sx=0.5, sy=0.5], 3000) }],
+        [5,  \{ spawn @tweens Motion(level, &[angle=30], 5000) }],
+        [10, \{ spawn @tweens Motion(level, &[sx=0.5, sy=0.5], 3000) }],
         [15, \{
             spawn @tweens Motion(level, [x=W/2, y=H/2], 5000)
-            spawn @tweens Motion(level, [sx=0.3, sy=0.9], 5000)
-            spawn @tweens Motion(level, [angle=0], 5000)
+            spawn @tweens Motion(level, &[sx=0.3, sy=0.9], 5000)
+            spawn @tweens Motion(level, &[angle=0], 5000)
         }],
-        [20, \{ spawn @tweens Motion(level, [sx=1, sy=1], 3000) }],
+        [20, \{ spawn @tweens Motion(level, &[sx=1, sy=1], 3000) }],
         [25, \{
-            spawn @tweens Motion(level, [sx=0.2, sy=0.2], 5000)
+            spawn @tweens Motion(level, &[sx=0.2, sy=0.2], 5000)
             spawn @tweens Motion(level, [x=(W/2) + 150, y=(H/2) + 150], 5000)
         }],
         [30, \{ spawn @tweens Jump(level) }],
         [35, \{
-            spawn @tweens Motion(level, [sx=1, sy=1], 5000)
+            spawn @tweens Motion(level, &[sx=1, sy=1], 5000)
             spawn @tweens Motion(level, [x=W/2, y=H/2], 5000)
         }],
-        [40, \{ spawn @tweens Motion(level, [angle=-100], 5000) }],
-        [45, \{ spawn @tweens Motion(level, [angle=-190], 3000) }],
+        [40, \{ spawn @tweens Motion(level, &[angle=-100], 5000) }],
+        [45, \{ spawn @tweens Motion(level, &[angle=-190], 3000) }],
     ]
 
     par :any {

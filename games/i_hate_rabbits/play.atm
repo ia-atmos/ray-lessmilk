@@ -66,7 +66,7 @@ task Jump (r, x, y, bx, by) {
 
 ;; a rabbit of the last level fades, and then dies
 task Fade (r) {
-    await Motion(r, [alpha=0], 300)
+    await Motion(r, &[alpha=0], 300)
     sprite_kill(r)
 }
 
@@ -77,7 +77,7 @@ task Play () {
     val bbody = Body(do {
         val sp = Sprite(IMG_BAD, W/2, H/2)
         set sp.ax, sp.ay = (0.5, 1)
-        sprite_add(sp, :walk, [0, 1], 5, true)
+        sprite_add(sp, :walk, &[0, 1], 5, true)
         sprite_play(sp, :walk)
         sp
     }, :bad)
@@ -128,7 +128,7 @@ task Play () {
             return :end
         }
         if G.level == 1 {
-            spawn @tweens Motion(start, [alpha=0], 500)
+            spawn @tweens Motion(start, &[alpha=0], 500)
         }
         loop i, k in MAP@(G.level) {
             if k != 0 {

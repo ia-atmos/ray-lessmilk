@@ -32,7 +32,7 @@ task Dead () {
     spawn Swing(t3, 300)
     pin zoom = Sprite(IMG_ZOOM, W/2, H + H)
     set zoom.ax, zoom.ay = (0.5, 1)
-    spawn Motion(t4, [y=300], 2000, Ease.bounce_out)
+    spawn Motion(t4, &[y=300], 2000, Ease.bounce_out)
     spawn Motion(zoom, [y=H], 2000, Ease.bounce_out)
     if G.sound { eng.play(SND_DEAD, 0.3) }
     spawn {

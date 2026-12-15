@@ -35,14 +35,14 @@ val SND_MUSIC  = eng.music(A ++ "sounds/music.wav")   ;; it loops
 ;; a coin floats: .to({y:"-5"}, 300).to({y:"+5"}, 300).loop()
 task Float (c) {
     loop {
-        await Motion(c, [y="-5"], 300)
-        await Motion(c, [y="+5"], 300)
+        await Motion(c, &[y="-5"], 300)
+        await Motion(c, &[y="+5"], 300)
     }
 }
 
 ;; a coin taken shrinks, then is killed
 task Shrink (c) {
-    await Motion(c, [sx=0, sy=0], 200)
+    await Motion(c, &[sx=0, sy=0], 200)
     set c.exists, c.visible = (false, false)
 }
 
@@ -215,7 +215,7 @@ task Play () {
 
     ;; the end of the turn of a level: the next one, or Endd
     val task Next () {
-        await Motion(player, [angle=360], 600)
+        await Motion(player, &[angle=360], 600)
         if st.level == 6 {
             set over.done = true
         } else {

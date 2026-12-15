@@ -39,7 +39,7 @@ task End () {
         eng.play(SND_YEAH, 0.5)
     }
     set World.alpha = 0
-    spawn Motion(World, [alpha=1], 1000)
+    spawn Motion(World, &[alpha=1], 1000)
     spawn {
         loop on :draw {
             ray.clear(BG)

@@ -51,7 +51,7 @@ task Letter (t, i, bomb) {
         set Save.letters -= 1
     }
     set pub = t
-    spawn Motion(t, [alpha=1], 200, nil, i * 20)
+    spawn Motion(t, &[alpha=1], 200, nil, i * 20)
     await :fire -> filter \{ it.i == i }
     eng.play(SND_FIRE, 0.2)
     spawn Motion(t, [y=bomb.y - 20, x=W/2], (H - bomb.y) * 3)
@@ -101,7 +101,7 @@ task Play () {
     ;; after the letter)
     spawn {
         loop on :hit {
-            spawn @tweens Motion(bomb, [y="-20"], 50)
+            spawn @tweens Motion(bomb, &[y="-20"], 50)
         }
     }
 
@@ -171,7 +171,7 @@ task Play () {
     var reset = false
     loop on :update {
         if (Save.level == 1) && (Save.i == 1) {
-            spawn @tweens Motion(tuto, [alpha=0], 500)
+            spawn @tweens Motion(tuto, &[alpha=0], 500)
         }
         if (Save.i < #s) && (s@(Save.i) == ' ') {
             set Save.i += 1
@@ -202,20 +202,20 @@ task Play () {
     set fin.exp.ax, fin.exp.ay = (0.5, 1)
     set fin.exp.sx, fin.exp.sy = (0.3, 0.3)
     set fin.grp = [ y=0 ]
-    spawn @tweens Motion(fin.exp, [alpha=0], 2000, nil, 1500)
+    spawn @tweens Motion(fin.exp, &[alpha=0], 2000, nil, 1500)
     spawn @tweens Shake(fin.grp)
-    await Motion(fin.exp, [sx=1, sy=1], 500)
+    await Motion(fin.exp, &[sx=1, sy=1], 500)
 
     ;; annimation_ended
     set city.frame = 1
     set fin.gone = Text(W/2, 100, "the city is gone. you saved " ++ to.string(Save.score) ++ " lives", 18, 0, FONT_MONO)
     set fin.gone.ax, fin.gone.ay = (0.5, 0)
     set fin.gone.alpha = 0
-    spawn @tweens Motion(fin.gone, [alpha=1], 1000, nil, 1000)
+    spawn @tweens Motion(fin.gone, &[alpha=1], 1000, nil, 1000)
     set fin.button = Sprite(IMG_RESTART, W/2, 200)
     set fin.button.ax, fin.button.ay = (0.5, 0.5)
     set fin.button.alpha = 0
-    spawn @tweens Motion(fin.button, [alpha=1], 1000, nil, 2000)
+    spawn @tweens Motion(fin.button, &[alpha=1], 1000, nil, 2000)
 
     ;; the fin.button: pressed and released over it
     loop {

@@ -32,8 +32,8 @@ func contains (b, x, y) {
 ;; a swing of an angle, for ever: .to(1).to(-1).loop()
 task Swing (t, ms) {
     loop {
-        await Motion(t, [angle=1], ms)
-        await Motion(t, [angle=-1], ms)
+        await Motion(t, &[angle=1], ms)
+        await Motion(t, &[angle=-1], ms)
     }
 }
 

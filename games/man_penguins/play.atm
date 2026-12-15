@@ -76,7 +76,7 @@ task Fall (p) {
 
 ;; enemyDie: the penguin flattens, then dies
 task Flatten (e) {
-    await Motion(e, [sy=0], 150)
+    await Motion(e, &[sy=0], 150)
     sprite_kill(e)
 }
 
@@ -90,7 +90,7 @@ task Play () {
     set pbody.gy = 12
     set player.ax, player.ay = (0.5, 0.5)
     set player.alive = true
-    sprite_add(player, :walk, [1, 2], 6, true)
+    sprite_add(player, :walk, &[1, 2], 6, true)
     var jump_count = 1
 
     pin enemies = tasks(40)             ;; as many as the group of the original
@@ -169,13 +169,13 @@ task Play () {
             eng.play(SND_DEAD, 0.1)
             set player.alive = false
             spawn @tweens Fall(player)
-            spawn @tweens Motion(player, [angle=360], 500)
+            spawn @tweens Motion(player, &[angle=360], 500)
             ;; updateBestScore
             if best < score {
                 set best = score
                 set label_best.s = "best: " ++ to.string(best)
                 set label_best.sx, label_best.sy = (2, 2)
-                spawn @tweens Motion(label_best, [sx=1, sy=1], 300)
+                spawn @tweens Motion(label_best, &[sx=1, sy=1], 300)
             }
             set score = 0
             set label_score.s = "score: 0"
@@ -207,7 +207,7 @@ task Play () {
         set e.ax, e.ay = (0.5, 1)
         set b.gy = 5
         set b.vx = 0
-        sprite_add(e, :walk, [0, 1], 3, true)
+        sprite_add(e, :walk, &[0, 1], 3, true)
         if half == 1 {
             set e.sx, e.sy = (-1, 1)
             set half = 0
@@ -226,7 +226,7 @@ task Play () {
     ;; flags oneCoin and oneKill, and the label's alive, of the original)
     spawn {
         await <:coin && :kill>
-        spawn @tweens Motion(label_tuto, [alpha=0], 1000)
+        spawn @tweens Motion(label_tuto, &[alpha=0], 1000)
     }
 
     ;; the update, in the order of the original

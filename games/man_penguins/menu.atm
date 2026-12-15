@@ -20,8 +20,8 @@ task Menu () {
     set label.angle = 0
     spawn {
         loop {
-            await Motion(label, [angle=1], 1000)
-            await Motion(label, [angle=-2], 1000)
+            await Motion(label, &[angle=1], 1000)
+            await Motion(label, &[angle=-2], 1000)
         }
     }
     spawn {

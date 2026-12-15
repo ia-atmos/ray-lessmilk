@@ -23,7 +23,7 @@ task Pulse (o, big, small, ms) {
 task Menu () {
     pin bad = Sprite(IMG_BAD, W/2, (H/2) - 120)
     set bad.ax, bad.ay = (0.5, 1)
-    sprite_add(bad, :walk, [0, 1], 5, true)
+    sprite_add(bad, :walk, &[0, 1], 5, true)
     sprite_play(bad, :walk)
     pin circle = Sprite(IMG_CIRCLE, W/2, H/2)
     set circle.ax, circle.ay = (0.5, 0.5)

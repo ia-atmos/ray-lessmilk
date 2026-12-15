@@ -29,10 +29,10 @@ task Play () {
     val body = Body(Sprite(IMG_PLAYER, W/2, H/2), :player)
     val player = body.spr
     set body.world = true
-    sprite_add(player, :bottom, [0, 1], 10, true)
-    sprite_add(player, :top,    [4, 5], 10, true)
-    sprite_add(player, :right,  [2, 3], 10, true)
-    sprite_add(player, :left,   [6, 7], 10, true)
+    sprite_add(player, :bottom, &[0, 1], 10, true)
+    sprite_add(player, :top,    &[4, 5], 10, true)
+    sprite_add(player, :right,  &[2, 3], 10, true)
+    sprite_add(player, :left,   &[6, 7], 10, true)
 
     pin enemies = tasks(60)
 
@@ -64,7 +64,7 @@ task Play () {
     ;; the arrows: the label fades at the first UP (the flag firstKey)
     spawn {
         await :update -> filter \{ cursor_down(keys, :Arrow.Up) }
-        await Motion(label_keys, [alpha=0], 800)
+        await Motion(label_keys, &[alpha=0], 800)
     }
 
     ;; the arrows: a level, polled in each update, in the order of the original

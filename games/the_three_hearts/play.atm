@@ -42,7 +42,7 @@ val SND_DEAD   = eng.sound(A ++ "sounds/dead.wav")
 
 ;; a door that opens: it shrinks, then is killed
 task Open (d) {
-    await Motion(d, [sx=0, sy=0], 300)
+    await Motion(d, &[sx=0, sy=0], 300)
     set d.alive, d.exists, d.visible = (false, false, false)
 }
 
@@ -118,10 +118,10 @@ task Play () {
     set player.ax, player.ay = (0.5, 0.5)
     set player.direction = 2
     set player.fidx = 0             ;; animations.frame, as the game sets it
-    sprite_add(player, :down, [1, 2], 6, true)
-    sprite_add(player, :up, [4, 5], 6, true)
-    sprite_add(player, :right, [7, 8], 6, true)
-    sprite_add(player, :left, [10, 11], 6, true)
+    sprite_add(player, :down, &[1, 2], 6, true)
+    sprite_add(player, :up, &[4, 5], 6, true)
+    sprite_add(player, :right, &[7, 8], 6, true)
+    sprite_add(player, :left, &[10, 11], 6, true)
     set player.alive = true
     body201(player)
 
@@ -144,11 +144,11 @@ task Play () {
 
     ;; the death: the screen goes dark, then the player is back at the start
     val task Death () {
-        await Motion(dead, [alpha=1], 100)
+        await Motion(dead, &[alpha=1], 100)
         sprite_reset201(player, W/2, 80)
         set Camera.x, Camera.y = (0, 0)         ;; camera.reset()
         set st.cx, st.cy = (0, 0)
-        spawn @tweens Motion(dead, [alpha=0], 1200)
+        spawn @tweens Motion(dead, &[alpha=0], 1200)
         set player.alive = true
     }
     val func player_dead () {
@@ -185,15 +185,15 @@ task Play () {
         val l = labels@(#labels - 1)
         set l.ax, l.ay = (0.5, 0.5)
         set l.sx, l.sy = (0, 0)
-        spawn @tweens Motion(l, [sx=1, sy=1], 1500, Ease.bounce_out)
+        spawn @tweens Motion(l, &[sx=1, sy=1], 1500, Ease.bounce_out)
         ;; the emitter of hearts is not ported (no run reaches it)
     }
 
     val func take_heart (h) {
         if h.alive {
             set h.alive = false
-            spawn @tweens Motion(h, [sx=2, sy=2], 200)
-            spawn @tweens Motion(h, [alpha=0], 300)
+            spawn @tweens Motion(h, &[sx=2, sy=2], 200)
+            spawn @tweens Motion(h, &[alpha=0], 300)
             if G.sound {
                 eng.play(SND_HEART, 0.3)
             }
