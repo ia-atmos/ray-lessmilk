@@ -164,31 +164,42 @@ task Play () {
         }
     }
 
-    ;; the update, in the order of the original; `change` is the flag
-    ;; change_level: a new level once per turn, when the bad one passes the
-    ;; top of the circle
-    var change = true
-    do :play {
-        loop on :update {
-            loop _, b in overlap_list(bbody, :rabbit) {
-                sprite_kill(b.spr)
-                set G.score -= 1
-                eng.play(SND_HAHO, 0.5)
-            }
+    ;; the update, in the order of the original: the overlaps, the test
+    ;; of the level, the turn of the bad one
+    val func overlaps () {
+        loop _, b in overlap_list(bbody, :rabbit) {
+            sprite_kill(b.spr)
+            set G.score -= 1
+            eng.play(SND_HAHO, 0.5)
+        }
+    }
+    val func turn () {
+        angle_set(bad, angle_get(bad) + 1.2)
+        val x = (W/2) + (((cw / 2) - 4) * math.cos(bad.rot - (math.pi / 2)))
+        val y = (H/2) + (((cw / 2) - 4) * math.sin(bad.rot - (math.pi / 2)))
+        sprite_reset(bad, bbody, x, y)
+    }
+    ;; change_level of the original: a new level once per turn, when the bad
+    ;; one is at the top of the circle, then not again until it passes it
+    loop {
+        val last = loop on :update {
+            overlaps()
             val a = angle_get(bad)
-            ifs {
-                (a >= -2) && (a <= 2) && change => {
-                    set change = false
-                    if draw_level() == :end {
-                        escape :play
-                    }
-                }
-                a > 2 => set change = true
+            val top = (a >= -2) && (a <= 2)
+            if top && (draw_level() == :end) {
+                break true
             }
-            angle_set(bad, angle_get(bad) + 1.2)
-            val x = (W/2) + (((cw / 2) - 4) * math.cos(bad.rot - (math.pi / 2)))
-            val y = (H/2) + (((cw / 2) - 4) * math.sin(bad.rot - (math.pi / 2)))
-            sprite_reset(bad, bbody, x, y)
+            turn()
+            if top {
+                break false
+            }
+        }
+        until last
+        loop on :update {
+            overlaps()
+            val a = angle_get(bad)
+            turn()
+            until a > 2
         }
     }
 }
