@@ -128,7 +128,7 @@ task Play () {
     if G.sound {
         eng.play(SND_MUSIC, 0.4)
     }
-    pin st = [ tween = false, cx = 0, cy = 0, hearts = 0 ]
+    pin st = [ cx = 0, cy = 0, hearts = 0 ]
     val dead = node_add(world, Sprite(IMG_DEAD, 0, 0))
     set dead.alpha = 0
     pin tweens = tasks()
@@ -214,34 +214,21 @@ task Play () {
         }
     }
 
-    val task Slide () {
-        await Motion(Camera, [x=st.cx * W, y=st.cy * H], 600)
-        set st.tween = false
-    }
-    val func camera_movements () {
-        if !st.tween {
-            set st.tween = true
-            var moving = true
-            ifs {
-                player.y > (Camera.y + H) => set st.cy += 1
-                player.y < Camera.y => set st.cy -= 1
-                player.x > (Camera.x + W) => set st.cx += 1
-                player.x < Camera.x => set st.cx -= 1
-                else => set moving = false
-            }
-            if moving {
-                spawn @tweens Slide()
-            } else {
-                set st.tween = false
-            }
+    ;; the room the player left, if any: the camera goes to the next one
+    val func room_left () {
+        ifs {
+            player.y > (Camera.y + H) => { set st.cy += 1 ; true }
+            player.y < Camera.y => { set st.cy -= 1 ; true }
+            player.x > (Camera.x + W) => { set st.cx += 1 ; true }
+            player.x < Camera.x => { set st.cx -= 1 ; true }
+            else => false
         }
     }
 
-    val func movements () {
+    val func movements (speed) {
         val b = player.body
         set b.vx, b.vy = (0, 0)
         if player.alive {
-            val speed = if st.tween => 50 => 230
             ifs {
                 key_down(:Arrow.Left) => {
                     set b.vx = -speed
@@ -316,12 +303,14 @@ task Play () {
     }
 
     ;; [trace]
+    pin slides = tasks()                    ;; the slide of the camera, while it runs
     pin trace_q = spawn Traced([ st=st, player=player, enemies=enemies, keys=keys,
-                             doors=doors, hearts=hearts, dead=dead ])
+                             doors=doors, hearts=hearts, dead=dead, slides=slides ])
     set :out Trace.q = trace_q              ;; Tracer reads it while the screen lasts
     ;; [/trace]
 
-    loop on :update {
+    ;; the update, in the order of the original, with the speed of the player
+    val func update (speed) {
         tiles201_collide(map, player)
         collide201(player, doors, \(d) { touched_door() })
         overlap201(player, keys, take_key)
@@ -332,8 +321,23 @@ task Play () {
                 overlap201(e, walls, \(w) { enemy_wall(e) })
             }
         }
-        movements()
-        camera_movements()
+        movements(speed)
+    }
+    ;; this.tween of the original: the camera stays until the player leaves
+    ;; the room; then it slides to the next one, and the player is slow
+    loop {
+        loop on :update {
+            update(230)
+            until room_left()
+        }
+        val slide = spawn @slides Motion(Camera, [x=st.cx * W, y=st.cy * H], 600)
+        par :any {
+            await slide
+        } with {
+            loop on :update {
+                update(50)
+            }
+        }
     }
 }
 
@@ -368,7 +372,7 @@ func trace (q) {
             eng.fixed(p.x, 2) ++ " " ++ eng.fixed(p.y, 2) ++ " " ++ eng.fixed(b.vx, 2) ++ " " ++ eng.fixed(b.vy, 2) ++ " " ++
             (if p.alive => "1" => "0") ++ " " ++ to.string(p.fidx) ++ " " ++ to.string(p.direction) ++ " " ++
             eng.fixed(Camera.x, 2) ++ " " ++ eng.fixed(Camera.y, 2) ++ " " ++ to.string(st.cx) ++ " " ++ to.string(st.cy) ++ " " ++
-            (if st.tween => "1" => "0") ++ " " ++ eng.fixed(q.dead.alpha, 3) ++ " " ++
+            (if #q.slides > 0 => "1" => "0") ++ " " ++ eng.fixed(q.dead.alpha, 3) ++ " " ++
             eng.fixed(ex, 2) ++ " " ++ eng.fixed(ey, 2) ++ " " ++ to.string(nk) ++ " " ++ to.string(nd) ++ " " ++
             eng.fixed(ds, 3) ++ " " ++ to.string(nh) ++ " " ++ eng.fixed(ha, 3)
     }
