@@ -115,7 +115,6 @@ task Play () {
     eng.play(SND_MUSIC, 0.2)
     var next_platform, next_cloud = (10, 50)
     var took_heart = false
-    var count_update = 0
     pin tweens = tasks()
 
     ;; [trace]
@@ -229,7 +228,9 @@ task Play () {
         }
     }
 
-    loop on :update {
+    ;; the update, in the order of the original; `check` in one update of
+    ;; 21 (count_update), which tests the platforms; true at the end
+    val func update (check) {
         if princess.alive {
             if ground.alive {
                 collide(pb, gb)
@@ -261,8 +262,7 @@ task Play () {
             set score_label.s = to.string(G.score)
             generate_level()
         }
-        if count_update == 20 {
-            set count_update = 0
+        if check {
             loop t in platforms {
                 val b = t.pub
                 val p = b.spr
@@ -292,11 +292,11 @@ task Play () {
                     sprite_kill(sp)
                 }
             }
-        } else {
-            set count_update += 1
         }
         ;; princess_move
-        until pb.y > ((Camera.y + H) + 200)
+        if pb.y > ((Camera.y + H) + 200) {
+            return true
+        }
         ifs {
             princess.x < 20 => set princess.x = 20
             princess.x > (W - 20) => set princess.x = W - 20
@@ -331,6 +331,14 @@ task Play () {
         }
         set emitter.x = princess.x
         set emitter.y = princess.y - 15
+        false
+    }
+    loop {
+        val over = loop i in 21 {
+            await :update
+            until update(i == 20), true
+        }
+        until over
     }
 }
 
