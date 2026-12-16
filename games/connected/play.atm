@@ -27,14 +27,7 @@ val SND_TAP3 = eng.sound(A ++ "sounds/tap3.wav")
 val TILE = 60
 
 ;; rand(num) of the original
-func rand (n) {
-    eng.rand(n)
-}
-
-;; the dots that grow, are removed, or fall, and the bar
-task Tween (o, goal, ms, delay) {
-    await Motion(o, goal, ms, nil, delay)
-}
+val rand = eng.rand
 
 task Play () {
     pin phys = spawn Physics_screen()         ;; the bodies of the screen (Physics)
@@ -102,7 +95,7 @@ task Play () {
         }
     }
 
-    val func width_bar () { prop_get(progress, :width) / 28 }
+    val width_bar = \{ prop_get(progress, :width) / 28 }
 
     ;; a dot: it grows in, may be selected, falls, and when it is removed
     ;; grows to 2 and fades, and dies (the update below kills it). Its
@@ -126,12 +119,12 @@ task Play () {
         set d.sx, d.sy = (0.01, 0.01)
         set d.alive2 = true
         sprite_reset(d, b, offset_x + (j * TILE), offset_y + (i * TILE))
-        spawn @tw Tween(d, &[sx=1, sy=1], 400, if first => (j * 100) + 1 => 400)
+        spawn @tw Motion(d, &[sx=1, sy=1], 400, nil, if first => (j * 100) + 1 => 400)
         await :update -> filter \{ !d.alive }
     }
 
     val func clear_bar () {
-        spawn @tweens Tween(progress, &[width=0], 300)
+        spawn @tweens Motion(progress, &[width=0], 300)
     }
 
     val func unselect_all () {
@@ -169,7 +162,7 @@ task Play () {
         set count += 1
         set pos_j, pos_i = (d.pos_j, d.pos_i)
         if width_bar() <= 11 {
-            spawn @tweens Tween(progress, &[width="+28"], 100)
+            spawn @tweens Motion(progress, &[width="+28"], 100)
         }
     }
 
@@ -195,8 +188,8 @@ task Play () {
         loop t in dots {
             val e = t.pub.s
             if e.alive && e.selected {
-                spawn @(t.pub.tw) Tween(e, &[sx=2, sy=2], 300)
-                spawn @(t.pub.tw) Tween(e, &[alpha=0], 300)
+                spawn @(t.pub.tw) Motion(e, &[sx=2, sy=2], 300)
+                spawn @(t.pub.tw) Motion(e, &[alpha=0], 300)
                 set deleted@+ = [i=e.pos_i, j=e.pos_j]
                 set e.alive2 = false
             }
@@ -217,7 +210,7 @@ task Play () {
             if e.alive && (e.move_y != 0) {
                 val coef = e.move_y / TILE
                 set e.pos_i += coef
-                spawn @(t.pub.tw) Tween(e, [y=e.y + e.move_y], 100 * coef, 100)
+                spawn @(t.pub.tw) Motion(e, [y=e.y + e.move_y], 100 * coef, nil, 100)
                 set e.move_y = 0
             }
         }

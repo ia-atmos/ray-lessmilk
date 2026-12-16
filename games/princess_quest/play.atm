@@ -28,20 +28,26 @@ val SND_MUSIC = eng.sound(A ++ "sounds/music.wav")
 val SND_HIT   = eng.sound(A ++ "sounds/hit.wav")
 
 ;; rand(num) of the original
-func rand (n) {
-    eng.rand(n)
-}
+val rand = eng.rand
 
-;; the kinds of the next platform, by score
+;; the kinds of the next platform, by score: one constant table per level
+pin KINDS = [
+    [1, 1, 1, 1, 2, 2, 2, 3, 5, 5],
+    [1, 1, 2, 2, 2, 3, 3, 4, 4, 5],
+    [1, 2, 2, 3, 3, 3, 4, 4, 4, 5],
+    [1, 2, 3, 3, 3, 4, 4, 4, 4, 5],
+    [2, 3, 3, 3, 4, 4, 4, 4, 4, 5],
+    [2, 3, 3, 4, 4, 4, 4, 4, 4, 4],
+]
 func level_of (s) {
-    ifs {
-        s < 250  => [1, 1, 1, 1, 2, 2, 2, 3, 5, 5]
-        s < 500  => [1, 1, 2, 2, 2, 3, 3, 4, 4, 5]
-        s < 1000 => [1, 2, 2, 3, 3, 3, 4, 4, 4, 5]
-        s < 2000 => [1, 2, 3, 3, 3, 4, 4, 4, 4, 5]
-        s < 3000 => [2, 3, 3, 3, 4, 4, 4, 4, 4, 5]
-        else     => [2, 3, 3, 4, 4, 4, 4, 4, 4, 4]
-    }
+    KINDS @ (ifs {
+        s < 250  => 0
+        s < 500  => 1
+        s < 1000 => 2
+        s < 2000 => 3
+        s < 3000 => 4
+        else     => 5
+    })
 }
 
 task Play () {
@@ -189,7 +195,7 @@ task Play () {
 
     val func generate_level () {
         if next_platform < -Camera.y {
-            pin lv = level_of(G.score)
+            val lv = level_of(G.score)
             val kind = lv@(rand(#lv))
             val y = Camera.y - 30
             set next_platform += rand(80) + 70

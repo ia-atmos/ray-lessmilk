@@ -23,9 +23,7 @@ val SND_COIN   = eng.sound(A ++ "sounds/coin.wav")
 val SND_DEATH  = eng.sound(A ++ "sounds/death.wav")
 
 ;; rand(num) of the original
-func rand (n) {
-    eng.rand(n)
-}
+val rand = eng.rand
 
 ;; the death: the level shrinks to nothing, then End (state.start)
 task Vanish (level) {
@@ -141,9 +139,7 @@ task Play () {
         await :state
     }
     pin death = spawn Death()
-    val func dead () {
-        emit :die
-    }
+    val dead = \{ emit :die }
 
     val func take_coin () {
         if G.sound {

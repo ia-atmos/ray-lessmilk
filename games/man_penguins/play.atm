@@ -32,9 +32,7 @@ pin COINS1 = COINS0 ++ [[60, 100], [W-60, 100]]
 pin COINS2 = COINS1 ++ [[130, 50], [W-130, 50], [200, H-60], [W-200, H-60]]
 
 ;; rand(num) of the original
-func rand (n) {
-    eng.rand(n)
-}
+val rand = eng.rand
 
 ;; the level: the bricks, scaled, of two groups (x, y, ax, ay, sx, sy)
 pin PLATFORMS = [
@@ -219,9 +217,7 @@ task Play () {
             spawn @enemies Penguin(1)
         }
     }
-    val func new_enemy () {
-        emit :penguin
-    }
+    val new_enemy = \{ emit :penguin }
 
     ;; a penguin now and then (enemyTime): the time of the next one is drawn
     ;; when one comes, and tested at its place in the update (:enemy_time),

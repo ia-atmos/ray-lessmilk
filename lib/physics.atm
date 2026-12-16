@@ -39,6 +39,7 @@ val Sprite, angle_get, angle_set, sprite_draw = (lib_sprite.Sprite, lib_sprite.a
 // the transform of Pixi in 32-bit floats: behaviour, not form (doc/relaxed.md):
 // with double, three runs change what happens (collisions at an edge)
 #define PHS_F float
+static double phs_o1;   // the second output of phs_scale and phs_local
 // The scale of a sprite, as Sprite.updateCache computes it from the world
 // transform of Pixi (32-bit floats): not exactly the scale when rotated.
 // Body.updateBounds takes it as the scale of the body.
@@ -153,15 +154,17 @@ func phs () {
 
 
 ;; a 32-bit float, as the transforms of Pixi keep positions
+;; (C left, class: numeric fidelity)
 func f32 (x) {
     `:number.float (double)(PHS_F)a_dbl($x)`
 }
 
 ;; the scale of the transform drawn of a sprite (see phs_scale)
+;; (C left, class: numeric fidelity)
 func drawn_scale (s) {
     val r, sx, sy = (s.drot, s.dsx, s.dsy)
-    val a = `:number.float ({ double o[2]; phs_scale(a_dbl($r), a_dbl($sx), a_dbl($sy), o); o[0]; })`
-    val b = `:number.float ({ double o[2]; phs_scale(a_dbl($r), a_dbl($sx), a_dbl($sy), o); o[1]; })`
+    val a = `:number.float ({ double o[2]; phs_scale(a_dbl($r), a_dbl($sx), a_dbl($sy), o); phs_o1 = o[1]; o[0]; })`
+    val b = `:number.float phs_o1`
     (a, b)
 }
 
@@ -730,10 +733,11 @@ func group_first_not_alive (g) {
 }
 
 ;; the point (x, y) of the screen in the frame of the sprite, unscaled
+;; (C left, class: numeric fidelity)
 func sprite_local (s, px, py) {
     val dx, dy, r, sx, sy, fw, fh, ax, ay = (s.dx, s.dy, s.drot, s.dsx, s.dsy, s.img.fw, s.img.fh, s.ax, s.ay)
-    val lx = `:number.float ({ double o[2]; phs_local(a_dbl($dx), a_dbl($dy), a_dbl($r), a_dbl($sx), a_dbl($sy), a_dbl($fw), a_dbl($fh), a_dbl($ax), a_dbl($ay), a_dbl($px), a_dbl($py), o); o[0]; })`
-    val ly = `:number.float ({ double o[2]; phs_local(a_dbl($dx), a_dbl($dy), a_dbl($r), a_dbl($sx), a_dbl($sy), a_dbl($fw), a_dbl($fh), a_dbl($ax), a_dbl($ay), a_dbl($px), a_dbl($py), o); o[1]; })`
+    val lx = `:number.float ({ double o[2]; phs_local(a_dbl($dx), a_dbl($dy), a_dbl($r), a_dbl($sx), a_dbl($sy), a_dbl($fw), a_dbl($fh), a_dbl($ax), a_dbl($ay), a_dbl($px), a_dbl($py), o); phs_o1 = o[1]; o[0]; })`
+    val ly = `:number.float phs_o1`
     (lx, ly)
 }
 

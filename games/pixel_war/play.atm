@@ -31,9 +31,7 @@ val SND_EXP   = eng.sound(A ++ "sounds/exp.wav")
 val SND_BONUS = eng.sound(A ++ "sounds/bonus.wav")
 
 ;; rand(num) of the original
-func rand (n) {
-    eng.rand(n)
-}
+val rand = eng.rand
 
 ;; a tween of the player down and back, chained
 task Bump (p, y0, dy, ms) {
