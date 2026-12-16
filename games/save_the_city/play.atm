@@ -113,84 +113,86 @@ task Play () {
         }
     }
 
-    ;; the sprites drawn, in the order of the original
-    pin texts = []
-    ;; what the end creates: the group of the city and the explosion (grp),
-    ;; the explosion, the text, the button
-    pin fin = [ grp=nil, exp=nil, gone=nil, button=nil ]
-    spawn {
-        loop on :draw {
-            ray.clear(BG)
-            if !fin.grp {
+    ;; while the bomb falls, drawn in the order of the original: the city,
+    ;; the bomb, the letters, the tuto
+    do {
+        spawn {
+            loop on :draw {
+                ray.clear(BG)
                 sprite_draw(city)
-            }
-            if !Save.dead {
                 sprite_draw(bomb)
-            }
-            loop l in letters {
-                text_draw(l.pub)
-            }
-            text_draw(tuto)
-            if fin.grp {
-                set fin.exp.oy, city.oy = (fin.grp.y, fin.grp.y)
-                sprite_draw(fin.exp)
-                sprite_draw(city)
-            }
-            if fin.gone {
-                text_draw(fin.gone)
-            }
-            if fin.button {
-                sprite_draw(fin.button)
+                loop l in letters {
+                    text_draw(l.pub)
+                }
+                text_draw(tuto)
             }
         }
-    }
 
-    ;; draw_sentence: the letters of the next sentence
-    var s = nil
-    val func draw_sentence () {
-        set s = SENTENCES@(Save.level)
-        loop i in #s {
-            if s@i != ' ' {
-                val c = to.stringf("%c", s@i)
-                val offset = ((W - (#s * 13)) / 2) + (i * 13)
-                val t = Text(offset, H - 40, c, 20, 0, FONT_MONO)
-                set t.alpha = 0
-                spawn @letters Letter(t, i, bomb)
+        ;; draw_sentence: the letters of the next sentence
+        var s = nil
+        val func draw_sentence () {
+            set s = SENTENCES@(Save.level)
+            loop i in #s {
+                if s@i != ' ' {
+                    val c = to.stringf("%c", s@i)
+                    val offset = ((W - (#s * 13)) / 2) + (i * 13)
+                    val t = Text(offset, H - 40, c, 20, 0, FONT_MONO)
+                    set t.alpha = 0
+                    spawn @letters Letter(t, i, bomb)
+                }
+            }
+            set Save.level += 1
+            if Save.level == 2 {
+                set body.vy = 90
             }
         }
-        set Save.level += 1
-        if Save.level == 2 {
-            set body.vy = 90
-        }
-    }
-    draw_sentence()
+        draw_sentence()
 
-    ;; the update, in the order of the original, until the bomb reaches the
-    ;; city; `reset` is the flag keyReset of the original: a key fires one
-    ;; letter, and must be up before it fires another
-    var reset = false
-    loop on :update {
-        if (Save.level == 1) && (Save.i == 1) {
-            spawn @tweens Motion(tuto, &[alpha=0], 500)
-        }
-        if (Save.i < #s) && (s@(Save.i) == ' ') {
-            set Save.i += 1
-        }
-        val k = if Save.i < #s => s@(Save.i) => nil     ;; isDown(charCode - 32): the key of the char
-        ifs {
-            k && key_down(k) && !reset => {
-                set reset = true
-                emit @letters :fire [i=Save.i]
+        ;; the update, in the order of the original, until the bomb reaches the
+        ;; city: what comes before the key (pre), whether the key of the letter
+        ;; is down, and what comes after it (post), which tells the end
+        val func pre () {
+            if (Save.level == 1) && (Save.i == 1) {
+                spawn @tweens Motion(tuto, &[alpha=0], 500)
+            }
+            if (Save.i < #s) && (s@(Save.i) == ' ') {
                 set Save.i += 1
-                set Save.score += 5
             }
-            !(k && key_down(k)) => set reset = false
+            val k = if Save.i < #s => s@(Save.i) => nil     ;; isDown(charCode - 32): the key of the char
+            k && key_down(k)
         }
-        if Save.i == #s {
-            set Save.i = 0
-            draw_sentence()
+        val func post () {
+            if Save.i == #s {
+                set Save.i = 0
+                draw_sentence()
+            }
+            bomb.y > (H - 115)
         }
-        until bomb.y > (H - 115)
+        ;; keyReset of the original: a key fires one letter, and must be up
+        ;; before it fires another, so the update runs in two phases in turn
+        loop {
+            ;; the first frame with the key of the letter down fires it
+            until loop on :update {
+                val down = pre()
+                if down {
+                    emit @letters :fire [i=Save.i]
+                    set Save.i += 1
+                    set Save.score += 5
+                }
+                val end = post()
+                if end || down {
+                    break end
+                }
+            }
+            ;; then the key of the next letter must be up
+            until loop on :update {
+                val down = pre()
+                val end = post()
+                if end || !down {
+                    break end
+                }
+            }
+        }
     }
 
     ;; end: the city is gone
@@ -198,31 +200,54 @@ task Play () {
     set Save.dead = true
     body_remove(body)
     abort letters
-    set fin.exp = Sprite(IMG_EXPLOSION, W/2, H - 55)
-    set fin.exp.ax, fin.exp.ay = (0.5, 1)
-    set fin.exp.sx, fin.exp.sy = (0.3, 0.3)
-    set fin.grp = [ y=0 ]
-    spawn @tweens Motion(fin.exp, &[alpha=0], 2000, nil, 1500)
-    spawn @tweens Shake(fin.grp)
-    await Motion(fin.exp, &[sx=1, sy=1], 500)
+    pin exp = Sprite(IMG_EXPLOSION, W/2, H - 55)
+    set exp.ax, exp.ay = (0.5, 1)
+    set exp.sx, exp.sy = (0.3, 0.3)
+    pin grp = [ y=0 ]                       ;; the group of the city and the explosion
+    ;; drawn from now on: the tuto, then the explosion and the city, shaken
+    ;; with the group
+    val func draw_end () {
+        ray.clear(BG)
+        text_draw(tuto)
+        set exp.oy, city.oy = (grp.y, grp.y)
+        sprite_draw(exp)
+        sprite_draw(city)
+    }
+    do {
+        spawn {
+            loop on :draw {
+                draw_end()
+            }
+        }
+        spawn @tweens Motion(exp, &[alpha=0], 2000, nil, 1500)
+        spawn @tweens Shake(grp)
+        await Motion(exp, &[sx=1, sy=1], 500)
+    }
 
-    ;; annimation_ended
+    ;; annimation_ended: the text and the button, drawn over the rest
     set city.frame = 1
-    set fin.gone = Text(W/2, 100, "the city is gone. you saved " ++ to.string(Save.score) ++ " lives", 18, 0, FONT_MONO)
-    set fin.gone.ax, fin.gone.ay = (0.5, 0)
-    set fin.gone.alpha = 0
-    spawn @tweens Motion(fin.gone, &[alpha=1], 1000, nil, 1000)
-    set fin.button = Sprite(IMG_RESTART, W/2, 200)
-    set fin.button.ax, fin.button.ay = (0.5, 0.5)
-    set fin.button.alpha = 0
-    spawn @tweens Motion(fin.button, &[alpha=1], 1000, nil, 2000)
+    pin gone = Text(W/2, 100, "the city is gone. you saved " ++ to.string(Save.score) ++ " lives", 18, 0, FONT_MONO)
+    set gone.ax, gone.ay = (0.5, 0)
+    set gone.alpha = 0
+    pin button = Sprite(IMG_RESTART, W/2, 200)
+    set button.ax, button.ay = (0.5, 0.5)
+    set button.alpha = 0
+    spawn {
+        loop on :draw {
+            draw_end()
+            text_draw(gone)
+            sprite_draw(button)
+        }
+    }
+    spawn @tweens Motion(gone, &[alpha=1], 1000, nil, 1000)
+    spawn @tweens Motion(button, &[alpha=1], 1000, nil, 2000)
 
-    ;; the fin.button: pressed and released over it
+    ;; the button: pressed and released over it
     loop {
         val d = await :mouse.button.dn
-        if over(fin.button, d.x, d.y) {
+        if over(button, d.x, d.y) {
             val u = await :mouse.button.up
-            until over(fin.button, u.x, u.y)
+            until over(button, u.x, u.y)
         }
     }
 }
