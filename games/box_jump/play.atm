@@ -113,7 +113,8 @@ task Play () {
         set body.vx, body.vy = (0, 0)
         angle_set(player, 0)
         if rotation {
-            set rotation.pub = true                 ;; this.rotation.pause()
+            mute rotation(true)                     ;; this.rotation.pause()
+            set rotation = nil                      ;; paused once
         }
     }
 

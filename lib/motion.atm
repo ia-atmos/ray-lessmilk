@@ -67,8 +67,8 @@ val Ease = [
     },
 ]
 
-;; The task is paused for good, as tween.pause() did, with
-;; `set t.pub = true` (t the task of the Motion).
+;; The task is paused, as tween.pause() did, with `mute t(true)` (t the task
+;; of the Motion): it no longer awakes on the steps of the pass.
 ;;
 ;; `delay`, optional, in ms, is tween.delay(): the tween starts at
 ;; now + delay, in its own timeline, as Phaser computes it (not the same as
@@ -77,7 +77,6 @@ val Ease = [
 ;; A value given as a string, as "-20" or "+30", is relative to the value at
 ;; the start, as in Phaser. `ms` is `ms || 1000`, as in Phaser.
 task Motion (obj, goal, ms, ease, delay) {
-    set pub = false                         ;; paused: set pub = true, tween.pause()
     val f, dur = (ease || Ease.linear, ms || 1000)
     val t0 = eng.now() + (delay || 0)
     pin from = []
@@ -98,7 +97,7 @@ task Motion (obj, goal, ms, ease, delay) {
     ;; Tween.update, in each pass: it ends when the tween reaches its end
     loop {
         val now = (await :tween.step -> filter \{ it.r == r }).now
-        if !pub && (now >= t0) {            ;; paused, or in its delay
+        if now >= t0 {                      ;; in its delay
             val t = (now - t0) / dur
             val e = if t > 1 => 1 => t
             val v = f(e)

@@ -61,16 +61,17 @@ would not be the same game.
 | `death` (global) | data: shown in Play and in End | `death`, a global of the port too |
 | `this.level` (Play) | data: the level shown | `Box.level` |
 | `this.start` (Play) | control: before the first jump, the player does not run | two loops in sequence: the update before the first jump, and after it |
-| `this.rotation` (Play) | control: the tween of the last jump, paused when the player starts again | a table `ctl` given to `Motion`, kept in `rotation`, whose `stop` pauses it |
+| `this.rotation` (Play) | data: the tween of the last jump, paused when the player starts again | `rotation`, the task of the last `Motion`, paused with `mute rotation(true)` |
 | `player.alive` | control: after a hit, no other hit until the player lands | the same flag: Phaser's `sprite.alive`, which also keeps the body out of the overlaps; set in the update, as in the original |
 | `this.player`, `this.line`, `this.cubes`, labels | drawn | locals of `Play`; the cubes are tasks in a pool, aborted when the level changes |
 | `this.emitter` | particles | an `Emitter` and its task (`lib/particles.atm`) |
 | `this.spaceKey` | input | `keys = Cursor()` |
 | `this.hit_s`, `this.jump_s` | sounds | `SND_HIT`, `SND_JUMP` |
 
-Control: 3 in the JavaScript (`start`, `rotation`, `alive`), 2 left in the
-port (`rotation`, now a control table rather than a tween, and `alive`, which
-the physics reads).
+Control: 3 in the JavaScript (`start`, `rotation`, `alive`), 1 left in the
+port: `alive`, Phaser's flag of the sprite, which the physics reads (the
+body of a dead sprite is out of the overlaps). `rotation` is a reference to
+the task of the tween, paused by `mute`, as `tween.pause()`.
 
 ## 4. Man vs Penguins
 
