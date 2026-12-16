@@ -249,9 +249,9 @@ flag, End's `time`), 3 left. The jump counts frames in each update, as the
 original, since its height depends on it; the direction of an enemy is
 flipped in the callback of a tile, which can come more than once per
 frame; `alive` stops the update of the player and the next level while the
-player turns. End's `time` is part of the `await` of the key. The port adds
-`over.done`, set when the turn of the last level ends (Endd), which the
-update awaits.
+player turns. End's `time` is part of the `await` of the key. The end of
+the turn of the last level emits `:over` to `Play` (`emit @2`, the owner of
+the pool of the turn), which ends the update (Endd).
 
 ## 11. The Three Hearts
 

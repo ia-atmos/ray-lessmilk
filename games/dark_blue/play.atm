@@ -83,7 +83,6 @@ task Play () {
     ]
     set G.dead = 0
     pin tweens = tasks()
-    pin over = [ done = false ]     ;; the last level ended: Endd
 
     ;; the coins and the enemies of the level, each a task, which ends when
     ;; its sprite no longer exists (taken, or the level cleared). pub: its
@@ -217,7 +216,7 @@ task Play () {
     val task Next () {
         await Motion(player, &[angle=360], 600)
         if st.level == 6 {
-            set over.done = true
+            emit @2 :over       ;; to Play, the owner of the pool: Endd
         } else {
             load_map()
         }
@@ -373,7 +372,7 @@ task Play () {
     ;; [/trace]
 
     par :any {
-        await :update -> filter \{ over.done }
+        await :over
     } with {
         loop on :update {
             tiles6_collide(st.map, pbody, nil)
