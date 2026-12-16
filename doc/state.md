@@ -214,22 +214,22 @@ drawn in (open).
 | `score`, `best_score`, `sound` (globals) | data, shown in Play and End | globals of the port too |
 | `this.direction`, `this.current_direction` (Play) | data: the direction asked, and the one of the last move | `direction`, `current` |
 | `this.effect` (Play) | control: the next effect of the board, once per five coins | `effect`, the same counter (see below) |
-| `this.is_dead` (Play) | control: the death happens once, and the moves stop | `is_dead`, the same flag |
-| `square.head` (each square) | control: the head is left out of the test of collision | `head`, the same field |
+| `this.is_dead` (Play) | control: the death happens once, and the moves stop | a task, `Death`: the timer of the moves until the first `:die`, then the sound, the tween, and End in the next frame |
+| `square.head` (each square) | control: the head is left out of the test of collision | gone: `e != head` |
 | `this.time` (End) | control: UP is ignored for 500 ms | `time`, in the predicate of the `await` of UP |
 | `this.snake_array`, `this.snake` | the squares, head first, and the group that draws them | `snake_array`, `snake` (a `Group2`) |
 | `this.level`, `this.bg`, `this.coin`, labels | drawn | locals of `Play`, nodes of `level` |
 
-Control: 4 in the JavaScript (`effect`, `is_dead`, `head`, End's `time`), 2
-left, and 1 added. The effects are a table by score, walked by a task that
+Control: 4 in the JavaScript (`effect`, `is_dead`, `head`, End's `time`), 1
+left (End's `time`). The effects are a table by score, walked by a task that
 awaits each score in the update in which it is reached (after the update
 that takes the coin); `effect` is now only the position in it, for the
-trace (relaxed, 2026-11-26). `is_dead` is read by the
-timer of the moves, by `dead`, and by the trace; `head` marks the head
-during the test in `move`, as the original. The port adds `over.dead`, set
-when the tween of the death ends, which Play awaits in the next `:state`
-(Phaser 2 starts End in the next frame). End's `time` is part of the
-`await` of the key.
+trace (relaxed, 2026-11-26). `dead` emits `:die`, and `Death` awaits the
+first one beside the timer of the moves (the move that hits the snake
+emits it to `Death` after the move, which the death does not change);
+then the tween, and the next `:state` (Phaser 2 starts End in the next
+frame); Play ends with `Death`. Its `pub` tells the trace whether the snake
+died. End's `time` is part of the `await` of the key.
 
 ## 10. Dark Blue
 

@@ -28,10 +28,9 @@ func rand (n) {
 }
 
 ;; the death: the level shrinks to nothing, then End (state.start)
-task Vanish (level, over) {
+task Vanish (level) {
     await Motion(level, &[sx=0, sy=0], 500)
     eng.stop_music(SND_MUSIC)               ;; onComplete: music.stop()
-    set over.dead = true
 }
 
 ;; the effect of 30: three tweens chained
@@ -55,7 +54,6 @@ task Play () {
         val sq = node_add(snake, Sprite(IMG_PLAYER, 0, 0))
         set sq.ax, sq.ay = (0.5, 0.5)
         sprite_reset2(sq, i * 20, j * 20)
-        set sq.head = false
         body2(sq, 2, 2, 0, 0)
         set snake_array@+ = sq
     }
@@ -74,7 +72,6 @@ task Play () {
     var direction, current = (1, nil)
     var effect = 0
     val max = 175
-    var is_dead = false
 
     spawn {
         loop on :draw {
@@ -94,43 +91,59 @@ task Play () {
     }
 
     pin tweens = tasks()
-    pin over = [ dead = false ]         ;; the tween of the death ended
-
-    val func dead () {
-        if !is_dead {
-            set is_dead = true
-            if G.sound {
-                eng.play(SND_DEATH)
-            }
-            spawn @tweens Vanish(level, over)
-        }
-    }
-
-    ;; the timer: game.time.events.loop(200, this.move)
+    ;; the head is left out of the test (square.head); it tells whether the
+    ;; head hit the snake: the death comes after the move, which it does not
+    ;; change
     val func move_snake () {
-        if !is_dead {
-            val head = snake_array@0
-            var hx, hy = (head.x, head.y)
-            set head.head = true
-            ifs {
-                direction == 1 => set hy -= 20
-                direction == 2 => set hy += 20
-                direction == 3 => set hx += 20
-                direction == 4 => set hx -= 20
-            }
-            loop _, e in snake.kids {
-                if !e.head && (head.x == e.x) && (head.y == e.y) {
-                    dead()
-                }
-            }
-            set head.head = false
-            set current = direction
-            val tail = vector.remove(snake_array, #snake_array - 1)
-            set tail.x, tail.y = (hx, hy)
-            vector.insert(snake_array, 0, tail)
+        val head = snake_array@0
+        var hx, hy = (head.x, head.y)
+        ifs {
+            direction == 1 => set hy -= 20
+            direction == 2 => set hy += 20
+            direction == 3 => set hx += 20
+            direction == 4 => set hx -= 20
         }
+        var hit = false
+        loop _, e in snake.kids {
+            if (e != head) && (head.x == e.x) && (head.y == e.y) {
+                set hit = true
+            }
+        }
+        set current = direction
+        val tail = vector.remove(snake_array, #snake_array - 1)
+        set tail.x, tail.y = (hx, hy)
+        vector.insert(snake_array, 0, tail)
+        hit
     }
-    spawn Every(200, move_snake)
+
+    ;; this.dead (once, is_dead): the moves stop, and the level vanishes;
+    ;; End in the next frame after (state.start). It awaits :die, which the
+    ;; update emits to Play, and the timer to Death (its parent). pub:
+    ;; whether the snake died, for the trace.
+    val task Death () {
+        set pub = false
+        par :any {
+            ;; the timer: game.time.events.loop(200, this.move)
+            await Every(200, \{
+                if move_snake() {
+                    emit @:parent :die
+                }
+            })
+        } with {
+            await :die
+        }
+        set pub = true
+        if G.sound {
+            eng.play(SND_DEATH)
+        }
+        val v = spawn @tweens Vanish(level)
+        await v
+        await :state
+    }
+    pin death = spawn Death()
+    val func dead () {
+        emit :die
+    }
 
     val func take_coin () {
         if G.sound {
@@ -161,7 +174,7 @@ task Play () {
     }
 
     ;; [trace]
-    pin trace_q = spawn Traced([ dir=\{ direction }, effect=\{ effect }, dead=\{ is_dead },
+    pin trace_q = spawn Traced([ dir=\{ direction }, effect=\{ effect }, dead=\{ death.pub },
                              snake=snake_array, coin=coin, level=level ])
     set :out Trace.q = trace_q              ;; Tracer reads it while the screen lasts
     ;; [/trace]
@@ -190,7 +203,7 @@ task Play () {
     ]
 
     par :any {
-        await :state -> filter \{ over.dead }        ;; the switch, in the next frame
+        await death
     } with {
         loop on :update {
             overlap2(snake, coin, take_coin)
