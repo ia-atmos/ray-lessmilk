@@ -622,6 +622,7 @@ func collide (b1, b2) {
 func sprite_corners (s) {
     val dx, dy, r, sx, sy, fw, fh, ax, ay = (s.dx, s.dy, s.drot, s.dsx, s.dsy, s.img.fw, s.img.fh, s.ax, s.ay)
     val out = [0, 0, 0, 0, 0, 0, 0, 0]
+    ;; C left, class: numeric fidelity (phs_corners, in 32-bit floats)
     ```
     double o[8];
     phs_corners(a_dbl($dx), a_dbl($dy), a_dbl($r), a_dbl($sx), a_dbl($sy),

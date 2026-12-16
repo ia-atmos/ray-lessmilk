@@ -28,8 +28,6 @@ Each has the option recommended by this session.
 | 18 | `skip` of the compiler: where a game emulates a `continue`, use it in the relaxed version (see 15) |
 | 13 | Consider `await(n, :e)` of the compiler (the nth occurrence of a pattern) where a port counts frames |
 | 15 | The relaxed ports (`doc/relaxed.md`): merged into main on 2026-11-26; what is left: the control that is behaviour stays, as the slots of Pixel War and Fill the Holes |
-| 31 | `doc/table.md`: the columns of lines and tokens were counted before the migrations to the modules of the standard library (2026-12): `tools/count.py` gives more now (Run! 186 lines against 141), mostly the lines that import names. Recount, and decide whether those lines count |
-| 32 | PORTS.md of lang, sections 10 and 12, not in `doc/`: `loc.md` (the sizes are in `table.md`), the count of mechanisms (`await`, `par`, `watching`, pools, `emit`, `defer`), the defects of the original made impossible, and the C left by class (114 lines in `lib/physics.atm`, numeric fidelity) |
 | 33 | Coverage, 2026-12-16 (state variables removed): no stored run restarts a level of Fill the Holes during its end (`Ending`), opens the tutorial of Connected (checked by screenshots, by hand), or reaches Endd of Dark Blue (checked by hand with the last level set to 3; see 22) |
 
 ## C. Reported or decided, and not acknowledged by the author
@@ -70,6 +68,12 @@ tables above were given before the rule and stay as they are.
 | #19 | Excerpt, bad: `[@(k)=i]`, a key computed in a table constructor, keeps its parentheses, as the only way to build a table whose key is in a variable (`games/man_penguins/play.atm:49-51`) | excerpt | shown |
 
 ## Settled
+
+- 31, 32 (2026-12-16, the review against PORTS.md asked by the author
+  through `atmos`): `doc/table.md` recounted with `tools/count.py`, which
+  now leaves out the lines that import (`--imports` counts them);
+  `doc/loc.md` has the totals, the mechanisms (`tools/mechanisms.py`), the
+  C left by class, and the defects of the originals.
 
 - The include plan, step 1 (2026-12-02, the author: "pode fazer um jogo de
   cada vez?", the plan of atmos-lang): env-ray by the .cfg of each program
