@@ -54,7 +54,6 @@ task Play () {
     set progress.x -= IMG_BAR.fw / 2
     pin question = Sprite(IMG_QUESTION, W/2, 30)
     set question.ax, question.ay = (0.5, 0.5)
-    var tuto = nil
     pin tweens = tasks()
 
     var count, moves, kind = (0, 0, -1)
@@ -83,19 +82,23 @@ task Play () {
             sprite_draw(progress)
             sprite_draw(bar)
             sprite_draw(question)
-            if tuto && tuto.visible {
-                sprite_draw(tuto)
-            }
         }
     }
 
-    ;; the question: a picture over the game, until clicked
+    ;; the question: a picture over the game, until clicked (drawn after
+    ;; the game, by a task spawned after the one above)
     spawn {
         loop {
             await Button(question)
-            set tuto = Sprite(IMG_TUTO, 0, 0)
-            await Button(tuto)
-            set tuto.visible = false
+            do {
+                pin tuto = Sprite(IMG_TUTO, 0, 0)
+                spawn {
+                    loop on :draw {
+                        sprite_draw(tuto)
+                    }
+                }
+                await Button(tuto)
+            }
         }
     }
 

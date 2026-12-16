@@ -148,8 +148,10 @@ sprite, read by the physics.
 | `this.clicked` (Play) | control: a move is in progress (the button went down on a dot) | gone: the place in the sequence (the updates while the button is down) |
 | `this.next_time` (Play) | control: a new move waits 300 ms after the last one | gone: `await Wait(300)` after the move |
 | `this.dots`, labels, the bar, sounds | drawn | locals of `Play` |
+| `dot.selected` (each dot) | data: the dots of the move | `d.selected`, the same field |
+| `tuto` and its `visible` (Play) | control: the picture of the question, until clicked | gone: a block that holds the picture and a task that draws it, until `Button(tuto)` |
 
-Control: 2 in the JavaScript, 0 left (2026-11-22, TODO 14). A move is a
+Control: 3 in the JavaScript (with the `visible` of the tutorial), 0 left (2026-11-22, TODO 14). A move is a
 sequence: an `await` of the press, the updates while the button is down
 (`try_select` in each), the end of the move in the update of the release,
 then `await Wait(300)`, which ends in the first update where the clock is
