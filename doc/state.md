@@ -104,15 +104,17 @@ sides.
 | `user_clicks` (global) | data, shown in End | a global of the port too |
 | `this.level` (Play) | data | a local of `Play` |
 | `this.holes_to_fill` (Play) | data and control: 0 ends the level, then 42 so that it ends once | `holes_to_fill`, the same |
-| `this.timer_end_level` (Play) | control: the next level 1200 ms after the end | `timer_end`, the same comparison in the update |
+| `this.timer_end_level` (Play) | control: the next level 1200 ms after the end | a phase: `Ending`, a task that runs the update until 1200 ms passed (the trace counts it in `ends`) |
 | `this.hand` (Play) | the cursor of the browser | gone (raylib has no hand cursor here) |
 | `this.holes`, `this.boxes`, `this.walls` (groups of 10) | recycled sprites | `Group` |
 | the box of the menu, `onOutOfBounds` | control: the game starts when the box leaves | `await :particles until box.left_world` |
 
 Control: 3 in the JavaScript (`holes_to_fill` as a gate, `timer_end_level`,
-`hand`), 2 left. The end of a level and the next one stay in the update:
-the next level is drawn in the middle of an update, and the boxes of the
-new level are tested in that same update.
+`hand`), 0 left. The update is a function that tells whether the holes
+were all filled now; the body runs it until then, then awaits `Ending`,
+which runs it for 1200 ms (from the start again if a restart fills them
+again), and draws the next level in that same update. `holes_to_fill` is
+data (in the trace); its 42 is kept, since the trace shows it.
 
 ## 6. Princess Quest
 

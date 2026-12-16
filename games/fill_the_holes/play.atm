@@ -60,12 +60,13 @@ task Play () {
     set expl.ax = 0.5
     set expl.sx, expl.sy = (1, 1)
     eng.play(SND_MUSIC, 0.15)
-    var holes_to_fill, level, timer_end = (0, 0, 0)
+    var holes_to_fill, level = (0, 0)
     pin tweens = tasks()
+    pin ends = tasks()          ;; the end of a level while it lasts (timer_end_level)
 
     ;; [trace]
     pin trace_q = spawn Traced([ boxes=boxes, walls=walls, holes=holes, expl=expl,
-                  level=\{ level }, holes_to_fill=\{ holes_to_fill }, timer=\{ timer_end } ])
+                  level=\{ level }, holes_to_fill=\{ holes_to_fill }, ending=\{ #ends > 0 } ])
     set :out Trace.q = trace_q              ;; Tracer reads it while the screen lasts
     ;; [/trace]
 
@@ -157,7 +158,9 @@ task Play () {
 
     draw_level()
 
-    loop on :update {
+    ;; the update of the original, but for the end of the level: it tells
+    ;; whether all the holes were filled now
+    val func update () {
         ;; collide(boxes, walls)
         var hit = false
         loop _, x in boxes.slots {
@@ -192,7 +195,6 @@ task Play () {
         }
         if holes_to_fill == 0 {
             set holes_to_fill = 42
-            set timer_end = eng.now() + 1200
             ;; clear_level2
             loop _, g in [boxes, walls, holes] {
                 loop _, x in g.slots {
@@ -200,16 +202,42 @@ task Play () {
                 }
             }
             spawn @tweens Remove(expl)
+            true
+        } else {
+            false
         }
-        if (timer_end != 0) && (timer_end < eng.now()) {
-            set timer_end = 0
-            ;; next_level
-            clear_level()
-            set level += 1
-            until level == #MAP
-            set level_label.s = to.string(level + 1) ++ "/" ++ to.string(#MAP)
-            draw_level()
+    }
+
+    ;; the end of a level: the next one 1200 ms later (timer_end_level), in
+    ;; the update; again from the start if the holes are filled again (after
+    ;; a restart) in the meantime
+    val task Ending () {
+        loop {
+            val t = eng.now() + 1200
+            val again = loop on :update {
+                if update() {
+                    break true
+                }
+                if t < eng.now() {
+                    break false
+                }
+            }
+            until !again
         }
+    }
+
+    loop {
+        loop on :update {
+            until update()
+        }
+        val e = spawn @ends Ending()
+        await e
+        ;; next_level
+        clear_level()
+        set level += 1
+        until level == #MAP
+        set level_label.s = to.string(level + 1) ++ "/" ++ to.string(#MAP)
+        draw_level()
     }
 }
 
@@ -231,7 +259,7 @@ func trace (p) {
         }
     }
     to.string(f) ++ " Play " ++ to.string(G.user_clicks) ++ " " ++ to.string(p.level()) ++ " " ++
-        to.string(p.holes_to_fill()) ++ " " ++ (if p.timer() != 0 => "1" => "0") ++ " " ++
+        to.string(p.holes_to_fill()) ++ " " ++ (if p.ending() => "1" => "0") ++ " " ++
         to.string(n) ++ " " ++ to.string(a) ++ " " ++ eng.fixed(sx, 2) ++ " " ++ eng.fixed(sy, 2) ++ " " ++
         eng.tostring(sv) ++ " " ++ to.string(#group_living(p.walls)) ++ " " ++
         to.string(#group_living(p.holes)) ++ " " ++ eng.fixed(p.expl.x, 2)
