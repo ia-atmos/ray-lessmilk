@@ -35,6 +35,7 @@ val lib_sprite = import "sprite.atm"
 val Sprite, angle_get, angle_set, sprite_draw = (lib_sprite.Sprite, lib_sprite.angle_get, lib_sprite.angle_set, lib_sprite.sprite_draw)
 
 ```:prelude.c
+// C left, class: numeric fidelity (float32; PORTS.md of lang, section 6).
 // the transform of Pixi in 32-bit floats: behaviour, not form (doc/relaxed.md):
 // with double, three runs change what happens (collisions at an edge)
 #define PHS_F float

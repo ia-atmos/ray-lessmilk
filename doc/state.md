@@ -222,8 +222,8 @@ drawn in (open).
 | `this.snake_array`, `this.snake` | the squares, head first, and the group that draws them | `snake_array`, `snake` (a `Group2`) |
 | `this.level`, `this.bg`, `this.coin`, labels | drawn | locals of `Play`, nodes of `level` |
 
-Control: 4 in the JavaScript (`effect`, `is_dead`, `head`, End's `time`), 1
-left (End's `time`). The effects are a table by score, walked by a task that
+Control: 4 in the JavaScript (`effect`, `is_dead`, `head`, End's `time`), 0
+left. The effects are a table by score, walked by a task that
 awaits each score in the update in which it is reached (after the update
 that takes the coin); `effect` is now only the position in it, for the
 trace (relaxed, 2026-11-26). `dead` emits `:die`, and `Death` awaits the

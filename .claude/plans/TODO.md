@@ -9,7 +9,7 @@ when possible.
 The numbers do not change. Numbers that are missing were settled (see the
 end).
 
-Last update: 2026-11-14.
+Last update: 2026-12-16.
 
 ## A. Decisions waiting for an answer
 
@@ -28,6 +28,9 @@ Each has the option recommended by this session.
 | 18 | `skip` of the compiler: where a game emulates a `continue`, use it in the relaxed version (see 15) |
 | 13 | Consider `await(n, :e)` of the compiler (the nth occurrence of a pattern) where a port counts frames |
 | 15 | The relaxed ports (`doc/relaxed.md`): merged into main on 2026-11-26; what is left: the control that is behaviour stays, as the slots of Pixel War and Fill the Holes |
+| 31 | `doc/table.md`: the columns of lines and tokens were counted before the migrations to the modules of the standard library (2026-12): `tools/count.py` gives more now (Run! 186 lines against 141), mostly the lines that import names. Recount, and decide whether those lines count |
+| 32 | PORTS.md of lang, sections 10 and 12, not in `doc/`: `loc.md` (the sizes are in `table.md`), the count of mechanisms (`await`, `par`, `watching`, pools, `emit`, `defer`), the defects of the original made impossible, and the C left by class (114 lines in `lib/physics.atm`, numeric fidelity) |
+| 33 | Coverage, 2026-12-16 (state variables removed): no stored run restarts a level of Fill the Holes during its end (`Ending`), opens the tutorial of Connected (checked by screenshots, by hand), or reaches Endd of Dark Blue (checked by hand with the last level set to 3; see 22) |
 
 ## C. Reported or decided, and not acknowledged by the author
 
