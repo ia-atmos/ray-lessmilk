@@ -201,15 +201,13 @@ task Play () {
     ;; the overlaps, at the end of the update, in the order of the original.
     ;; The last life starts Over at once in the original (inside the
     ;; callback), with the score of that moment, and the rest of the update
-    ;; still runs: Play ends after it, and gives Over that score.
-    var over = nil
-    val func player_hit (other) {
+    ;; still runs: Play ends after it, and gives Over the first such score
+    ;; of the pass (`ends`).
+    val func player_hit (other, ends) {
         set lives -= 1
         if lives == 0 {
             set lives, evolution = (3, 1)       ;; clear
-            if over == nil {
-                set over = G.score
-            }
+            set ends@+ = G.score
         }
         sprite_kill(other.spr)
         eng.play(SND_HIT, 0.2)
@@ -218,8 +216,9 @@ task Play () {
         set lives_text.s = to.string(lives)
     }
     loop on :overlap {
+        val ends = []
         loop _, e in overlap_list(pbody, :enemy) {
-            player_hit(e)
+            player_hit(e, ends)
         }
         loop _, f in fires.slots {
             if f.s.exists {
@@ -241,11 +240,10 @@ task Play () {
             update_score(100)
         }
         loop _, b in overlap_list(pbody, :bullet) {
-            player_hit(b)
+            player_hit(b, ends)
         }
-        until over != nil
+        until #ends > 0, ends@0
     }
-    over
 }
 
 ;; [trace]

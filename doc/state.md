@@ -41,10 +41,10 @@ Control: 4 in the JavaScript (`enemyTime`, `scoreTime`, `firstKey`, and
 | `this.player`, `this.emitter`, labels | drawn | locals of `Play` |
 | `this.cursor` | input | `keys = Cursor()`, in each state |
 
-Control: 5 in the JavaScript, 1 left: `over` in Play, the score at the
-moment of the last life, which ends the loop of the overlaps after the rest
-of that frame (the original starts Over inside the callback, and the update
-goes on).
+Control: 5 in the JavaScript, 0 left. The last life ends the loop of the
+overlaps after the rest of that pass (the original starts Over inside the
+callback, and the update goes on): the hits of the pass collect the score
+of each last life in a local `ends`, and the loop ends with the first one.
 
 The groups stay groups of slots. A sprite of Phaser keeps what it had in
 its last life (its angle, the size of its body, `inWorld`), and the game

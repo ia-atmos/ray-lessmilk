@@ -3,6 +3,7 @@
 #
 #   tst/run.sh            all tests
 #   ASAN=1 tst/run.sh     with the address sanitizer (--debug=asan)
+#   GAME=run tst/run.sh   the games of one name only (a glob)
 #
 # Each program is built by the compiler alone, with the .cfg beside it (the
 # environment env-ray, tools/setup.sh):
@@ -73,7 +74,7 @@ else
 fi
 
 # the games: each run against the trace of the original (tools/compare.sh)
-for dir in games/*/; do
+for dir in games/${GAME:-*}/; do
     g=$(basename $dir)
     build games/$g/main "$OUT/$g" || { fail "$g (build)"; continue; }
     for run in tst/$g/*.run; do
