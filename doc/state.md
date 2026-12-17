@@ -7,6 +7,12 @@ controls the flow (a timestamp compared with the clock in `update`, a flag
 that guards a phase, the current state) should become an `await`, a block,
 or a task.
 
+The flags of the sprites and emitters of the emulated Phaser (`alive`,
+`exists`, `visible`, `emitter.on`) are data of the engine, read by its
+physics and its particles and printed in the traces: they are listed
+below where a game uses them as a flag, but not counted as control left
+(the author, 2026-12-17, #20 (1): keep them).
+
 ## 1. Run!
 
 | JavaScript | Kind | Port |

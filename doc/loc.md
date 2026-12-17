@@ -43,8 +43,8 @@ Occurrences in the code, by `tools/mechanisms.py` (no comments, no trace).
 | `lib/` | 3 | 0 | 0 | 6 | 1 | 17 | 3 | 0 |
 
 The state variables of the originals and what became of them are in
-[state.md](state.md): 45 that control the flow in the JavaScript, 12 left
-in the port, each with what would remove it.
+[state.md](state.md): 45 that control the flow in the JavaScript, 6 left
+in the port (the flags of the sprites of Phaser are data of the engine), each with what would remove it.
 
 ## C left
 
