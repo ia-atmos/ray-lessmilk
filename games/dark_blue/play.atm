@@ -97,7 +97,18 @@ task Play () {
         set s.ax, s.ay = (0, 1)
         set pub = [ s=s, b=Body6(s) ]
         set :out s.tw = tw
-        await :update -> filter \{ s.exists == false }
+        ;; taken once (alive, written for the physics and the trace): the
+        ;; first :coin for it, which take_coin emits
+        watching :update -> filter \{ s.exists == false } {
+            await :coin -> filter \{ it.c == s }
+            set s.alive = false
+            spawn @tw Shrink(s)
+            set st.taken += 1
+            if G.sound {
+                eng.play(SND_COIN, 0.2)
+            }
+            await false
+        }
     }
     val task Enemy (o) {
         val s = Sprite(IMG_ENEMY, o@1, o@2)
@@ -223,35 +234,7 @@ task Play () {
         }
     }
 
-    val func next_level () {
-        if player.alive != false {
-            set player.alive = false
-            if st.level == 1 {
-                load_map()
-            } else {
-                if G.sound {
-                    eng.play(SND_YEAH, 0.3)
-                }
-                set pbody.gy, pbody.vx, pbody.vy = (0, 0, 0)
-                if st.level == 6 {
-                    eng.stop_music(SND_MUSIC)       ;; music.stop()
-                }
-                spawn @tweens Next()
-            }
-        }
-    }
-
-    val func take_coin (cb) {
-        val c = cb.spr
-        if c.alive != false {
-            set c.alive = false
-            spawn @(c.tw) Shrink(c)
-            set st.taken += 1
-            if G.sound {
-                eng.play(SND_COIN, 0.2)
-            }
-        }
-    }
+    val take_coin = \(cb) { emit :coin [c=cb.spr] }
 
     val func enemy_collide (tl, e) {
         ifs {
@@ -261,9 +244,10 @@ task Play () {
         set e.dir = e.dir * -1
     }
 
-    val func movements () {
-        set pbody.vx = 0
-        if player.alive != false {
+    ;; the moves by the keys, in the update (:move); muted while the player
+    ;; turns at the end of a level
+    pin moves = spawn {
+        loop on :move {
             val down = pbody.blocked.down
             ifs {
                 cursor_down(keys, :Arrow.Left) => {
@@ -300,6 +284,32 @@ task Play () {
             }
         }
     }
+
+    ;; the end of a level, once (player.alive, written for the physics and
+    ;; the trace; load_map sets it again): the first :next, which next_level
+    ;; emits, then the next level, at once for the first, else after the turn
+    spawn {
+        loop {
+            await :next
+            set player.alive = false
+            if st.level == 1 {
+                load_map()
+            } else {
+                if G.sound {
+                    eng.play(SND_YEAH, 0.3)
+                }
+                set pbody.gy, pbody.vx, pbody.vy = (0, 0, 0)
+                if st.level == 6 {
+                    eng.stop_music(SND_MUSIC)       ;; music.stop()
+                }
+                mute moves(true)
+                val n = spawn @tweens Next()
+                await n
+                mute moves(false)
+            }
+        }
+    }
+    val next_level = \{ emit :next }
 
     next_level()
 
@@ -385,7 +395,8 @@ task Play () {
                 }
             }
             overlap6(pbody, enemies, player_dead)
-            movements()
+            set pbody.vx = 0
+            emit :move
             if player.y < -30 {
                 player_dead()
             }
