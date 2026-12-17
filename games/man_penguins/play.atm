@@ -220,6 +220,29 @@ task Play () {
     }
     val new_enemy = \{ emit :penguin }
 
+    ;; the jump, at its place in the update (:jump): it starts on the
+    ;; ground, and goes higher while UP is held, up to 20 updates; a jump on
+    ;; a penguin goes on from 5. jump_count is the count of the original,
+    ;; for the trace.
+    spawn {
+        loop {
+            await :jump -> filter \{ (cursor_down(keys, :Arrow.Up) && pbody.touching.down) || (jump_count != 0) }
+            loop {
+                val up = cursor_down(keys, :Arrow.Up)
+                if up && pbody.touching.down {
+                    eng.play(SND_JUMP, 0.08)
+                    set jump_count = 1
+                } else {
+                    until !up || (jump_count >= 20)
+                    set jump_count += 1
+                }
+                set pbody.vy = -200
+                await :jump
+            }
+            set jump_count = 0
+        }
+    }
+
     ;; a penguin now and then (enemyTime): the time of the next one is drawn
     ;; when one comes, and tested at its place in the update (:enemy_time),
     ;; since its draw of random comes after the one of the coin
@@ -340,20 +363,7 @@ task Play () {
             }
         }
 
-        ;; the jump: higher while UP is held, up to 20 updates (the count of
-        ;; the original)
-        ifs {
-            cursor_down(keys, :Arrow.Up) && pbody.touching.down => {
-                eng.play(SND_JUMP, 0.08)
-                set jump_count = 1
-                set pbody.vy = -200
-            }
-            cursor_down(keys, :Arrow.Up) && (jump_count < 20) && (jump_count != 0) => {
-                set jump_count += 1
-                set pbody.vy = -200
-            }
-            else => set jump_count = 0
-        }
+        emit :jump
 
         emit :enemy_time
 

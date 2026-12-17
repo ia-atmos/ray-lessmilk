@@ -267,21 +267,31 @@ task Play () {
                 else => set player.frame = 0
             }
             set pbody.gy = if pbody.blocked.down => 200 => 500
-            val up = cursor_down(keys, :Arrow.Up)
-            ifs {
-                up && pbody.blocked.down => {
+        }
+    }
+
+    ;; the jump, after the moves (:jump, muted with them): it
+    ;; starts on the ground, and goes higher while UP is held, up to 12
+    ;; updates. st.jump is the count of the original, for the trace.
+    pin jumps = spawn {
+        loop {
+            await :jump -> filter \{ cursor_down(keys, :Arrow.Up) && pbody.blocked.down }
+            loop {
+                val up = cursor_down(keys, :Arrow.Up)
+                if up && pbody.blocked.down {
                     set pbody.vy = -200
                     if G.sound {
                         eng.play(SND_JUMP, 0.2)
                     }
                     set st.jump = 1
-                }
-                up && (st.jump < 12) && (st.jump != 0) => {
+                } else {
+                    until !up || (st.jump >= 12)
                     set st.jump += 1
                     set pbody.vy = -250
                 }
-                else => set st.jump = 0
+                await :jump
             }
+            set st.jump = 0
         }
     }
 
@@ -303,9 +313,11 @@ task Play () {
                     eng.stop_music(SND_MUSIC)       ;; music.stop()
                 }
                 mute moves(true)
+                mute jumps(true)
                 val n = spawn @tweens Next()
                 await n
                 mute moves(false)
+                mute jumps(false)
             }
         }
     }
@@ -397,6 +409,7 @@ task Play () {
             overlap6(pbody, enemies, player_dead)
             set pbody.vx = 0
             emit :move
+            emit :jump
             if player.y < -30 {
                 player_dead()
             }

@@ -84,7 +84,7 @@ the task of the tween, paused by `mute`, as `tween.pause()`.
 |------------|------|------|
 | `w`, `h`, the level, the places of the coins | constant | `W`, `H`, `PLATFORMS`, `WALLS`, `COINS0..2` |
 | `this.score`, `this.bestScore`, `this.coinX` (Play) | data | locals of `Play` |
-| `this.playerJumpCount` (Play) | control: the jump goes higher while UP is held, up to 20 updates; 0 when UP is released in the air | `jump_count`, the same counter |
+| `this.playerJumpCount` (Play) | control: the jump goes higher while UP is held, up to 20 updates; 0 when UP is released in the air | a task, at its place in the update (`:jump`): it awaits a jump, then rises while UP is held; `jump_count` is kept for the trace (and set to 5 by a jump on a penguin) |
 | `this.enemyTime` (Play) | control: the time of the next penguin | a task: `t` drawn when a penguin comes, then `await :enemy_time -> filter \{ eng.now() > t }` (see below) |
 | `this.half` (Play) | control: the next penguin walks to the other side | a task that spawns `Penguin(-1)`, then `Penguin(1)`, on each `:penguin` with room in the group |
 | `this.oneCoin`, `this.oneKill`, `labelTutorial.alive` (Play) | control: the tutorial fades once a coin was taken and a penguin killed | `await <:coin && :kill>`, then the fade |
@@ -92,8 +92,8 @@ the task of the tween, paused by `mute`, as `tween.pause()`.
 | `this.enemies` (group of 40) | recycled sprites | `Group` |
 | `this.platforms`, `this.walls` | groups of bricks | `Bricks` |
 
-Control: 6 in the JavaScript, 1 left: the counter of the jump, a level of
-a key counted over updates (it is in the trace). The time of the next
+Control: 6 in the JavaScript, 0 left (the counter of the jump is kept for
+the trace, #20 (2)). The time of the next
 penguin is tested at its place in the update, by an event the update
 emits (`:enemy_time`): its `rand(500)` must be drawn after the one of the
 coin in the same update, and a loop with `await Wait` in another task
@@ -244,15 +244,15 @@ died. End's `time` is part of the `await` of the key.
 | `w`, `h` | constant | `W`, `H` |
 | `dead`, `sound` (globals) | data, shown in Endd | globals of the port too |
 | `this.level`, `this.coins_taken`, `this.total_coins` (Play) | data: the level, and the coins of the level | `st.level`, `st.taken`, `st.total` |
-| `this.playerJumpCount` (Play) | control: the frames of a jump while UP is held | `st.jump`, the same counter |
+| `this.playerJumpCount` (Play) | control: the frames of a jump while UP is held | a task after the moves (`:jump`, muted with them): it awaits a jump, then rises while UP is held; `st.jump` is kept for the trace |
 | `e.direction` (each enemy) | control: where the enemy goes, flipped when it hits a tile | `e.dir`, the same field |
 | `player.alive` used as a flag (Play) | control: the end of a level runs once, and the player does not move meanwhile | a task: the first `:next`, then the turn (`Next`), with the moves (a task on `:move`) muted; `alive` is only written, for the physics and the trace. A coin is taken once: its task awaits its first `:coin` |
 | `this.time` (Endd) | control: UP is ignored for 500 ms | `time`, in the predicate of the `await` of UP |
 | `this.map`, `this.layer`, groups, sounds | the level and what it holds | `st.map`, `st.lv`, `st.coins`, `st.enemies`, `st.labels` |
 
 Control: 4 in the JavaScript (`playerJumpCount`, `direction`, `alive` as a
-flag, End's `time`), 2 left. The jump counts frames in each update, as the
-original, since its height depends on it; the direction of an enemy is
+flag, End's `time`), 1 left (`direction`). The jump is a task, and its
+count is kept for the trace (#20 (2)); the direction of an enemy is
 flipped in the callback of a tile, which can come more than once per
 frame. The end of a level and the moves are tasks; the game writes `alive`
 and no longer reads it (#20, 1: A). End's `time` is part of the `await` of the key. The end of
