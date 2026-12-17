@@ -68,7 +68,7 @@ tables above were given before the rule and stay as they are.
 | #17 | Excerpt, bad: `set :out s.tw = tw`, the sprite pointing at the pool of tweens of its own task, so that `take_coin`, which gets a body, can reach it (`games/dark_blue/play.atm:79`) | excerpt | shown |
 | #18 | Excerpt, idiomatic: an index by a name without parentheses, `ENG_IMAGES@path` (`lib/engine.atm:364`), one of the 32 of the rewrite of `@(name)` | excerpt | shown |
 | #19 | Excerpt, bad: `[@(k)=i]`, a key computed in a table constructor, keeps its parentheses, as the only way to build a table whose key is in a variable (`games/man_penguins/play.atm:49-51`) | excerpt | shown |
-| #20 | State variables that stay (doc/state.md), asked one at a time: (1) `alive` of the sprites and `emitter.on`, flags of the emulated Phaser; then the jump counters (Man vs Penguins, Dark Blue), `took_heart` (Princess Quest), `jump`/`entering` (I Hate Rabbits), `e.dir` (Dark Blue) | decision | (1) kept, as data of the emulated engine (the author, 2026-12-17: "A"); (2) the jump counters asked |
+| #20 | State variables that stay (doc/state.md), asked one at a time: (1) `alive` of the sprites and `emitter.on`, flags of the emulated Phaser; then the jump counters (Man vs Penguins, Dark Blue), `took_heart` (Princess Quest), `jump`/`entering` (I Hate Rabbits), `e.dir` (Dark Blue) | decision | (1) the author (2026-12-17): structured code, the flag kept only for the queries of the engine and the trace ("1"): done in Box Jump, The Three Hearts, Dark Blue, Princess Quest; (2) the jump counters asked |
 
 ## Settled
 
