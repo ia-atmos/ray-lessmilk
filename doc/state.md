@@ -234,7 +234,7 @@ trace (relaxed, 2026-11-26). `dead` emits `:die`, and `Death` awaits the
 first one beside the timer of the moves (the move that hits the snake
 emits it to `Death` after the move, which the death does not change);
 then the tween, and the next `:state` (Phaser 2 starts End in the next
-frame); Play ends with `Death`. Its `pub` tells the trace whether the snake
+frame); Play ends with `Death`. Its field `dead` tells the trace whether the snake
 died. End's `time` is part of the `await` of the key.
 
 ## 10. Dark Blue

@@ -43,7 +43,7 @@ task Enemy (kind, x, y, tox, toy) {
         sp
     }, :enemy)
     val spr = body.spr
-    set pub = spr
+    set task.s = spr
     defer {
         body_remove(body)
     }

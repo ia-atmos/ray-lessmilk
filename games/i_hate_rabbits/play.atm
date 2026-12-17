@@ -32,13 +32,13 @@ pin SND_VOWELS = [
 ;; a rabbit: it comes to the circle (its tween running until it is there),
 ;; may jump over the bad one and come back, fades when its level ends, and
 ;; lives until it dies (the bad one hits it, or it has faded). Its tweens are
-;; in its own pool, so they end with it. pub: the sprite, and the pool.
+;; in its own pool, so they end with it. Its fields: the sprite, and the pool.
 task Rabbit (angle, i, cw) {
     val b = Body(Sprite(IMG_RABBIT, 0, 0), :rabbit)
     val r = b.spr
     pin tw = tasks()
-    set pub = [ s=r ]
-    set :out pub.tw = tw                ;; pub refers to the pool of the rabbit
+    set task.s = r
+    set :out task.tw = tw               ;; the task refers to the pool of the rabbit
     defer {
         body_remove(b)
     }
@@ -113,7 +113,7 @@ task Play () {
         loop on :draw {
             ray.clear(BG)
             loop t in rabbits {
-                sprite_draw(t.pub.s)
+                sprite_draw(t.s)
             }
             sprite_draw(bad)
             sprite_draw(circle)
@@ -130,8 +130,8 @@ task Play () {
     ;; draw_level: the rabbits left fade; :end after the last level
     val func draw_level () {
         loop t in rabbits {
-            if t.pub.s.alive {
-                spawn @(t.pub.tw) Fade(t.pub.s)
+            if t.s.alive {
+                spawn @(t.tw) Fade(t.s)
             }
         }
         set world.s = to.string(9 - G.level)
@@ -208,7 +208,7 @@ func trace (p) {
     if G.screen == :Play {
         var n, sx, sy, sa = (0, 0, 0, 0)
         loop t in p.rabbits {
-            val x = t.pub.s
+            val x = t.s
             if x.alive {
                 set n += 1
                 set sx += x.x

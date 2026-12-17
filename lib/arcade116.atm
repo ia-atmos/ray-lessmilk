@@ -410,14 +410,14 @@ func body6_reset (b, x, y) {
 
 ;; physics.overlap(sprite, group, f) (collideSpriteVsGroup with overlap
 ;; only): a quadtree of the world with the bodies of the group that are
-;; alive (the bodies of the tasks of a pool, `pub.b`), then each of them
+;; alive (the bodies of the tasks of a pool, `task.b`), then each of them
 ;; that it gives, in its order: their boxes meet (edges included), and SAT
 ;; says they overlap; f(other)
 func overlap6 (a, pool, f) {
     pin q = qt_node(Physics.x, Physics.y, Physics.w, Physics.h, 0)
     pin box = [ x=a.poly.x, y=a.poly.y, w=a.right - a.poly.x, h=a.bottom - a.poly.y ]
     loop t in pool {
-        val b = t.pub.b
+        val b = t.b
         if (b.spr.alive != false) && !b.none {
             qt_insert(q, [ x=b.poly.x, y=b.poly.y, w=b.right - b.poly.x, h=b.bottom - b.poly.y, b=b ])
         }

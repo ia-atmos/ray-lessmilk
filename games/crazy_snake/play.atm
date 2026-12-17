@@ -116,10 +116,10 @@ task Play () {
 
     ;; this.dead (once, is_dead): the moves stop, and the level vanishes;
     ;; End in the next frame after (state.start). It awaits :die, which the
-    ;; update emits to Play, and the timer to Death (its parent). pub:
+    ;; update emits to Play, and the timer to Death (its parent). its field dead:
     ;; whether the snake died, for the trace.
     val task Death () {
-        set pub = false
+        set task.dead = false
         par :any {
             ;; the timer: game.time.events.loop(200, this.move)
             await Every(200, \{
@@ -130,7 +130,7 @@ task Play () {
         } with {
             await :die
         }
-        set pub = true
+        set task.dead = true
         if G.sound {
             eng.play(SND_DEATH)
         }
@@ -170,7 +170,7 @@ task Play () {
     }
 
     ;; [trace]
-    pin trace_q = spawn Traced([ dir=\{ direction }, effect=\{ effect }, dead=\{ death.pub },
+    pin trace_q = spawn Traced([ dir=\{ direction }, effect=\{ effect }, dead=\{ death.dead },
                              snake=snake_array, coin=coin, level=level ])
     set :out Trace.q = trace_q              ;; Tracer reads it while the screen lasts
     ;; [/trace]

@@ -84,7 +84,7 @@ task Particle (e) {
     val b = Body(Sprite(if e.keys => e.keys@slot => e.img, e.x, e.y), :particle)
     val s = b.spr
     set s.ax, s.ay = (0.5, 0.5)
-    set pub = s
+    set task.s = s
     set e.sprites@+ = s
     set b.none = true                       ;; allowCollision.none
     defer {

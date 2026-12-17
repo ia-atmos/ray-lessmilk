@@ -123,8 +123,8 @@ task Play () {
             ray.clear(BG)
             sprite_draw(player)
             loop t in enemies {
-                if t.pub.s.visible {
-                    sprite_draw(t.pub.s)
+                if t.s.visible {
+                    sprite_draw(t.s)
                 }
             }
             sprite_draw(coin)
@@ -139,8 +139,8 @@ task Play () {
         loop on :pre {
             sprite_update(player)
             loop t in enemies {
-                if t.pub.s.exists {
-                    sprite_update(t.pub.s)
+                if t.s.exists {
+                    sprite_update(t.s)
                 }
             }
         }
@@ -177,8 +177,8 @@ task Play () {
             set score = 0
             set label_score.s = "score: 0"
             loop t in enemies {
-                if t.pub.s.alive {
-                    enemy_die(t.pub.s, true)
+                if t.s.alive {
+                    enemy_die(t.s, true)
                 }
             }
             shake(10, 100)
@@ -187,13 +187,14 @@ task Play () {
 
     ;; a penguin: it falls from the top, walks once it lands, turns at the
     ;; walls; it ends when its sprite no longer exists (it flattened, or it
-    ;; fell out of the world). pub: its sprite and body; its sprite refers to
+    ;; fell out of the world). Its fields: its sprite and body; its sprite refers to
     ;; its pool of tweens (e.tw).
     val task Penguin (sx) {
         val b = Body(Sprite(IMG_ENEMY, 0, 0), :enemy)
         val e = b.spr
         pin tw = tasks()
-        set pub = [ s=e, b=b ]
+        set task.s = e
+        set task.b = b
         set :out e.tw = tw
         defer {
             body_remove(b)
@@ -267,15 +268,15 @@ task Play () {
         collide_group(pbody, :platform)
         collide_group(pbody, :wall)
         loop t in enemies {
-            if t.pub.s.exists {
-                collide_group(t.pub.b, :platform)
+            if t.s.exists {
+                collide_group(t.b, :platform)
             }
         }
         collide_group(cbody, :platform)
 
         ;; overlap(enemies, walls): the penguin turns at a wall
         loop t in enemies {
-            val x = t.pub
+            val x = t
             if x.s.exists {
                 loop _, wb in overlap_list(x.b, :wall) {
                     val e = x.s
@@ -329,7 +330,7 @@ task Play () {
         ;; updateEnemy: a penguin that lands walks; one that falls out is
         ;; replaced
         loop t in enemies {
-            val x = t.pub
+            val x = t
             val e = x.s
             if e.alive {
                 if (x.b.vx == 0) && x.b.touching.down {
@@ -383,7 +384,7 @@ func trace (p) {
     }
     var n, a, sx, sy = (0, 0, 0, 0)
     loop t in p.enemies {
-        val e = t.pub.s
+        val e = t.s
         if e.exists {
             set n += 1
             set sx += e.x

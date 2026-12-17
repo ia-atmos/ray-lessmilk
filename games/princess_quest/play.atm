@@ -68,10 +68,10 @@ task Play () {
     pin layers = [clouds, platforms, hearts, spikes]    ;; in the order they are drawn
 
     ;; a thing of the level (a cloud, a platform, a heart, a spike): a sprite
-    ;; with a body, set up by f, until it no longer exists. pub: its body.
+    ;; with a body, set up by f, until it no longer exists. Its field b: its body.
     val task Thing (img, grp, f) {
         val b = Body(Sprite(img, 0, 0), grp)
-        set pub = b
+        set task.b = b
         defer {
             body_remove(b)
         }
@@ -82,7 +82,7 @@ task Play () {
     val func thing (pool, max, img, grp, f) {
         if #pool < max {
             val t = spawn @pool Thing(img, grp, f)
-            t.pub
+            t.b
         } else {
             nil
         }
@@ -91,8 +91,8 @@ task Play () {
     val func living (pool) {
         val out = []
         loop t in pool {
-            if t.pub.spr.exists {
-                set out@+ = t.pub
+            if t.b.spr.exists {
+                set out@+ = t.b
             }
         }
         out
@@ -136,8 +136,8 @@ task Play () {
             ray.clear(BG)
             loop _, pool in layers {
                 loop t in pool {
-                    if t.pub.spr.visible {
-                        sprite_draw(t.pub.spr)
+                    if t.b.spr.visible {
+                        sprite_draw(t.b.spr)
                     }
                 }
             }
@@ -342,7 +342,7 @@ task Play () {
         }
         if check {
             loop t in platforms {
-                val b = t.pub
+                val b = t.b
                 val p = b.spr
                 if p.alive {
                     val pw, ph = (IMG_PLATFORM.fw * p.sx, IMG_PLATFORM.fh * p.sy)
@@ -359,13 +359,13 @@ task Play () {
             ;; its parameter `h` hid the height, the test compared a number
             ;; with a string, and no heart ever died: fixed, 6.patch)
             loop t in hearts {
-                val hs = t.pub.spr
+                val hs = t.b.spr
                 if hs.alive && ((hs.y - (IMG_HEART.fh * hs.sy)) > (Camera.y + H)) {
                     sprite_kill(hs)
                 }
             }
             loop t in spikes {
-                val sp = t.pub.spr
+                val sp = t.b.spr
                 if sp.alive && ((sp.y - (IMG_SPIKE.fh * sp.sy)) > (Camera.y + H)) {
                     sprite_kill(sp)
                 }
@@ -408,7 +408,7 @@ func trace (p) {
         val pr = p.princess
         var n, sx, sy = (0, 0, 0)
         loop t in p.platforms {
-            val ps = t.pub.spr
+            val ps = t.b.spr
             if ps.exists {
                 set n += 1
                 set sx += ps.x

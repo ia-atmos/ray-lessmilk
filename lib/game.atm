@@ -199,7 +199,7 @@ task Game (w, h, ver) {
 val Trace = [ q = nil ]
 
 task Traced (q) {
-    set pub = q
+    set task.q = q
     await false
 }
 
@@ -207,7 +207,7 @@ task Tracer (f) {
     if os.getenv("RL_FRAMES") {
         loop on :frame {
             val q = Trace.q
-            print(f(if q && !(q ?? :dead) => q.pub => nil))
+            print(f(if q && !(q ?? :dead) => q.q => nil))
         }
     }
 }

@@ -50,7 +50,7 @@ task Cube (x, kind) {
         sp
     }, :cube)
     val s = b.spr
-    set pub = s
+    set task.s = s
     defer {
         body_remove(b)
     }
@@ -148,7 +148,7 @@ task Play () {
             ray.clear(BG)
             sprite_draw(player)
             loop c in cubes {
-                sprite_draw(c.pub)
+                sprite_draw(c.s)
             }
             sprite_draw(line)
             text_draw(label_death)
@@ -232,7 +232,7 @@ func trace (q) {
     if G.screen == :Play {
         val p, b = (q.player, q.body)
         var nc, np = (0, 0)
-        loop _, x in Physics.scr.pub.bodies {
+        loop _, x in Physics.scr.bodies {
             if (x.group == :cube) && (x.spr.alive != false) { set nc += 1 }
         }
         set np = #q.emitter.sprites

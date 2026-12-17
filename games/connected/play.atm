@@ -70,8 +70,8 @@ task Play () {
         loop on :draw {
             ray.clear(BG)
             loop t in dots {
-                if t.pub.s.visible {
-                    sprite_draw(t.pub.s)
+                if t.s.visible {
+                    sprite_draw(t.s)
                 }
             }
             text_draw(label_score)
@@ -103,13 +103,14 @@ task Play () {
 
     ;; a dot: it grows in, may be selected, falls, and when it is removed
     ;; grows to 2 and fades, and dies (the update below kills it). Its
-    ;; tweens are in its own pool. pub: its sprite and body, and the pool.
+    ;; tweens are in its own pool. Its fields: its sprite and body, and the pool.
     val task Dot (i, j, first) {
         val b = Body(Sprite(IMG_DOT, 0, 0), :dot)
         val d = b.spr
         pin tw = tasks()
-        set pub = [ s=d, b=b ]
-        set :out pub.tw = tw
+        set task.s = d
+        set task.b = b
+        set :out task.tw = tw
         defer {
             body_remove(b)
         }
@@ -134,7 +135,7 @@ task Play () {
     val func unselect_all () {
         set count = 0
         loop t in dots {
-            val e = t.pub.s
+            val e = t.s
             if e.alive && e.selected {
                 set e.selected = false
                 set e.frame -= 1
@@ -174,8 +175,8 @@ task Play () {
     val func try_select () {
         val px, py = (pointer_x(), pointer_y())
         loop t in dots {
-            val e = t.pub.s
-            if e.alive && !e.selected && contains(t.pub.b, px, py) {
+            val e = t.s
+            if e.alive && !e.selected && contains(t.b, px, py) {
                 if kind == -1 {
                     set kind = e.frame
                 }
@@ -190,10 +191,10 @@ task Play () {
 
     val func remove_selected () {
         loop t in dots {
-            val e = t.pub.s
+            val e = t.s
             if e.alive && e.selected {
-                spawn @(t.pub.tw) Motion(e, &[sx=2, sy=2], 300)
-                spawn @(t.pub.tw) Motion(e, &[alpha=0], 300)
+                spawn @(t.tw) Motion(e, &[sx=2, sy=2], 300)
+                spawn @(t.tw) Motion(e, &[alpha=0], 300)
                 set deleted@+ = [i=e.pos_i, j=e.pos_j]
                 set e.alive2 = false
             }
@@ -203,18 +204,18 @@ task Play () {
     val func move_down () {
         loop _, del in deleted {
             loop t in dots {
-                val e = t.pub.s
+                val e = t.s
                 if e.alive && !e.selected && (e.pos_j == del.j) && (e.pos_i < del.i) {
                     set e.move_y += TILE
                 }
             }
         }
         loop t in dots {
-            val e = t.pub.s
+            val e = t.s
             if e.alive && (e.move_y != 0) {
                 val coef = e.move_y / TILE
                 set e.pos_i += coef
-                spawn @(t.pub.tw) Motion(e, [y=e.y + e.move_y], 100 * coef, nil, 100)
+                spawn @(t.tw) Motion(e, [y=e.y + e.move_y], 100 * coef, nil, 100)
                 set e.move_y = 0
             }
         }
@@ -224,7 +225,7 @@ task Play () {
     val func add_missing () {
         pin min = [6, 6, 6, 6, 6, 6]
         loop t in dots {
-            val e = t.pub.s
+            val e = t.s
             if e.alive && (e.pos_i < min@(e.pos_j)) && e.alive2 {
                 set min@(e.pos_j) = e.pos_i
             }
@@ -255,8 +256,8 @@ task Play () {
     spawn {
         loop on :update {
             loop t in dots {
-                if t.pub.s.alive && (t.pub.s.sx == 2) {
-                    sprite_kill(t.pub.s)
+                if t.s.alive && (t.s.sx == 2) {
+                    sprite_kill(t.s)
                 }
             }
         }
@@ -307,7 +308,7 @@ func trace (p) {
     }
     var n, fr, sy, sc = (0, 0, 0, 0)
     loop t in p.dots {
-        val e = t.pub.s
+        val e = t.s
         if e.alive {
             set n += 1
             set fr += e.frame

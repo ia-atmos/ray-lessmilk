@@ -65,7 +65,7 @@ that maintains it (`atmos-lang`), and what became of each. Nothing here blocked 
    changed then; the new rules of `pin` (below) allow it when the variable
    and the pool are in the same block. Box Jump now keeps the task
    (`set rotation = spawn @rotations Motion(...)`) and pauses it by its
-   `pub` (`set rotation.pub.stop = true`); `ctl` is gone.
+   `pub` (`set rotation.pub.stop = true`); `ctl` is gone (later Motion lost `stop`, and the compiler `pub`, 2026-12-17).
 
 10. **`skip` is reserved** (the compiler added it, `e9cafa7`): `lib/sprite.atm`
     had a variable of that name (`nskip` now).
@@ -97,7 +97,7 @@ the same traces as before.
 - A variable that received new tables (`var deleted = []` ... `set deleted
   = []`) is a `pin` emptied by `vector.clear`; the objects that the end of
   Save the City creates are fields of a pinned table (`fin`); a letter
-  owns its text (`set pub = t0`).
+  owns its text (`set pub = t0`; since 2026-12-17 a field, `set task.text = t`).
 - **Reported**: a fresh table given as an argument cannot receive a value
   of the global block (`get([])` with `set out@+ = o`), while a pinned one
   can. **Answer:** as designed (after its birth, the floor of a fresh value
@@ -131,6 +131,21 @@ traces; 16 of the 22 bodies that owned their sprites go back to a `pin` of
 the screen; the sprites of entities, the end of a tween and the events of
 the mouse still cannot be named by what outlives them. Not merged: it
 moves the port away from the structure of the original.
+
+## The events, no `pub` (2026-12-17)
+
+The compiler `a18129be` (atmos#214, approved by the author) took away
+`pub`: a task writes its data as fields (`set task.s = s`), read from
+outside as `t.s`. The port changed 100 occurrences in 15 files (90 lines
+of code): the record that a task kept in `pub` became one field per
+entry (`set task.s = d`, `set task.b = b`, `set :out task.tw = tw`), and
+the single datum got a name: the sprite of a cube, an enemy or a particle
+(`s`), the text of a letter (`text`), the body of a thing of Princess
+Quest (`b`), the record of the trace (`q`), whether the snake died
+(`dead`), the bodies, quadtree and inputs of the physics of a screen
+(`Physics.scr.bodies`). The `await` of the port give no `t.ret`, no
+`emit @:task`, no `:any`/`:all` results, so nothing else changed. The
+traces are the same, plain and ASAN.
 
 ## Pitfalls met again
 

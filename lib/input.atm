@@ -22,17 +22,17 @@ val phs, sprite_local = (lib_physics.phs, lib_physics.sprite_local)
 
 func input_enable (s) {
     set s.input = [ down = false ]
-    set Physics.scr.pub.inputs@+ = s
+    set Physics.scr.inputs@+ = s
 }
 
 ;; the sprite of an event of input: a global event cannot carry what a
 ;; screen owns, so it carries the index of the sprite in the list of the screen
 func input_of (e) {
-    Physics.scr.pub.inputs@(e.i)
+    Physics.scr.inputs@(e.i)
 }
 
 func input_disable_all () {
-    vector.clear(Physics.scr.pub.inputs)
+    vector.clear(Physics.scr.inputs)
 }
 
 ;; InputHandler.checkPointerOver
