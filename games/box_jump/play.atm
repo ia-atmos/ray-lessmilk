@@ -158,10 +158,11 @@ task Play () {
         }
     }
 
-    ;; the hits, while the player is alive: it dies until it lands again
+    ;; the hits: the player dies until it lands again (:land, from the
+    ;; update); `alive` is written for the physics and the trace
     spawn {
         loop {
-            await :overlap -> filter \{ player.alive && overlap_any(body, :cube) }
+            await :overlap -> filter \{ overlap_any(body, :cube) }
             set player.alive = false
             set emitter.x = player.x + ((player.img.fw * player.sx) / 2)
             set emitter.y = player.y + ((player.img.fh * player.sy) / 2)
@@ -170,6 +171,8 @@ task Play () {
             set G.death += 1
             set label_death.s = to.string(G.death)
             init_player()
+            await :land
+            set player.alive = true
         }
     }
 
@@ -180,7 +183,7 @@ task Play () {
     ;; the last level
     val func rest (running) {
         if running && body.touching.down {
-            set player.alive = true
+            emit :land
             set body.vx = 170
         }
         val r = if player.x >= (W - 60) => load_level() => nil
