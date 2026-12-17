@@ -104,7 +104,6 @@ task Play () {
         set h.ax, h.ay = (0.5, 0.5)
         set h.x += IMG_HEART.fw / 2
         set h.y += IMG_HEART.fh / 2
-        set h.alive = true
     }
     loop _, d in doors.kids {
         body201(d)
@@ -149,16 +148,6 @@ task Play () {
         set Camera.x, Camera.y = (0, 0)         ;; camera.reset()
         set st.cx, st.cy = (0, 0)
         spawn @tweens Motion(dead, &[alpha=0], 1200)
-        set player.alive = true
-    }
-    val func player_dead () {
-        if player.alive {
-            if G.sound {
-                eng.play(SND_DEAD, 0.2)         ;; dead_s (fixed: 11.patch)
-            }
-            set player.alive = false
-            spawn @tweens Death()
-        }
     }
 
     val func touched_door () {
@@ -189,20 +178,25 @@ task Play () {
         ;; the emitter of hearts is not ported (no run reaches it)
     }
 
-    val func take_heart (h) {
-        if h.alive {
-            set h.alive = false
-            spawn @tweens Motion(h, &[sx=2, sy=2], 200)
-            spawn @tweens Motion(h, &[alpha=0], 300)
-            if G.sound {
-                eng.play(SND_HEART, 0.3)
-            }
-            set st.hearts += 1
-            if st.hearts == 3 {
-                game_finished()
-            }
+    ;; a heart is taken once (heart.alive): its task awaits the first
+    ;; overlap with the player, which take_heart emits
+    val task Heart (h) {
+        await :heart -> filter \{ it.h == h }
+        spawn @tweens Motion(h, &[sx=2, sy=2], 200)
+        spawn @tweens Motion(h, &[alpha=0], 300)
+        if G.sound {
+            eng.play(SND_HEART, 0.3)
+        }
+        set st.hearts += 1
+        if st.hearts == 3 {
+            game_finished()
         }
     }
+    pin heart_tasks = tasks()
+    loop _, h in hearts.kids {
+        spawn @heart_tasks Heart(h)
+    }
+    val take_heart = \(h) { emit :heart [h=h] }
 
     val func enemy_wall (w, e) {
         val b = e.body
@@ -225,10 +219,12 @@ task Play () {
         }
     }
 
-    val func movements (speed) {
-        val b = player.body
-        set b.vx, b.vy = (0, 0)
-        if player.alive {
+    ;; the moves by the keys, in the update (:move); muted while the player
+    ;; is dead
+    pin moves = spawn {
+        loop e on :move {
+            val speed = e.speed
+            val b = player.body
             ifs {
                 key_down(:Arrow.Left) => {
                     set b.vx = -speed
@@ -263,6 +259,24 @@ task Play () {
             }
         }
     }
+
+    ;; the deaths (player.alive, written for the trace): once, until the
+    ;; player is back at the start; player_dead emits :die
+    spawn {
+        loop {
+            await :die
+            if G.sound {
+                eng.play(SND_DEAD, 0.2)         ;; dead_s (fixed: 11.patch)
+            }
+            set player.alive = false
+            mute moves(true)
+            val d = spawn @tweens Death()
+            await d
+            set player.alive = true
+            mute moves(false)
+        }
+    }
+    val player_dead = \{ emit :die }
 
     ;; the frame: the bodies (stage.preUpdate), the camera and the bodies
     ;; again (stage.postUpdate), the transforms drawn
@@ -321,7 +335,8 @@ task Play () {
                 overlap201(e, walls, enemy_wall)
             }
         }
-        movements(speed)
+        set player.body.vx, player.body.vy = (0, 0)
+        emit :move [speed=speed]
     }
     ;; this.tween of the original: the camera stays until the player leaves
     ;; the room; then it slides to the next one, and the player is slow
