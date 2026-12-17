@@ -29,6 +29,8 @@ Each has the option recommended by this session.
 | 13 | Consider `await(n, :e)` of the compiler (the nth occurrence of a pattern) where a port counts frames |
 | 15 | The relaxed ports (`doc/relaxed.md`): merged into main on 2026-11-26; what is left: the control that is behaviour stays, as the slots of Pixel War and Fill the Holes |
 | 33 | Coverage, 2026-12-16 (state variables removed): no stored run restarts a level of Fill the Holes during its end (`Ending`), opens the tutorial of Connected (checked by screenshots, by hand), or reaches Endd of Dark Blue (checked by hand with the last level set to 3; see 22) |
+| 34 | The mouse buttons of env-ray are numbers (`e.button == 0`, in `lib/game.atm` and `lib/input.atm`): an encoding of the library in the event. Ask env-ray for a tag (`:left`) |
+| 35 | Tables per frame left after the review of 2026-12-16: `eng_lines` splits each text drawn char by char, and `overlap6` makes a box per body for the quadtree (Dark Blue). Small; to measure before changing |
 
 ## C. Reported or decided, and not acknowledged by the author
 
@@ -66,6 +68,7 @@ tables above were given before the rule and stay as they are.
 | #17 | Excerpt, bad: `set :out s.tw = tw`, the sprite pointing at the pool of tweens of its own task, so that `take_coin`, which gets a body, can reach it (`games/dark_blue/play.atm:79`) | excerpt | shown |
 | #18 | Excerpt, idiomatic: an index by a name without parentheses, `ENG_IMAGES@path` (`lib/engine.atm:364`), one of the 32 of the rewrite of `@(name)` | excerpt | shown |
 | #19 | Excerpt, bad: `[@(k)=i]`, a key computed in a table constructor, keeps its parentheses, as the only way to build a table whose key is in a variable (`games/man_penguins/play.atm:49-51`) | excerpt | shown |
+| #20 | State variables that stay (doc/state.md), asked one at a time: (1) `alive` of the sprites and `emitter.on`, flags of the emulated Phaser; then the jump counters (Man vs Penguins, Dark Blue), `took_heart` (Princess Quest), `jump`/`entering` (I Hate Rabbits), `e.dir` (Dark Blue) | decision | (1) asked 2026-12-16, recommended: keep, as data of the emulated engine |
 
 ## Settled
 
