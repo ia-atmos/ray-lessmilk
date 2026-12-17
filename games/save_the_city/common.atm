@@ -5,6 +5,6 @@ val W, H = (500, 500)
 val BG = 0xE67E22FF
 val A = "assets/8/"
 ;; what the trace reads
-val Save = [ level=0, i=0, score=0, dead=false, letters=0 ]
+val Save = [ level=0, i=0, score=0, dead=false ]
 
 [W=W, H=H, BG=BG, A=A, Save=Save]

@@ -40,6 +40,17 @@ val Sprite, angle_get, angle_set, sprite_draw = (lib_sprite.Sprite, lib_sprite.a
 // with double, three runs change what happens (collisions at an edge)
 #define PHS_F float
 static double phs_o1;   // the second output of phs_scale and phs_local
+static double phs_b[4]; // the bounds of the corners: left, top, right, bottom
+static void phs_minmax (const double* o) {
+    phs_b[0] = phs_b[2] = o[0];
+    phs_b[1] = phs_b[3] = o[1];
+    for (int i=2; i<8; i+=2) {
+        if (o[i]   < phs_b[0]) phs_b[0] = o[i];
+        if (o[i]   > phs_b[2]) phs_b[2] = o[i];
+        if (o[i+1] < phs_b[1]) phs_b[1] = o[i+1];
+        if (o[i+1] > phs_b[3]) phs_b[3] = o[i+1];
+    }
+}
 // The scale of a sprite, as Sprite.updateCache computes it from the world
 // transform of Pixi (32-bit floats): not exactly the scale when rotated.
 // Body.updateBounds takes it as the scale of the body.
@@ -91,46 +102,6 @@ static void phs_local (double x, double y, double rot, double sx, double sy,
     double idi = 1 / (a00 * a11 + i01 * -i10);
     out[0] = a11*idi*px + -i01*idi*py + (a12*i01 - a02*a11)*idi + ax*fw;
     out[1] = a00*idi*py + -i10*idi*px + (-a12*a00 + a02*i10)*idi + ay*fh;
-}
-
-// The bounds of a sprite, as Phaser 1.1.3 computes them in
-// Sprite.updateCache and Sprite.updateBounds, from the world transform of
-// Pixi, which is a Float32Array: x y of the last frame drawn, its angle in
-// degrees, its scale, the size of its frame, and its anchor.
-// Out: left top right bottom.
-static void phs_bounds (double x, double y, double rot, double sx, double sy,
-                        double fw, double fh, double ax, double ay, double* out) {
-    double sr = sin(rot), cr = cos(rot);
-    PHS_F l0 = (PHS_F)(cr * sx), l1 = (PHS_F)(-sr * sy);
-    PHS_F l3 = (PHS_F)(sr * sx), l4 = (PHS_F)(cr * sy);
-    PHS_F w0 = (PHS_F)(1.0*l0 + 0.0*l3), w1 = (PHS_F)(1.0*l1 + 0.0*l4);
-    PHS_F w3 = (PHS_F)(0.0*l0 + 1.0*l3), w4 = (PHS_F)(0.0*l1 + 1.0*l4);
-    PHS_F w2 = (PHS_F)x, w5 = (PHS_F)y;
-    double a00 = w0, a01 = w1, a10 = w3, a11 = w4;
-    double a02 = w2, a12 = w5;
-    a01 *= -1;
-    a10 *= -1;
-    double id = 1 / (a00 * a11 + a01 * -a10);
-    double width  = sx * fw;
-    double height = sy * fh;
-    double ox = a02 - (ax * width);
-    double oy = a12 - (ay * height);
-    double px[4], py[4];
-    double cx[4] = { ox, ox + width, ox, ox + width };
-    double cy[4] = { oy, oy, oy + height, oy + height };
-    for (int i=0; i<4; i++) {
-        double X = cx[i], Y = cy[i];
-        px[i] = ((a11 * id * X + -a01 * id * Y + (a12 * a01 - a02 * a11) * id) * sx) + a02;
-        py[i] = ((a00 * id * Y + -a10 * id * X + (-a12 * a00 + a02 * a10) * id) * sy) + a12;
-    }
-    double l = px[0], r = px[0], t = py[0], b = py[0];
-    for (int i=1; i<4; i++) {
-        if (px[i] < l) l = px[i];
-        if (px[i] > r) r = px[i];
-        if (py[i] < t) t = py[i];
-        if (py[i] > b) b = py[i];
-    }
-    out[0] = l; out[1] = t; out[2] = r; out[3] = b;
 }
 ```
 
@@ -621,10 +592,11 @@ func collide (b1, b2) {
 
 ;; Sprite.updateBounds: the corners of the sprite as drawn in the last frame
 ;; (rotated, from the 32-bit transform, on the screen): topLeft, topRight,
-;; bottomLeft, bottomRight, as x y pairs
-func sprite_corners (s) {
+;; bottomLeft, bottomRight, as x y pairs; in `buf`, a table of 8 that the
+;; caller keeps, if given
+func sprite_corners (s, buf) {
     val dx, dy, r, sx, sy, fw, fh, ax, ay = (s.dx, s.dy, s.drot, s.dsx, s.dsy, s.img.fw, s.img.fh, s.ax, s.ay)
-    val out = [0, 0, 0, 0, 0, 0, 0, 0]
+    val out = buf || [0, 0, 0, 0, 0, 0, 0, 0]
     ;; C left, class: numeric fidelity (phs_corners, in 32-bit floats)
     ```
     double o[8];
@@ -641,11 +613,13 @@ func sprite_corners (s) {
     out
 }
 
-;; the bounds of the sprite (left, top, right, bottom), from its corners
+;; the bounds of the sprite (left, top, right, bottom), from its corners,
+;; with no table (it runs for each sprite out of bounds in each frame)
+;; (C left, class: numeric fidelity)
 func sprite_bounds (s) {
-    pin c = sprite_corners(s)
-    (math.min(c@0, c@2, c@4, c@6), math.min(c@1, c@3, c@5, c@7),
-     math.max(c@0, c@2, c@4, c@6), math.max(c@1, c@3, c@5, c@7))
+    val dx, dy, r, sx, sy, fw, fh, ax, ay = (s.dx, s.dy, s.drot, s.dsx, s.dsy, s.img.fw, s.img.fh, s.ax, s.ay)
+    val l = `:number.float ({ double o[8]; phs_corners(a_dbl($dx), a_dbl($dy), a_dbl($r), a_dbl($sx), a_dbl($sy), a_dbl($fw), a_dbl($fh), a_dbl($ax), a_dbl($ay), o); phs_minmax(o); phs_b[0]; })`
+    (l, `:number.float phs_b[1]`, `:number.float phs_b[2]`, `:number.float phs_b[3]`)
 }
 
 ;; Sprite.inWorld: the bounds of the sprite as drawn, against the bounds of

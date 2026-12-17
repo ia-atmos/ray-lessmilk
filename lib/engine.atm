@@ -205,23 +205,21 @@ val ENG_MUSIC  = [ by = [], playing = [] ]  ;; music by path, and the ones playi
 ;; 180 pixels, and drawn smaller: raylib rounds the advance of each glyph to
 ;; whole pixels at the size it loads, and a sentence of 20 px loaded at 20 px
 ;; came out 10% narrower than in the browser.
-val ENG_FONTS = []
 func eng_font (f, size) {
     if !f.upem {
         set f.asc, f.desc, f.gap, f.upem = ray.font_metrics(f.path)
+        set f.sizes = []                ;; the fonts loaded, by size
     }
     val sz = math.floor(size)
-    ;; a key of a cache is a tag (a text is compared by identity)
-    val key = to.tag(f.path ++ ":" ++ to.string(sz), :hash)
-    if !ENG_FONTS@key {
+    if !f.sizes@sz {
         val want = sz * ((f.asc + f.desc) / f.upem)
         ;; a size of 0 loads at 0 (raylib takes its default), as the C did
         val k = if want > 0 => math.max(1, math.floor((180 / want) + 0.5)) => 1
         val fnt = ray.font_ex(f.path, math.floor((want * k) + 0.5))
         ray.texture_filter(fnt, ray.FILTER_BILINEAR)
-        set ENG_FONTS@key = [ font=fnt, draw=want ]
+        set f.sizes@sz = [ font=fnt, draw=want ]
     }
-    ENG_FONTS@key
+    f.sizes@sz
 }
 val ENG_AUDIO  = [ tried = false ]
 val ENG_CLOCK  = [ now = 1000, fps = 60 ]
@@ -494,4 +492,4 @@ do {
 }
 
 ;; what the other files see of this module
-[FONT_SANS=FONT_SANS, FONT_MONO=FONT_MONO, ENG_IMAGES=ENG_IMAGES, ENG_SOUNDS=ENG_SOUNDS, ENG_MUSIC=ENG_MUSIC, ENG_FONTS=ENG_FONTS, eng_font=eng_font, ENG_AUDIO=ENG_AUDIO, ENG_CLOCK=ENG_CLOCK, eng_sound_init=eng_sound_init, eng=eng]
+[FONT_SANS=FONT_SANS, FONT_MONO=FONT_MONO, ENG_IMAGES=ENG_IMAGES, ENG_SOUNDS=ENG_SOUNDS, ENG_MUSIC=ENG_MUSIC, eng_font=eng_font, ENG_AUDIO=ENG_AUDIO, ENG_CLOCK=ENG_CLOCK, eng_sound_init=eng_sound_init, eng=eng]

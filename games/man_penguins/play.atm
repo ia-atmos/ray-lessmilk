@@ -91,6 +91,7 @@ task Play () {
     sprite_add(player, :walk, &[1, 2], 6, true)
     var jump_count = 1
 
+    pin corners = [[0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0]]  ;; of the player and of a penguin
     pin enemies = tasks(40)             ;; as many as the group of the original
 
     val cbody = Body(Sprite(IMG_COIN, 150, H/2), :coin)
@@ -270,8 +271,8 @@ task Play () {
         ;; overlap(player, enemies): a jump on a penguin, or a death
         loop _, eb in overlap_list(pbody, :enemy) {
             val e = eb.spr
-            pin pc = sprite_corners(player)
-            pin ec = sprite_corners(e)
+            val pc = sprite_corners(player, corners@0)
+            val ec = sprite_corners(e, corners@1)
             ;; player.bottomRight.y < enemy.topRight.y + 10
             if !pbody.touching.down && (pc@7 < (ec@3 + 10)) && e.alive && player.alive {
                 set pbody.vy = -150

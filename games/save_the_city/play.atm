@@ -46,10 +46,6 @@ pin SENTENCES = [
 ;; a letter: it appears, waits to be fired, flies to the bomb, and dies when
 ;; it reaches it (or leaves the top of the screen)
 task Letter (t, i, bomb) {
-    set Save.letters += 1
-    defer {
-        set Save.letters -= 1
-    }
     set pub = t
     spawn Motion(t, &[alpha=1], 200, nil, i * 20)
     await :fire -> filter \{ it.i == i }
@@ -93,7 +89,7 @@ task Play () {
     pin tweens = tasks()
     set Save.level, Save.i, Save.score, Save.dead = (0, 0, 0, false)
     ;; [trace]
-    pin trace_q = spawn Traced([ bomb=bomb, body=body, tuto=tuto, city=city ])
+    pin trace_q = spawn Traced([ bomb=bomb, body=body, tuto=tuto, city=city, letters=letters ])
     set :out Trace.q = trace_q              ;; Tracer reads it while the screen lasts
     ;; [/trace]
 
@@ -199,7 +195,7 @@ task Play () {
     eng.play(SND_EXP, 0.3)
     set Save.dead = true
     body_remove(body)
-    abort letters
+    abort letters           ;; the pool lives in Play, where the trace reads it
     pin exp = Sprite(IMG_EXPLOSION, W/2, H - 55)
     set exp.ax, exp.ay = (0.5, 1)
     set exp.sx, exp.sy = (0.3, 0.3)
@@ -267,7 +263,7 @@ func trace (q) {
     to.string(f) ++ " Play " ++ to.string(Save.level) ++ " " ++ to.string(Save.i) ++ " " ++
         to.string(Save.score) ++ " " ++ eng.fixed(q.bomb.y, 2) ++ " " ++
         eng.fixed(q.body.vy, 2) ++ " " ++ (if Save.dead => "1" => "0") ++ " " ++
-        to.string(Save.letters) ++ " " ++ eng.fixed(q.tuto.alpha, 3) ++ " " ++
+        to.string(#q.letters) ++ " " ++ eng.fixed(q.tuto.alpha, 3) ++ " " ++
         to.string(q.city.frame)
 }
 ;; [/trace]

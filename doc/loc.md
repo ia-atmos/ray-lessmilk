@@ -52,9 +52,11 @@ Each piece of C names its class (section 6 of `PORTS.md`) in a comment.
 
 | File | Lines | Class | What |
 |------|------:|-------|------|
-| `lib/physics.atm` | 106 (a prelude of 96, a block of 10) | numeric fidelity | the transform of Pixi in 32-bit floats (scale, corners, bounds of a rotated sprite): with doubles, three runs collide differently at an edge |
+| `lib/physics.atm` | 85 (a prelude of 68, a block of 10, 7 expressions) | numeric fidelity | the transform of Pixi in 32-bit floats (scale, corners, bounds of a rotated sprite): with doubles, three runs collide differently at an edge |
 
-The bindings of raylib are in env-ray, not in the port.
+The bindings of raylib are in env-ray, not in the port. A function of the
+prelude that nothing called (an older `phs_bounds`) was removed on
+2026-12-17.
 
 ## Defects of the originals
 
