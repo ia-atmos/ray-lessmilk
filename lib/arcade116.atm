@@ -446,7 +446,7 @@ func Tilemap6 (rows, tw, th) {
             set data@+ = row@i - 48        ;; a digit per tile
         }
     }
-    :Tilemap6 [ data=data, w=#rows@0, h=#rows, tw=tw, th=th, collides=[], faces=[], callbacks=[] ]
+    :Tilemap6 [ data=data, w=#rows@0, h=#rows, tw=tw, th=th, collides=[], faces=[], callbacks=[], tiles=[] ]
 }
 
 func map6_at (m, x, y) {
@@ -485,7 +485,8 @@ func map6_collision (m, a, b) {
 }
 
 ;; TilemapLayer.getTiles(x, y, w, h, true): the tiles that may collide (that
-;; collide, or have a callback) under the box, a column more each way
+;; collide, or have a callback) under the box, a column more each way; the
+;; record of a tile is made once, at its first test (m.tiles)
 func map6_tiles (m, x0, y0, w0, h0) {
     val x = math.max(0, x0)
     val y = math.max(0, y0)
@@ -505,9 +506,12 @@ func map6_tiles (m, x0, y0, w0, h0) {
             if (wy < m.h) && (wx < m.w) {
                 val t = map6_at(m, wx, wy)
                 if (t != 0) && (m.collides@t || m.callbacks@t) {
-                    set out@+ = [ x=wx * m.tw, y=wy * m.th, right=(wx * m.tw) + m.tw,
-                                  bottom=(wy * m.th) + m.th, index=t,
-                                  face=m.faces@((wy * m.w) + wx) ]
+                    val n = (wy * m.w) + wx
+                    if !m.tiles@n {
+                        set m.tiles@n = [ x=wx * m.tw, y=wy * m.th, right=(wx * m.tw) + m.tw,
+                                          bottom=(wy * m.th) + m.th, index=t, face=m.faces@n ]
+                    }
+                    set out@+ = m.tiles@n
                 }
             }
             set wx += 1
