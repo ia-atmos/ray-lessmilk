@@ -89,6 +89,7 @@ task Play () {
     ;; sprite and body; a coin's sprite refers to its pool of tweens (s.tw).
     pin coins = tasks()
     pin enemies = tasks()
+    pin pools = [coins, enemies]        ;; in the order of the world
     val task Coin (o) {
         val s = Sprite(IMG_COIN, o@1, o@2)
         pin tw = tasks()
@@ -153,7 +154,7 @@ task Play () {
 
     val func load_map () {
         ;; clear_map
-        loop _, pool in [coins, enemies] {
+        loop _, pool in pools {
             loop t in pool {
                 set t.pub.s.alive, t.pub.s.exists, t.pub.s.visible = (false, false, false)
             }
@@ -252,7 +253,7 @@ task Play () {
         }
     }
 
-    val func enemy_collide (e) {
+    val func enemy_collide (tl, e) {
         ifs {
             e.move == 1 => set e.b.vx = if e.dir < 0 => 100 => -100
             e.move == 2 => set e.b.vy = if e.dir < 0 => 100 => -100
@@ -331,7 +332,7 @@ task Play () {
     spawn {
         loop on :render {
             sprite_drawn(player)
-            loop _, pool in [coins, enemies] {
+            loop _, pool in pools {
                 loop t in pool {
                     if t.pub.s.visible != false {
                         sprite_drawn(t.pub.s)
@@ -344,7 +345,7 @@ task Play () {
         loop on :draw {
             ray.clear(BG)
             sprite_draw(player)
-            loop _, pool in [coins, enemies] {
+            loop _, pool in pools {
                 loop t in pool {
                     sprite_draw(t.pub.s)
                 }
@@ -376,22 +377,14 @@ task Play () {
     } with {
         loop on :update {
             tiles6_collide(st.map, pbody, nil)
-            overlap6(pbody, do {
-                val bs = []
-                loop t in coins { set bs@+ = t.pub.b }
-                bs
-            }, take_coin)
+            overlap6(pbody, coins, take_coin)
             loop t in enemies {
                 val e = t.pub
                 if e.s.exists != false {
-                    tiles6_collide(st.map, e.b, \(tl) { enemy_collide(e) })
+                    tiles6_collide(st.map, e.b, enemy_collide, e)
                 }
             }
-            overlap6(pbody, do {
-                val bs = []
-                loop t in enemies { set bs@+ = t.pub.b }
-                bs
-            }, \(b) { player_dead() })
+            overlap6(pbody, enemies, player_dead)
             movements()
             if player.y < -30 {
                 player_dead()

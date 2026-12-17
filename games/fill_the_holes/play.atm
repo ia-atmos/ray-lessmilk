@@ -147,12 +147,10 @@ task Play () {
 
     ;; reset_level, on onInputDown of the button
     spawn {
-        loop e on :input.down {
-            if input_of(e) == reset_button {
-                set G.user_clicks += 1
-                clear_level()
-                draw_level()
-            }
+        loop on :input.down -> filter \{ input_of(it) == reset_button } {
+            set G.user_clicks += 1
+            clear_level()
+            draw_level()
         }
     }
 

@@ -244,11 +244,9 @@ task Play () {
 
     ;; the button: pressed and released over it
     loop {
-        val d = await :mouse.button.dn
-        if over(button, d.x, d.y) {
-            val u = await :mouse.button.up
-            until over(button, u.x, u.y)
-        }
+        await :mouse.button.dn -> filter \{ over(button, it.x, it.y) }
+        val u = await :mouse.button.up
+        until over(button, u.x, u.y)
     }
 }
 

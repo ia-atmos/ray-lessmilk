@@ -65,6 +65,7 @@ task Play () {
     pin platforms = tasks(15)
     pin hearts = tasks(3)
     pin spikes = tasks(5)
+    pin layers = [clouds, platforms, hearts, spikes]    ;; in the order they are drawn
 
     ;; a thing of the level (a cloud, a platform, a heart, a spike): a sprite
     ;; with a body, set up by f, until it no longer exists. pub: its body.
@@ -133,7 +134,7 @@ task Play () {
     spawn {
         loop on :draw {
             ray.clear(BG)
-            loop _, pool in [clouds, platforms, hearts, spikes] {
+            loop _, pool in layers {
                 loop t in pool {
                     if t.pub.spr.visible {
                         sprite_draw(t.pub.spr)

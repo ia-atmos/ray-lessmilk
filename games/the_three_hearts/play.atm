@@ -204,7 +204,7 @@ task Play () {
         }
     }
 
-    val func enemy_wall (e) {
+    val func enemy_wall (w, e) {
         val b = e.body
         ifs {
             b.vx > 0 => { set b.vx = -200 ; set e.x -= 10 }
@@ -312,13 +312,13 @@ task Play () {
     ;; the update, in the order of the original, with the speed of the player
     val func update (speed) {
         tiles201_collide(map, player)
-        collide201(player, doors, \(d) { touched_door() })
+        collide201(player, doors, touched_door)
         overlap201(player, keys, take_key)
         overlap201(player, hearts, take_heart)
-        overlap201(player, enemies, \(e) { player_dead() })
+        overlap201(player, enemies, player_dead)
         loop _, e in enemies.kids {
             if e.exists != false {
-                overlap201(e, walls, \(w) { enemy_wall(e) })
+                overlap201(e, walls, enemy_wall)
             }
         }
         movements(speed)

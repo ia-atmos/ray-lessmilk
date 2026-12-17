@@ -9,8 +9,8 @@
 ;;
 ;;      pin b = Body6(spr)                      ;; the sprite at its size
 ;;      body6_pre(b)    body6_post(b)           ;; Sprite.preUpdate, postUpdate
-;;      tiles6_collide(map, b, f)               ;; physics.collide(layer, sprite)
-;;      overlap6(a, list, f)                    ;; physics.overlap(sprite, group)
+;;      tiles6_collide(map, b, f, x)            ;; physics.collide(layer, sprite)
+;;      overlap6(a, pool, f)                    ;; physics.overlap(sprite, group)
 ;;
 ;; The numbers are the doubles of JavaScript, in the order of the original.
 
@@ -410,12 +410,14 @@ func body6_reset (b, x, y) {
 
 ;; physics.overlap(sprite, group, f) (collideSpriteVsGroup with overlap
 ;; only): a quadtree of the world with the bodies of the group that are
-;; alive, then each of them that it gives, in its order: their boxes meet
-;; (edges included), and SAT says they overlap; f(other)
-func overlap6 (a, list, f) {
+;; alive (the bodies of the tasks of a pool, `pub.b`), then each of them
+;; that it gives, in its order: their boxes meet (edges included), and SAT
+;; says they overlap; f(other)
+func overlap6 (a, pool, f) {
     pin q = qt_node(Physics.x, Physics.y, Physics.w, Physics.h, 0)
     pin box = [ x=a.poly.x, y=a.poly.y, w=a.right - a.poly.x, h=a.bottom - a.poly.y ]
-    loop _, b in list {
+    loop t in pool {
+        val b = t.pub.b
         if (b.spr.alive != false) && !b.none {
             qt_insert(q, [ x=b.poly.x, y=b.poly.y, w=b.right - b.poly.x, h=b.bottom - b.poly.y, b=b ])
         }
@@ -591,12 +593,12 @@ func tile6_separate (m, b, t) {
     true
 }
 
-;; collideSpriteVsTilemapLayer: each tile under the body, in order; f(t)
-;; for each tile that separated it
-func tiles6_collide (m, b, f) {
+;; collideSpriteVsTilemapLayer: each tile under the body, in order; f(t, x)
+;; for each tile that separated it (x: what the caller gives, to f)
+func tiles6_collide (m, b, f, x) {
     loop _, t in map6_tiles(m, b.left, b.top, b.width, b.height) {
         if tile6_separate(m, b, t) && f {
-            f(t)
+            f(t, x)
         }
     }
 }

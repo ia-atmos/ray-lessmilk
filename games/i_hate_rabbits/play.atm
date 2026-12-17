@@ -143,23 +143,21 @@ task Play () {
     ;; frame): the first rabbit of the circle that has not jumped, if it is
     ;; already there
     spawn {
-        loop e on :key.dn {
-            if e.key == :Space {
-                var min, r, rt = (20, nil, nil)
-                loop t in rabbits {
-                    val x = t.pub.s
-                    if x.alive && (x.jump == false) && (x.pos < min) {
-                        set min, r, rt = (x.pos, x, t)
-                    }
+        loop on :key.dn -> filter \{ it.key == :Space } {
+            var min, r, rt = (20, nil, nil)
+            loop t in rabbits {
+                val x = t.pub.s
+                if x.alive && (x.jump == false) && (x.pos < min) {
+                    set min, r, rt = (x.pos, x, t)
                 }
-                if (min != 20) && !r.entering {
-                    eng.play(SND_VOWELS@(eng.rand(5)), 0.3)
-                    val d = (cw / 2) + 90
-                    val jx = (W/2) + (d * math.cos(r.rot - (math.pi / 2)))
-                    val jy = (H/2) + (d * math.sin(r.rot - (math.pi / 2)))
-                    spawn @(rt.pub.tw) Jump(r, jx, jy, r.x, r.y)
-                    set r.jump = true
-                }
+            }
+            if (min != 20) && !r.entering {
+                eng.play(SND_VOWELS@(eng.rand(5)), 0.3)
+                val d = (cw / 2) + 90
+                val jx = (W/2) + (d * math.cos(r.rot - (math.pi / 2)))
+                val jy = (H/2) + (d * math.sin(r.rot - (math.pi / 2)))
+                spawn @(rt.pub.tw) Jump(r, jx, jy, r.x, r.y)
+                set r.jump = true
             }
         }
     }

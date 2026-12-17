@@ -46,32 +46,28 @@ func input_over (s, px, py) {
 
 task Input_run () {
     spawn {
-        loop e on :mouse.button.dn {
-            if e.button == 0 {
-                ;; Pointer.move: the sprite on top under the pointer
-                var top, ti, prio, ord = (nil, nil, -1, -1)
-                loop i, s in phs().inputs {
-                    if ((0 > prio) || ((s.render_order || -1) > ord)) && input_over(s, e.x, e.y) {
-                        set top, ti, prio, ord = (s, i, 0, s.render_order || -1)
-                    }
+        loop e on :mouse.button.dn -> filter \{ it.button == 0 } {
+            ;; Pointer.move: the sprite on top under the pointer
+            var top, ti, prio, ord = (nil, nil, -1, -1)
+            loop i, s in phs().inputs {
+                if ((0 > prio) || ((s.render_order || -1) > ord)) && input_over(s, e.x, e.y) {
+                    set top, ti, prio, ord = (s, i, 0, s.render_order || -1)
                 }
-                ;; Pointer.start: _touchedHandler of that sprite
-                if top && !top.input.down {
-                    set top.input.down = true
-                    emit @:global :input.down [i=ti]
-                }
+            }
+            ;; Pointer.start: _touchedHandler of that sprite
+            if top && !top.input.down {
+                set top.input.down = true
+                emit @:global :input.down [i=ti]
             }
         }
     }
-    loop e on :mouse.button.up {
-        if e.button == 0 {
-            ;; Pointer.stop: _releasedHandler of every sprite
-            loop i, s in phs().inputs {
-                if s.input.down {
-                    set s.input.down = false
-                    if input_over(s, e.x, e.y) {
-                        emit @:global :input.up [i=i]
-                    }
+    loop e on :mouse.button.up -> filter \{ it.button == 0 } {
+        ;; Pointer.stop: _releasedHandler of every sprite
+        loop i, s in phs().inputs {
+            if s.input.down {
+                set s.input.down = false
+                if input_over(s, e.x, e.y) {
+                    emit @:global :input.up [i=i]
                 }
             }
         }

@@ -244,7 +244,7 @@ func separate201_x (b1, b2) {
 ;; collideSpriteVsGroup and overlap: a quadtree of the world with the
 ;; bodies of the group that exist (in the order of the group), then each one
 ;; that it gives for the body of `a`; separate (separateX, else
-;; separateY), or only test the overlap; f(other sprite) for each
+;; separateY), or only test the overlap; f(other sprite, a) for each
 func group201 (a, group, f, only) {
     pin q = qt_node(Physics.x, Physics.y, Physics.w, Physics.h, 0)
     loop _, k in group.kids {
@@ -257,7 +257,7 @@ func group201 (a, group, f, only) {
     loop _, b in found {
         val hit = if only => body201_meet(a.body, b) => body201_meet(a.body, b) && (separate201_x(a.body, b) || separate201_y(a.body, b))
         if hit {
-            f(group201_sprite(group, b))
+            f(group201_sprite(group, b), a)
         }
     }
 }
