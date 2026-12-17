@@ -46,7 +46,7 @@ pin SENTENCES = [
 ;; a letter: it appears, waits to be fired, flies to the bomb, and dies when
 ;; it reaches it (or leaves the top of the screen)
 task Letter (t, i, bomb) {
-    set task.text = t
+    set pub.text = t
     spawn Motion(t, &[alpha=1], 200, nil, i * 20)
     await :fire -> filter \{ it.i == i }
     eng.play(SND_FIRE, 0.2)

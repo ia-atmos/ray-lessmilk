@@ -193,8 +193,7 @@ task Play () {
         val b = Body(Sprite(IMG_ENEMY, 0, 0), :enemy)
         val e = b.spr
         pin tw = tasks()
-        set task.s = e
-        set task.b = b
+        set pub = [ s=e, b=b ]
         set :out e.tw = tw
         defer {
             body_remove(b)

@@ -95,8 +95,7 @@ task Play () {
         pin tw = tasks()
         set s.fresh = true
         set s.ax, s.ay = (0, 1)
-        set task.s = s
-        set task.b = Body6(s)
+        set pub = [ s=s, b=Body6(s) ]
         set :out s.tw = tw
         ;; taken once (alive, written for the physics and the trace): the
         ;; first :coin for it, which take_coin emits
@@ -116,9 +115,7 @@ task Play () {
         set s.fresh = true
         set s.ax, s.ay = (0, 1)
         val b = Body6(s)
-        set task.s = s
-        set task.b = b
-        set task.move = o@3
+        set pub = [ s=s, b=b, move=o@3 ]
         ;; it goes right (move 1) or down (move 2), and turns back at each
         ;; tile it hits (e.direction): the callback of the tile emits :wall
         val go = \(v) {
@@ -131,9 +128,9 @@ task Play () {
         watching :update -> filter \{ s.exists == false } {
             loop {
                 go(100)
-                await :wall -> filter \{ it.e == task }
+                await :wall -> filter \{ it.e == pub }
                 go(-100)
-                await :wall -> filter \{ it.e == task }
+                await :wall -> filter \{ it.e == pub }
             }
         }
     }

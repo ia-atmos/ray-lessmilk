@@ -119,7 +119,7 @@ task Play () {
     ;; update emits to Play, and the timer to Death (its parent). its field dead:
     ;; whether the snake died, for the trace.
     val task Death () {
-        set task.dead = false
+        set pub.dead = false
         par :any {
             ;; the timer: game.time.events.loop(200, this.move)
             await Every(200, \{
@@ -130,7 +130,7 @@ task Play () {
         } with {
             await :die
         }
-        set task.dead = true
+        set pub.dead = true
         if G.sound {
             eng.play(SND_DEATH)
         }

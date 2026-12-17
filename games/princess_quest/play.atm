@@ -71,7 +71,7 @@ task Play () {
     ;; with a body, set up by f, until it no longer exists. Its field b: its body.
     val task Thing (img, grp, f) {
         val b = Body(Sprite(img, 0, 0), grp)
-        set task.b = b
+        set pub.b = b
         defer {
             body_remove(b)
         }

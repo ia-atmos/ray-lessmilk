@@ -37,8 +37,8 @@ task Rabbit (angle, i, cw) {
     val b = Body(Sprite(IMG_RABBIT, 0, 0), :rabbit)
     val r = b.spr
     pin tw = tasks()
-    set task.s = r
-    set :out task.tw = tw               ;; the task refers to the pool of the rabbit
+    set pub.s = r
+    set :out pub.tw = tw               ;; the task refers to the pool of the rabbit
     defer {
         body_remove(b)
     }

@@ -111,9 +111,7 @@ static void phs_local (double x, double y, double rot, double sx, double sy,
 ;; while the screen lasts (`set :out Physics.scr = phys`: `set :out` refers to
 ;; tasks and pools); the library reads its fields through phs()
 task Physics_screen () {
-    set task.bodies = []
-    set task.qt = nil
-    set task.inputs = []
+    set pub = [ bodies=[], qt=nil, inputs=[] ]
     await false
 }
 val PHS_NONE = [ bodies=[], qt=nil, inputs=[] ]    ;; no screen: nothing

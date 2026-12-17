@@ -97,7 +97,7 @@ the same traces as before.
 - A variable that received new tables (`var deleted = []` ... `set deleted
   = []`) is a `pin` emptied by `vector.clear`; the objects that the end of
   Save the City creates are fields of a pinned table (`fin`); a letter
-  owns its text (`set pub = t0`; since 2026-12-17 a field, `set task.text = t`).
+  owns its text (`set pub = t0`; since 2026-12-17 a field, `set pub.text = t`).
 - **Reported**: a fresh table given as an argument cannot receive a value
   of the global block (`get([])` with `set out@+ = o`), while a pinned one
   can. **Answer:** as designed (after its birth, the floor of a fresh value
@@ -146,6 +146,15 @@ Quest (`b`), the record of the trace (`q`), whether the snake died
 (`Physics.scr.bodies`). The `await` of the port give no `t.ret`, no
 `emit @:task`, no `:any`/`:all` results, so nothing else changed. The
 traces are the same, plain and ASAN.
+
+## `pub` again, as the self reference (2026-12-17)
+
+The compiler `2bbc8ab6` (atmos#229, decided by the author) brought `pub`
+back, as the task itself inside its body: `pub.x`, `set pub = [...]`,
+`@pub`. The port changed 26 lines in 13 files: `task.x` became `pub.x`,
+and the records split into fields on the migration above went back to one
+`set pub = [...]` (Connected, Man vs Penguins, Dark Blue, the physics of a
+screen). The traces are the same, plain and ASAN.
 
 ## Pitfalls met again
 

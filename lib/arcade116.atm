@@ -410,7 +410,7 @@ func body6_reset (b, x, y) {
 
 ;; physics.overlap(sprite, group, f) (collideSpriteVsGroup with overlap
 ;; only): a quadtree of the world with the bodies of the group that are
-;; alive (the bodies of the tasks of a pool, `task.b`), then each of them
+;; alive (the bodies of the tasks of a pool, `pub.b`), then each of them
 ;; that it gives, in its order: their boxes meet (edges included), and SAT
 ;; says they overlap; f(other)
 func overlap6 (a, pool, f) {

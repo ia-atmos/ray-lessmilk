@@ -50,7 +50,7 @@ task Cube (x, kind) {
         sp
     }, :cube)
     val s = b.spr
-    set task.s = s
+    set pub.s = s
     defer {
         body_remove(b)
     }
