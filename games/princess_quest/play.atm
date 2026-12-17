@@ -235,31 +235,69 @@ task Play () {
         }
     }
 
-    ;; the update, in the order of the original; `check` in one update of
-    ;; 21 (count_update), which tests the platforms; true at the end
-    val func update (check) {
-        if princess.alive {
-            if ground.alive {
-                collide(pb, gb)
+    ;; the life of the princess, in the update (:collide, :move): she
+    ;; collides and moves by the keys until a spike hurts her; then she
+    ;; falls through everything, and does not move (princess.alive, written
+    ;; for the physics and the trace)
+    spawn {
+        par :any {
+            loop on :collide {
+                if ground.alive {
+                    collide(pb, gb)
+                }
+                collide_group(pb, :platform)
+                loop _, hb in overlap_list(pb, :heart) {
+                    ;; take_heart
+                    sprite_kill(hb.spr)
+                    if G.sound { eng.play(SND_HEART, 0.2) }
+                    set emitter.on = true
+                    set pb.vy = -1200
+                    set took_heart = true
+                }
+                var hurt = false
+                loop _, sb in overlap_list(pb, :spike) {
+                    ;; take_spike
+                    if !took_heart {
+                        if G.sound { eng.play(SND_HIT, 0.4) }
+                        set princess.alive = false
+                        set pb.vy = -300
+                        set hurt = true
+                    }
+                }
+                until hurt
             }
-            collide_group(pb, :platform)
-            loop _, hb in overlap_list(pb, :heart) {
-                ;; take_heart
-                sprite_kill(hb.spr)
-                if G.sound { eng.play(SND_HEART, 0.2) }
-                set emitter.on = true
-                set pb.vy = -1200
-                set took_heart = true
-            }
-            loop _, sb in overlap_list(pb, :spike) {
-                ;; take_spike
-                if !took_heart {
-                    if G.sound { eng.play(SND_HIT, 0.4) }
-                    set princess.alive = false
-                    set pb.vy = -300
+        } with {
+            loop on :move {
+                val touch_right = pointer_down() && (ray.mouse_x() > (W/2))
+                val touch_left  = pointer_down() && (ray.mouse_x() < (W/2))
+                ifs {
+                    cursor_down(keys, :Arrow.Left) || touch_left => {
+                        set princess.frame = 0
+                        set pb.vx = -300
+                        if princess.sx == 1 {
+                            set princess.sx, princess.sy = (-1, 1)
+                        }
+                    }
+                    cursor_down(keys, :Arrow.Right) || touch_right => {
+                        set princess.frame = 0
+                        set pb.vx = 300
+                        if princess.sx == -1 {
+                            set princess.sx, princess.sy = (1, 1)
+                        }
+                    }
+                    else => set princess.frame = 1
                 }
             }
         }
+        loop on :move {
+            set princess.frame = 1
+        }
+    }
+
+    ;; the update, in the order of the original; `check` in one update of
+    ;; 21 (count_update), which tests the platforms; true at the end
+    val func update (check) {
+        emit :collide
         if pb.y < (Camera.y + (H/2)) {
             ;; move_screen_up
             val delta = (Camera.y + math.floor(H/2)) - pb.y
@@ -313,25 +351,7 @@ task Play () {
             spawn @tweens Squash(princess, pb, if princess.sx == 1 => 1.3 => -1.3, true)
         }
         set pb.vx = 0
-        val touch_right = pointer_down() && (ray.mouse_x() > (W/2))
-        val touch_left  = pointer_down() && (ray.mouse_x() < (W/2))
-        ifs {
-            (cursor_down(keys, :Arrow.Left) || touch_left) && princess.alive => {
-                set princess.frame = 0
-                set pb.vx = -300
-                if princess.sx == 1 {
-                    set princess.sx, princess.sy = (-1, 1)
-                }
-            }
-            (cursor_down(keys, :Arrow.Right) || touch_right) && princess.alive => {
-                set princess.frame = 0
-                set pb.vx = 300
-                if princess.sx == -1 {
-                    set princess.sx, princess.sy = (1, 1)
-                }
-            }
-            else => set princess.frame = 1
-        }
+        emit :move
         if pb.vy > -200 {
             set took_heart = false
             set emitter.on = false

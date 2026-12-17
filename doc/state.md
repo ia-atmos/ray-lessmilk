@@ -131,15 +131,14 @@ data (in the trace); its 42 is kept, since the trace shows it.
 | `this.count_update` (Play) | control: the platforms are tested once every 21 updates | a loop of 21 updates, the last of which tests them |
 | `this.took_heart` (Play) | control: a spike does not hurt while the heart throws her up | `took_heart`, the same flag |
 | `this.emitter.on` | control: the hearts fly while she goes up fast | `emitter.on`, the same |
-| `princess.alive` | control: after a spike she falls through everything | the same flag of the sprite |
+| `princess.alive` | control: after a spike she falls through everything | a task: she collides and moves (`:collide`, `:move`, emitted by the update) until a spike hurts her, then only falls; `alive` is only written, for the physics and the trace |
 | `this.clouds`, `this.platforms`, `this.hearts`, `this.spikes` | recycled sprites | `Group` |
 
-Control: 5 in the JavaScript, 3 left (`took_heart`, `emitter.on`,
-`alive`); the jump (a tween whose `onComplete` sets the velocity) is a
+Control: 5 in the JavaScript, 1 left (`took_heart`; `emitter.on` is data
+of the emulated particles, and the game no longer reads `alive`); the jump (a tween whose `onComplete` sets the velocity) is a
 task, `Squash`, and `count_update` is a loop of 21 updates. `took_heart`
 and `emitter.on` latch from a heart until the vertical velocity is above
--200, tested at the end of each update; `alive` is Phaser's flag of the
-sprite, read by the physics.
+-200, tested at the end of each update.
 
 ## 7. Connected
 
