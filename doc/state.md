@@ -196,22 +196,21 @@ trace only.
 | `this.change_level` (Play) | control: a new level once per turn of the bad one | two phases of the update in turn: until the bad one is at the top (a new level), then until it passes it |
 | `this.end` (Play) | control: a delayed end, whose code is commented out in the original; always 0 | gone |
 | `this.time` (End) | control: SPACE is ignored for 500 ms | `time`, in the predicate of the `await` of SPACE |
-| `rabbit.t` (each rabbit) | control: the tween of its entry, to know if it is running | `entering`, set by the task `Enter` while its tween runs |
-| `rabbit.jump`, `rabbit.pos` | `pos` data; `jump` control: a rabbit jumps once | the same fields, on the sprite of its slot; `jump` and `entering` are read by SPACE to choose the rabbit (open, see below) |
+| `rabbit.t` (each rabbit) | control: the tween of its entry, to know if it is running | gone: the task of the rabbit awaits its entry, swallowing SPACE meanwhile |
+| `rabbit.jump`, `rabbit.pos` | `pos` data; `jump` control: a rabbit jumps once | gone: the task of the rabbit awaits SPACE once, then jumps; the order of the pool is the order of the positions |
 | `this.rabbits` (group of 30) | recycled sprites | `Group` |
 | `this.bad`, `this.circle`, labels | drawn | locals of `Play` |
 
 Control: 4 in the JavaScript that work (`change_level`, End's `time`,
-the tween kept in `rabbit.t`, `rabbit.jump`), 2 left (`jump` and
-`entering`). The level changes when the angle of the bad one, which grows
-by 1.2 in each update, reaches the top: two phases in turn, each an update
-loop. End's `time` is the deadline in the predicate of the `await` of the
-key. SPACE chooses, among the rabbits alive that have not jumped, the one
-with the lowest position, and does nothing if it is still entering: the
-choice reads `jump` and `entering` of every rabbit. Removing them needs
-the choice made without reading the rabbits, for example rabbits that
-have not jumped in a pool of their own, which changes the order they are
-drawn in (open).
+the tween kept in `rabbit.t`, `rabbit.jump`), 0 left. The level changes
+when the angle of the bad one, which grows by 1.2 in each update, reaches
+the top: two phases in turn, each an update loop. End's `time` is the
+deadline in the predicate of the `await` of the key. SPACE is an event
+(`:space`) that goes to the rabbits in the order of the pool, which is
+the order of their positions: the first one waiting takes it and jumps;
+a rabbit still entering takes it and does nothing (the author,
+2026-12-17: "A"). It differs from the original only if SPACE is pressed
+in the 300 ms of a new level (doc/fidelity.md).
 
 ## 12. Crazy Snake
 

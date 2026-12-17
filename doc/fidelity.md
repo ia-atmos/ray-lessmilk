@@ -346,6 +346,13 @@ The text that pulses (a tween of the scale of a text) is drawn larger by
 raylib, where Pixi scales the picture of the text: the same size, drawn
 differently.
 
+SPACE goes to the rabbits in the order of the pool (doc/state.md): the
+original chooses the alive rabbit that has not jumped with the lowest
+position. They differ only in the 300 ms of a new level, while the
+rabbits of the old level fade out and the new ones come in: the original
+may choose an old rabbit (and jump it), the port gives SPACE to the first
+in the pool, an old or a new one. No run presses SPACE there.
+
 ## 5. Fill the Holes
 
 The same as the original on its three runs, line by line

@@ -43,19 +43,30 @@ task Rabbit (angle, i, cw) {
         body_remove(b)
     }
     set r.rot = angle + (math.pi / 2)
-    set r.jump, r.pos = (false, i)
     sprite_reset(r, b, (W/2) + ((cw + 100) * math.cos(angle)), (H/2) + ((cw + 100) * math.sin(angle)))
     set r.ax, r.ay = (0.5, 1)
-    spawn @tw Enter(r, (W/2) + (((cw / 2) - 2) * math.cos(angle)),
-                       (H/2) + (((cw / 2) - 2) * math.sin(angle)))
-    await :update -> filter \{ !r.alive }
-}
-
-;; a rabbit comes to the circle: its tween is running until it is there
-task Enter (r, x, y) {
-    set r.entering = true
-    await Motion(r, [x=x, y=y], 300)
-    set r.entering = false
+    ;; SPACE (:space) goes to the rabbits in the order of the pool, and the
+    ;; first that is in the circle and has not jumped takes it; one that is
+    ;; still coming takes it too, and nothing happens
+    watching :update -> filter \{ !r.alive } {
+        val enter = spawn @tw Motion(r, [x=(W/2) + (((cw / 2) - 2) * math.cos(angle)),
+                                         y=(H/2) + (((cw / 2) - 2) * math.sin(angle))], 300)
+        par :any {
+            await enter
+        } with {
+            loop sw on :space -> filter \{ !it.taken } {
+                set sw.taken = true         ;; swallowed
+            }
+        }
+        val k = await :space -> filter \{ !it.taken }
+        set k.taken = true
+        eng.play(SND_VOWELS@(eng.rand(5)), 0.3)
+        val d = (cw / 2) + 90
+        val jx = (W/2) + (d * math.cos(r.rot - (math.pi / 2)))
+        val jy = (H/2) + (d * math.sin(r.rot - (math.pi / 2)))
+        spawn @tw Jump(r, jx, jy, r.x, r.y)
+        await false
+    }
 }
 
 ;; a rabbit jumps over the bad one and comes back: two tweens, chained
@@ -144,21 +155,7 @@ task Play () {
     ;; already there
     spawn {
         loop on :key.dn -> filter \{ it.key == :Space } {
-            var min, r, rt = (20, nil, nil)
-            loop t in rabbits {
-                val x = t.pub.s
-                if x.alive && (x.jump == false) && (x.pos < min) {
-                    set min, r, rt = (x.pos, x, t)
-                }
-            }
-            if (min != 20) && !r.entering {
-                eng.play(SND_VOWELS@(eng.rand(5)), 0.3)
-                val d = (cw / 2) + 90
-                val jx = (W/2) + (d * math.cos(r.rot - (math.pi / 2)))
-                val jy = (H/2) + (d * math.sin(r.rot - (math.pi / 2)))
-                spawn @(rt.pub.tw) Jump(r, jx, jy, r.x, r.y)
-                set r.jump = true
-            }
+            emit :space [taken=false]
         }
     }
 
