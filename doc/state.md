@@ -246,16 +246,16 @@ died. End's `time` is part of the `await` of the key.
 | `dead`, `sound` (globals) | data, shown in Endd | globals of the port too |
 | `this.level`, `this.coins_taken`, `this.total_coins` (Play) | data: the level, and the coins of the level | `st.level`, `st.taken`, `st.total` |
 | `this.playerJumpCount` (Play) | control: the frames of a jump while UP is held | a task after the moves (`:jump`, muted with them): it awaits a jump, then rises while UP is held; `st.jump` is kept for the trace |
-| `e.direction` (each enemy) | control: where the enemy goes, flipped when it hits a tile | `e.dir`, the same field |
+| `e.direction` (each enemy) | control: where the enemy goes, flipped when it hits a tile | gone: the task of the enemy alternates the two ways, at each `:wall` that the callback of a tile emits |
 | `player.alive` used as a flag (Play) | control: the end of a level runs once, and the player does not move meanwhile | a task: the first `:next`, then the turn (`Next`), with the moves (a task on `:move`) muted; `alive` is only written, for the physics and the trace. A coin is taken once: its task awaits its first `:coin` |
 | `this.time` (Endd) | control: UP is ignored for 500 ms | `time`, in the predicate of the `await` of UP |
 | `this.map`, `this.layer`, groups, sounds | the level and what it holds | `st.map`, `st.lv`, `st.coins`, `st.enemies`, `st.labels` |
 
 Control: 4 in the JavaScript (`playerJumpCount`, `direction`, `alive` as a
-flag, End's `time`), 1 left (`direction`). The jump is a task, and its
-count is kept for the trace (#20 (2)); the direction of an enemy is
-flipped in the callback of a tile, which can come more than once per
-frame. The end of a level and the moves are tasks; the game writes `alive`
+flag, End's `time`), 0 left. The jump is a task, and its
+count is kept for the trace (#20 (2)); an enemy alternates its two
+ways at each `:wall`, which the callback of a tile emits (it can come more
+than once per frame). The end of a level and the moves are tasks; the game writes `alive`
 and no longer reads it (#20, 1: A). End's `time` is part of the `await` of the key. The end of
 the turn of the last level emits `:over` to `Play` (`emit @2`, the owner of
 the pool of the turn), which ends the update (Endd).

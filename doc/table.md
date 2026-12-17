@@ -36,7 +36,7 @@
 | 7 | Connected | 1.1.3 | 334 | 370 | +11 | 3386 | 2822 | -17 | 3 | 0 | 2 (13033 frames, 3 games) | yes |
 | 8 | Save the City | 1.1.3 | 176 | 210 | +19 | 1896 | 1600 | -16 | 2 | 0 | 2 (2162 frames, 2 cities gone, a restart) | yes |
 | 9 | I Hate Rabbits | 1.1.3 | 252 | 260 | +3 | 3161 | 2442 | -23 | 3 | 2 | 2 (9200 frames, 5 games) | yes |
-| 10 | Dark Blue | 1.1.6 | 307 | 427 | +39 | 3268 | 3314 | +1 | 4 | 1 | 3 (9900 frames, levels 1 and 2, 30 deaths) | yes |
+| 10 | Dark Blue | 1.1.6 | 307 | 427 | +39 | 3268 | 3314 | +1 | 4 | 0 | 3 (9900 frames, levels 1 and 2, 30 deaths) | yes |
 | 11 | The Three Hearts | 2.0.1 | 331 | 340 | +3 | 3479 | 2653 | -24 | 3 | 0 | 2 (1800 frames, a death, a key, four doors, a heart) | yes |
 | 12 | Crazy Snake | 2.0.2 | 286 | 291 | +2 | 3296 | 2411 | -27 | 4 | 0 | 2 (9800 frames, score 52, 2 games) | yes |
 

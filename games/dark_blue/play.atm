@@ -114,8 +114,25 @@ task Play () {
         val s = Sprite(IMG_ENEMY, o@1, o@2)
         set s.fresh = true
         set s.ax, s.ay = (0, 1)
-        set pub = [ s=s, b=Body6(s), move=o@3, dir=nil ]
-        await :update -> filter \{ s.exists == false }
+        val b = Body6(s)
+        set pub = [ s=s, b=b, move=o@3 ]
+        ;; it goes right (move 1) or down (move 2), and turns back at each
+        ;; tile it hits (e.direction): the callback of the tile emits :wall
+        val go = \(v) {
+            if o@3 == 1 {
+                set b.vx = v
+            } else {
+                set b.vy = v
+            }
+        }
+        watching :update -> filter \{ s.exists == false } {
+            loop {
+                go(100)
+                await :wall -> filter \{ it.e == pub }
+                go(-100)
+                await :wall -> filter \{ it.e == pub }
+            }
+        }
     }
 
     if G.sound {
@@ -206,15 +223,6 @@ task Play () {
             }
         }
         float_coins()
-        loop t in enemies {
-            val e = t.pub
-            if e.s.alive != false {
-                ifs {
-                    e.move == 1 => { set e.b.vx = 100 ; set e.dir = 1 }
-                    e.move == 2 => { set e.b.vy = 100 ; set e.dir = 1 }
-                }
-            }
-        }
         loop _, o in lv.objects {
             if o@0 == 7 {
                 set st.labels@+ = Text(o@1 + 10, o@2, o@4, 22)
@@ -236,13 +244,7 @@ task Play () {
 
     val take_coin = \(cb) { emit :coin [c=cb.spr] }
 
-    val func enemy_collide (tl, e) {
-        ifs {
-            e.move == 1 => set e.b.vx = if e.dir < 0 => 100 => -100
-            e.move == 2 => set e.b.vy = if e.dir < 0 => 100 => -100
-        }
-        set e.dir = e.dir * -1
-    }
+    val enemy_collide = \(tl, e) { emit :wall [e=e] }
 
     ;; the moves by the keys, in the update (:move); muted while the player
     ;; turns at the end of a level
