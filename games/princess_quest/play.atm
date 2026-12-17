@@ -239,32 +239,65 @@ task Play () {
     ;; collides and moves by the keys until a spike hurts her; then she
     ;; falls through everything, and does not move (princess.alive, written
     ;; for the physics and the trace)
+    ;; emitter.start leaves it on, until the first end of an update where
+    ;; she is not going up fast (as a flight, below)
+    spawn {
+        await :flown -> filter \{ pb.vy > -200 }
+        set emitter.on = false
+    }
+
+    ;; the collisions with the ground, the platforms and the hearts; true if
+    ;; she took a heart, which throws her up
+    val func collisions () {
+        if ground.alive {
+            collide(pb, gb)
+        }
+        collide_group(pb, :platform)
+        var took = false
+        loop _, hb in overlap_list(pb, :heart) {
+            ;; take_heart
+            sprite_kill(hb.spr)
+            if G.sound { eng.play(SND_HEART, 0.2) }
+            set emitter.on = true
+            set pb.vy = -1200
+            set took = true
+        }
+        took
+    }
     spawn {
         par :any {
-            loop on :collide {
-                if ground.alive {
-                    collide(pb, gb)
-                }
-                collide_group(pb, :platform)
-                loop _, hb in overlap_list(pb, :heart) {
-                    ;; take_heart
-                    sprite_kill(hb.spr)
-                    if G.sound { eng.play(SND_HEART, 0.2) }
-                    set emitter.on = true
-                    set pb.vy = -1200
-                    set took_heart = true
-                }
-                var hurt = false
-                loop _, sb in overlap_list(pb, :spike) {
-                    ;; take_spike
-                    if !took_heart {
+            loop {
+                ;; on foot: a heart starts a flight, a spike hurts her
+                val flies = loop on :collide {
+                    if collisions() {
+                        break true
+                    }
+                    var hurt = false
+                    loop _, sb in overlap_list(pb, :spike) {
+                        ;; take_spike
                         if G.sound { eng.play(SND_HIT, 0.4) }
                         set princess.alive = false
                         set pb.vy = -300
                         set hurt = true
                     }
+                    if hurt {
+                        break false
+                    }
                 }
-                until hurt
+                until !flies
+                ;; the flight (took_heart, written for the trace): the
+                ;; spikes do not hurt, until the vertical velocity is above
+                ;; -200 at the end of an update (:flown)
+                set took_heart = true
+                par :any {
+                    loop on :collide {
+                        collisions()
+                    }
+                } with {
+                    await :flown -> filter \{ pb.vy > -200 }
+                }
+                set took_heart = false
+                set emitter.on = false
             }
         } with {
             loop on :move {
@@ -352,10 +385,7 @@ task Play () {
         }
         set pb.vx = 0
         emit :move
-        if pb.vy > -200 {
-            set took_heart = false
-            set emitter.on = false
-        }
+        emit :flown
         set emitter.x = princess.x
         set emitter.y = princess.y - 15
         false
