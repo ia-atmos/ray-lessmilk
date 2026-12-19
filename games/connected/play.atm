@@ -15,6 +15,7 @@ val lib_game = import "../../lib/game.atm"
 val Trace, Traced, Wait, input_reset, pointer_down = (lib_game.Trace, lib_game.Traced, lib_game.Wait, lib_game.input_reset, lib_game.pointer_down)
 val common = import "common.atm"
 val W, H, BG, INK, A, G = (common.W, common.H, common.BG, common.INK, common.A, common.G)
+val screen = common.screen
 val menu_ = import "menu.atm"
 val Button, IMG_DOT, SND_COMBO, SND_TAP1, contains, pointer_x, pointer_y = (menu_.Button, menu_.IMG_DOT, menu_.SND_COMBO, menu_.SND_TAP1, menu_.contains, menu_.pointer_x, menu_.pointer_y)
 
@@ -302,8 +303,8 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/7.js
 func trace (p) {
     val f = ray.frame()
-    if G.screen != :Play {
-        return to.string(f) ++ " " ++ to.string(G.screen, true) ++ " " ++ to.string(G.score)
+    if screen() != :Play {
+        return to.string(f) ++ " " ++ to.string(screen(), true) ++ " " ++ to.string(G.score)
     }
     var n, fr, sy, sc = (0, 0, 0, 0)
     loop t in p.dots {

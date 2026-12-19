@@ -84,7 +84,7 @@ the task of the tween, paused by `mute`, as `tween.pause()`.
 |------------|------|------|
 | `w`, `h`, the level, the places of the coins | constant | `W`, `H`, `PLATFORMS`, `WALLS`, `COINS0..2` |
 | `this.score`, `this.bestScore`, `this.coinX` (Play) | data | locals of `Play` |
-| `this.playerJumpCount` (Play) | control: the jump goes higher while UP is held, up to 20 updates; 0 when UP is released in the air | a task, at its place in the update (`:jump`): it awaits a jump, then rises while UP is held; `jump_count` is kept for the trace (and set to 5 by a jump on a penguin) |
+| `this.playerJumpCount` (Play) | control: the jump goes higher while UP is held, up to 20 updates; 0 when UP is released in the air | a task, at its place in the update (`:jump`): it awaits a jump, then rises while UP is held; `jump_count` is kept for the trace; a jump on a penguin emits `:stomp`, and the count goes on from 5 (labels `::jumping::`, `::ground::`, doc/man_penguins-labels.md) |
 | `this.enemyTime` (Play) | control: the time of the next penguin | a task: `t` drawn when a penguin comes, then `await :enemy_time -> filter \{ eng.now() > t }` (see below) |
 | `this.half` (Play) | control: the next penguin walks to the other side | a task that spawns `Penguin(-1)`, then `Penguin(1)`, on each `:penguin` with room in the group |
 | `this.oneCoin`, `this.oneKill`, `labelTutorial.alive` (Play) | control: the tutorial fades once a coin was taken and a penguin killed | `await <:coin && :kill>`, then the fade |
@@ -129,13 +129,13 @@ data (in the trace); its 42 is kept, since the trace shows it.
 | `score`, `best_score`, `sound` (globals) | data | globals of the port too |
 | `this.next_platform`, `this.next_cloud` (Play) | data: the height of the next platform and cloud | the same locals |
 | `this.count_update` (Play) | control: the platforms are tested once every 21 updates | a loop of 21 updates, the last of which tests them |
-| `this.took_heart` (Play) | control: a spike does not hurt while the heart throws her up | a phase of the life of the princess: the flight, from a heart until the vertical velocity is above -200 at the end of an update (`:flown`); `took_heart` is kept for the trace |
+| `this.took_heart` (Play) | control: a spike does not hurt while the heart throws her up | a phase of the life of the princess: the flight, from a heart until the vertical velocity is above -200 at the end of an update (`:flown`): the label `::flight::` of the task `life`, which the trace asks (doc/princess_quest-labels.md) |
 | `this.emitter.on` | control: the hearts fly while she goes up fast | `emitter.on`, the same |
 | `princess.alive` | control: after a spike she falls through everything | a task: she collides and moves (`:collide`, `:move`, emitted by the update) until a spike hurts her, then only falls; `alive` is only written, for the physics and the trace |
 | `this.clouds`, `this.platforms`, `this.hearts`, `this.spikes` | recycled sprites | `Group` |
 
 Control: 5 in the JavaScript, 0 left (`emitter.on` is data of the
-emulated particles; `alive` and `took_heart` are written for the physics
+emulated particles; `alive` is written for the physics
 and the trace, and the game reads neither); the jump (a tween whose
 `onComplete` sets the velocity) is a task, `Squash`, and `count_update`
 is a loop of 21 updates. The life of the princess is a task: on foot, a
@@ -234,7 +234,7 @@ trace (relaxed, 2026-11-26). `dead` emits `:die`, and `Death` awaits the
 first one beside the timer of the moves (the move that hits the snake
 emits it to `Death` after the move, which the death does not change);
 then the tween, and the next `:state` (Phaser 2 starts End in the next
-frame); Play ends with `Death`. Its field `dead` tells the trace whether the snake
+frame); Play ends with `Death`. Its label `::over::` tells the trace whether the snake
 died. End's `time` is part of the `await` of the key.
 
 ## 10. Dark Blue

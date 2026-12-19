@@ -15,6 +15,7 @@ val lib_game = import "../../lib/game.atm"
 val Cursor, Trace, Traced, cursor_down = (lib_game.Cursor, lib_game.Trace, lib_game.Traced, lib_game.cursor_down)
 val common = import "common.atm"
 val W, H, BG, A, G = (common.W, common.H, common.BG, common.A, common.G)
+val screen = common.screen
 
 pin IMG_BRICK  = eng.image(A ++ "images/brick.png")
 pin IMG_PLAYER = eng.image(A ++ "images/player.png", 27, 33)
@@ -222,24 +223,44 @@ task Play () {
 
     ;; the jump, at its place in the update (:jump): it starts on the
     ;; ground, and goes higher while UP is held, up to 20 updates; a jump on
-    ;; a penguin goes on from 5. jump_count is the count of the original,
-    ;; for the trace.
+    ;; a penguin (:stomp, before :jump in the update) goes on from 5.
+    ;; jump_count is the count of the original, for the trace; the game
+    ;; starts in a jump (1). doc/man_penguins-labels.md
+    val func step () {          ;; a step of the jump: false at its end
+        val up = cursor_down(keys, :Arrow.Up)
+        if up && pbody.touching.down {
+            eng.play(SND_JUMP, 0.08)
+            set jump_count = 1
+        } else {
+            if !up || (jump_count >= 20) {
+                return false
+            }
+            set jump_count += 1
+        }
+        set pbody.vy = -200
+        true
+    }
     spawn {
         loop {
-            await :jump -> filter \{ (cursor_down(keys, :Arrow.Up) && pbody.touching.down) || (jump_count != 0) }
-            loop {
-                val up = cursor_down(keys, :Arrow.Up)
-                if up && pbody.touching.down {
-                    eng.play(SND_JUMP, 0.08)
-                    set jump_count = 1
-                } else {
-                    until !up || (jump_count >= 20)
-                    set jump_count += 1
+            ::jumping::
+            par :any {
+                loop on :stomp {
+                    set jump_count = 5
                 }
-                set pbody.vy = -200
-                await :jump
+            } with {
+                loop on :jump {
+                    until !step()
+                }
             }
             set jump_count = 0
+            ::ground::
+            par :any {
+                await :stomp
+                set jump_count = 5
+            } with {
+                await :jump -> filter \{ cursor_down(keys, :Arrow.Up) && pbody.touching.down }
+                step()
+            }
         }
     }
 
@@ -300,7 +321,7 @@ task Play () {
             if !pbody.touching.down && (pc@7 < (ec@3 + 10)) && e.alive && player.alive {
                 set pbody.vy = -150
                 enemy_die(e, false)
-                set jump_count = 5
+                emit :stomp
             } else {
                 player_die()
             }
@@ -378,8 +399,8 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/4.js
 func trace (p) {
     val f = ray.frame()
-    if G.screen != :Play {
-        return to.string(f) ++ " " ++ to.string(G.screen, true)
+    if screen() != :Play {
+        return to.string(f) ++ " " ++ to.string(screen(), true)
     }
     var n, a, sx, sy = (0, 0, 0, 0)
     loop t in p.enemies {

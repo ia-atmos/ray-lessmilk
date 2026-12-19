@@ -21,16 +21,20 @@ spawn Game(W, H)
 
 ;; [trace]
 spawn Tracer(trace)
-;; [/trace]
 
-await Intro()
-loop {
-    ;; [trace]
-    set G.screen = :Play
-    ;; [/trace]
-    val shown = await Play()
-    ;; [trace]
-    set G.screen = :Over
-    ;; [/trace]
-    await Over(shown)
+;; the screens, each at its label (the trace reads where it is,
+;; doc/screens-labels.md)
+task Screens () {
+    ::intro::
+    await Intro()
+    var shown = nil                 ;; what Play gives to Over
+    loop {
+        ::play::
+        set shown = await Play()
+        ::end::
+        await Over(shown)
+    }
 }
+pin screens = spawn Screens()
+set :out G.screens = screens
+await screens

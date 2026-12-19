@@ -17,6 +17,7 @@ val lib_game = import "../../lib/game.atm"
 val Trace, Traced, input_reset = (lib_game.Trace, lib_game.Traced, lib_game.input_reset)
 val common = import "common.atm"
 val W, H, BG, A, TILE, OX, OY, G = (common.W, common.H, common.BG, common.A, common.TILE, common.OX, common.OY, common.G)
+val screen = common.screen
 val levels_ = import "levels.atm"
 val MAP, TEXT = (levels_.MAP, levels_.TEXT)
 val menu_ = import "menu.atm"
@@ -243,8 +244,8 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/5.js
 func trace (p) {
     val f = ray.frame()
-    if G.screen != :Play {
-        return to.string(f) ++ " " ++ to.string(G.screen, true) ++ " " ++ to.string(G.user_clicks)
+    if screen() != :Play {
+        return to.string(f) ++ " " ++ to.string(screen(), true) ++ " " ++ to.string(G.user_clicks)
     }
     var n, a, sx, sy, sv = (0, 0, 0, 0, 0)
     loop _, x in p.boxes.slots {

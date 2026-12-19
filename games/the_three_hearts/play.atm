@@ -20,6 +20,7 @@ val lib_game = import "../../lib/game.atm"
 val Trace, Traced, input_reset, key_down = (lib_game.Trace, lib_game.Traced, lib_game.input_reset, lib_game.key_down)
 val common = import "common.atm"
 val W, H, BG, A, G = (common.W, common.H, common.BG, common.A, common.G)
+val screen = common.screen
 val map_ = import "map.atm"
 val MAP = (map_.MAP)
 
@@ -360,7 +361,7 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/11.js
 func trace (q) {
     val f = ray.frame()
-    var r = to.string(f) ++ " " ++ to.string(G.screen, true)
+    var r = to.string(f) ++ " " ++ to.string(screen(), true)
     if q {
         val st, p, b = (q.st, q.player, q.player.body)
         var ex, ey, nk, nd, ds, nh, ha = (0, 0, 0, 0, 0, 0, 0)

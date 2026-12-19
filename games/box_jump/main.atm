@@ -22,10 +22,15 @@ spawn Game(W, H)
 
 ;; [trace]
 spawn Tracer(trace)
-;; [/trace]
 
-await Play()
-;; [trace]
-set G.screen = :End
-;; [/trace]
-await End()
+;; the screens, each at its label (the trace reads where it is,
+;; doc/screens-labels.md)
+task Screens () {
+    ::play::
+    await Play()
+    ::end::
+    await End()
+}
+pin screens = spawn Screens()
+set :out G.screens = screens
+await screens

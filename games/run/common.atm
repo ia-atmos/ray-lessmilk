@@ -7,6 +7,12 @@ val A = "assets/1/"
 
 ;; the global `score` of the original, and the state of Phaser (for the
 ;; trace)
-val G = [ score = 0, screen = :Play ]
+val G = [ score = 0, screens = nil ]
 
-[W=W, H=H, BG=BG, A=A, G=G]
+;; the name of the screen in the trace: the label where Screens is
+;; (main.atm, doc/screens-labels.md)
+func screen () {
+    if G.screens ?? ::play:: => :Play => :Over
+}
+
+[W=W, H=H, BG=BG, A=A, G=G, screen=screen]

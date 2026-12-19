@@ -16,6 +16,7 @@ val lib_game = import "../../lib/game.atm"
 val Cursor, Trace, Traced, cursor_down, input_reset, pointer_down = (lib_game.Cursor, lib_game.Trace, lib_game.Traced, lib_game.cursor_down, lib_game.input_reset, lib_game.pointer_down)
 val common = import "common.atm"
 val W, H, BG, A, G = (common.W, common.H, common.BG, common.A, common.G)
+val screen = common.screen
 val menu_ = import "menu.atm"
 val IMG_PLATFORM, IMG_PRINCESS, SND_JUMP, Squash = (menu_.IMG_PLATFORM, menu_.IMG_PRINCESS, menu_.SND_JUMP, menu_.Squash)
 
@@ -121,15 +122,7 @@ task Play () {
     pin score_label = Text(10, 10, "0", 20)
     eng.play(SND_MUSIC, 0.2)
     var next_platform, next_cloud = (10, 50)
-    var took_heart = false
     pin tweens = tasks()
-
-    ;; [trace]
-    pin trace_q = spawn Traced([ princess=princess, pb=pb, platforms=platforms, hearts=hearts,
-                spikes=spikes, clouds=clouds, emitter=emitter, living=living,
-                next=\{ next_platform }, took=\{ took_heart } ])
-    set :out Trace.q = trace_q              ;; Tracer reads it while the screen lasts
-    ;; [/trace]
 
     spawn {
         loop on :draw {
@@ -253,42 +246,40 @@ task Play () {
             collide(pb, gb)
         }
         collide_group(pb, :platform)
-        var took = false
-        loop _, hb in overlap_list(pb, :heart) {
+        val hs = overlap_list(pb, :heart)
+        loop _, hb in hs {
             ;; take_heart
             sprite_kill(hb.spr)
             if G.sound { eng.play(SND_HEART, 0.2) }
             set emitter.on = true
             set pb.vy = -1200
-            set took = true
         }
-        took
+        #hs > 0
     }
-    spawn {
+    pin life = spawn {
         par :any {
             loop {
                 ;; on foot: a heart starts a flight, a spike hurts her
-                val flies = loop on :collide {
+                ::foot::
+                until !(loop on :collide {
                     if collisions() {
                         break true
                     }
-                    var hurt = false
-                    loop _, sb in overlap_list(pb, :spike) {
+                    val hit = overlap_list(pb, :spike)
+                    loop _, sb in hit {
                         ;; take_spike
                         if G.sound { eng.play(SND_HIT, 0.4) }
                         set princess.alive = false
                         set pb.vy = -300
-                        set hurt = true
                     }
-                    if hurt {
+                    if #hit > 0 {
                         break false
                     }
-                }
-                until !flies
-                ;; the flight (took_heart, written for the trace): the
+                })
+                ;; the flight (the trace asks ::flight::): the
                 ;; spikes do not hurt, until the vertical velocity is above
                 ;; -200 at the end of an update (:flown)
-                set took_heart = true
+                ::flight::
                 par :any {
                     loop on :collide {
                         collisions()
@@ -296,7 +287,6 @@ task Play () {
                 } with {
                     await :flown -> filter \{ pb.vy > -200 }
                 }
-                set took_heart = false
                 set emitter.on = false
             }
         } with {
@@ -326,6 +316,13 @@ task Play () {
             set princess.frame = 1
         }
     }
+
+    ;; [trace]
+    pin trace_q = spawn Traced([ princess=princess, pb=pb, platforms=platforms, hearts=hearts,
+                spikes=spikes, clouds=clouds, emitter=emitter, living=living,
+                next=\{ next_platform }, took=\{ life ?? ::flight:: } ])
+    set :out Trace.q = trace_q              ;; Tracer reads it while the screen lasts
+    ;; [/trace]
 
     ;; the update, in the order of the original; `check` in one update of
     ;; 21 (count_update), which tests the platforms; true at the end
@@ -403,8 +400,8 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/6.js
 func trace (p) {
     val f = ray.frame()
-    var r = to.string(f) ++ " " ++ to.string(G.screen, true) ++ " " ++ to.string(G.score) ++ " " ++ to.string(G.best_score)
-    if G.screen == :Play {
+    var r = to.string(f) ++ " " ++ to.string(screen(), true) ++ " " ++ to.string(G.score) ++ " " ++ to.string(G.best_score)
+    if screen() == :Play {
         val pr = p.princess
         var n, sx, sy = (0, 0, 0)
         loop t in p.platforms {

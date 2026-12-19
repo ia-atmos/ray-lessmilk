@@ -395,7 +395,7 @@ The same as the original on its three runs, line by line
 Trace: frame, state, score, best score; in Play, the princess (x, y,
 velocity, alive, scale, frame), the camera, the platforms that exist (how
 many, sums of x and y), the hearts, spikes, clouds, and particles that
-exist, the emitter on, the next platform, and `took_heart`.
+exist, the emitter on, the next platform, and whether she is in flight (`life ?? ::flight::`).
 
 What it took: the camera that goes up (its setter floors it, and keeps it
 in the bounds of the world, which are 100000 pixels tall); platforms that

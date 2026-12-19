@@ -20,6 +20,7 @@ val lib_game = import "../../lib/game.atm"
 val Cursor, Trace, Traced, cursor_down = (lib_game.Cursor, lib_game.Trace, lib_game.Traced, lib_game.cursor_down)
 val common = import "common.atm"
 val W, H, BG, A, Box, G = (common.W, common.H, common.BG, common.A, common.Box, common.G)
+val screen = common.screen
 val map_ = import "map.atm"
 val MAP = (map_.MAP)
 
@@ -229,7 +230,7 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/3.js
 func trace (q) {
     val f = ray.frame()
-    if G.screen == :Play {
+    if screen() == :Play {
         val p, b = (q.player, q.body)
         var nc, np = (0, 0)
         loop _, x in Physics.scr.bodies {
@@ -242,7 +243,7 @@ func trace (q) {
             (if b.touching.down => "1" => "0") ++ " " ++ (if p.alive => "1" => "0") ++ " " ++
             to.string(nc) ++ " " ++ to.string(np)
     } else {
-        to.string(f) ++ " " ++ to.string(G.screen, true) ++ " " ++ to.string(G.death)
+        to.string(f) ++ " " ++ to.string(screen(), true) ++ " " ++ to.string(G.death)
     }
 }
 ;; [/trace]

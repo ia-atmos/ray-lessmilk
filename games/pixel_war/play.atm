@@ -18,6 +18,7 @@ val lib_game = import "../../lib/game.atm"
 val Cursor, Trace, Traced, Wait, cursor_down = (lib_game.Cursor, lib_game.Trace, lib_game.Traced, lib_game.Wait, lib_game.cursor_down)
 val common = import "common.atm"
 val W, H, BG, A, G = (common.W, common.H, common.BG, common.A, common.G)
+val screen = common.screen
 
 pin IMG_PLAYER = eng.image(A ++ "images/player.png")
 pin IMG_FIRE   = eng.image(A ++ "images/fire.png")
@@ -248,8 +249,8 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/2.js
 func trace (p) {
     val f = ray.frame()
-    if G.screen != :Play {
-        return to.string(f) ++ " " ++ to.string(G.screen, true) ++ " " ++ to.string(G.score)
+    if screen() != :Play {
+        return to.string(f) ++ " " ++ to.string(screen(), true) ++ " " ++ to.string(G.score)
     }
     var n, sx, sy = (0, 0, 0)
     loop _, x in group_living(p.enemies) {

@@ -5,6 +5,16 @@ val W, H = (450, 450)
 val BG = 0x2ECC71FF
 val A = "assets/9/"
 
-val G = [ score = 0, level = 0, best_score = 0, screen = :Menu ]
+val G = [ score = 0, level = 0, best_score = 0, screens = nil ]
 
-[W=W, H=H, BG=BG, A=A, G=G]
+;; the name of the screen in the trace: the label where Screens is
+;; (main.atm, doc/screens-labels.md)
+func screen () {
+    ifs {
+        G.screens ?? ::play:: => :Play
+        G.screens ?? ::end:: => :End
+        else => :Menu
+    }
+}
+
+[W=W, H=H, BG=BG, A=A, G=G, screen=screen]

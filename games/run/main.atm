@@ -24,15 +24,17 @@ spawn Game(W, H)
 ;; [trace]
 ;; the trace of tools/original/trace/1.js, a line per frame, in test mode
 spawn Tracer(trace)
-;; [/trace]
 
-loop {
-    ;; [trace]
-    set G.screen = :Play
-    ;; [/trace]
-    set G.score = await Play()
-    ;; [trace]
-    set G.screen = :Over
-    ;; [/trace]
-    await Over(G.score)
+;; the screens, each at its label (the trace reads where it is,
+;; doc/screens-labels.md)
+task Screens () {
+    loop {
+        ::play::
+        set G.score = await Play()
+        ::end::
+        await Over(G.score)
+    }
 }
+pin screens = spawn Screens()
+set :out G.screens = screens
+await screens

@@ -19,6 +19,7 @@ val lib_game = import "../../lib/game.atm"
 val Cursor, Trace, Traced, cursor_down, input_reset = (lib_game.Cursor, lib_game.Trace, lib_game.Traced, lib_game.cursor_down, lib_game.input_reset)
 val common = import "common.atm"
 val W, H, BG, A, G = (common.W, common.H, common.BG, common.A, common.G)
+val screen = common.screen
 val levels_ = import "levels.atm"
 val LEVELS = (levels_.LEVELS)
 
@@ -426,7 +427,7 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/10.js
 func trace (q) {
     val f = ray.frame()
-    var r = to.string(f) ++ " " ++ to.string(G.screen, true) ++ " " ++ to.string(G.dead)
+    var r = to.string(f) ++ " " ++ to.string(screen(), true) ++ " " ++ to.string(G.dead)
     if q {
         val st, p, b = (q.st, q.player, q.pbody)
         var nc, cx, cy, ne, ex, ey = (0, 0, 0, 0, 0, 0)

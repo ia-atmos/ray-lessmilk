@@ -16,6 +16,7 @@ val lib_game = import "../../lib/game.atm"
 val Cursor, Wait, cursor_down = (lib_game.Cursor, lib_game.Wait, lib_game.cursor_down)
 val common = import "common.atm"
 val W, H, BG, A, G = (common.W, common.H, common.BG, common.A, common.G)
+val screen = common.screen
 val enemy = import "enemy.atm"
 val Enemy, new_enemy = (enemy.Enemy, enemy.new_enemy)
 
@@ -23,7 +24,7 @@ pin IMG_PLAYER = eng.image(A ++ "images/player.png", 20, 24)
 val SND_HIT = eng.sound(A ++ "sounds/hit.wav")
 
 task Play () {
-    pin phys = spawn Physics_screen()         ;; the bodies of the G.screen (Physics)
+    pin phys = spawn Physics_screen()         ;; the bodies of the screen (Physics)
     set :out Physics.scr = phys
     pin keys = Cursor()
     val body = Body(Sprite(IMG_PLAYER, W/2, H/2), :player)
@@ -109,7 +110,7 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/1.js
 func trace () {
     val f = ray.frame()
-    if G.screen == :Play {
+    if screen() == :Play {
         var n, sx, sy = (0, 0, 0)
         loop _, b in Physics.scr.bodies {
             if b.group == :enemy {
@@ -123,7 +124,7 @@ func trace () {
             eng.fixed(p.spr.x, 2) ++ " " ++ eng.fixed(p.spr.y, 2) ++ " " ++
             to.string(n) ++ " " ++ eng.fixed(sx, 2) ++ " " ++ eng.fixed(sy, 2)
     } else {
-        to.string(f) ++ " " ++ to.string(G.screen, true) ++ " " ++ to.string(G.score)
+        to.string(f) ++ " " ++ to.string(screen(), true) ++ " " ++ to.string(G.score)
     }
 }
 ;; [/trace]

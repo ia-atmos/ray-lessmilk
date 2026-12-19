@@ -7,6 +7,12 @@ val A = "assets/3/"
 ;; the level, and what the trace reads
 val Box = [ level = 0 ]
 
-val G = [ death = 0, screen = :Play ]
+val G = [ death = 0, screens = nil ]
 
-[W=W, H=H, BG=BG, A=A, Box=Box, G=G]
+;; the name of the screen in the trace: the label where Screens is
+;; (main.atm, doc/screens-labels.md)
+func screen () {
+    if G.screens ?? ::play:: => :Play => :End
+}
+
+[W=W, H=H, BG=BG, A=A, Box=Box, G=G, screen=screen]

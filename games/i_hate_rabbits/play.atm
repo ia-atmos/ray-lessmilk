@@ -15,6 +15,7 @@ val lib_game = import "../../lib/game.atm"
 val Trace, Traced = (lib_game.Trace, lib_game.Traced)
 val common = import "common.atm"
 val W, H, BG, A, G = (common.W, common.H, common.BG, common.A, common.G)
+val screen = common.screen
 val level_ = import "level.atm"
 val MAP = (level_.MAP)
 val menu_ = import "menu.atm"
@@ -203,9 +204,9 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/9.js
 func trace (p) {
     val f = ray.frame()
-    var r = to.string(f) ++ " " ++ to.string(G.screen, true) ++ " " ++ to.string(G.score) ++ " " ++
+    var r = to.string(f) ++ " " ++ to.string(screen(), true) ++ " " ++ to.string(G.score) ++ " " ++
             to.string(G.level) ++ " " ++ to.string(G.best_score)
-    if G.screen == :Play {
+    if screen() == :Play {
         var n, sx, sy, sa = (0, 0, 0, 0)
         loop t in p.rabbits {
             val x = t.s
