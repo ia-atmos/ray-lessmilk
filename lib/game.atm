@@ -207,7 +207,7 @@ task Tracer (f) {
     if os.getenv("RL_FRAMES") {
         loop on :frame {
             val q = Trace.q
-            print(f(if q && !(q ?? :dead) => q.q => nil))
+            print(f(if q && !(q ?? ::dead::) => q.q => nil))
         }
     }
 }
