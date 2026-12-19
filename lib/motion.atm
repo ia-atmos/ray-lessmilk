@@ -96,7 +96,8 @@ task Motion (obj, goal, ms, ease, delay) {
     }
     ;; Tween.update, in each pass: it ends when the tween reaches its end
     loop {
-        val now = (await :tween.step -> filter \{ it.r == r }).now
+        val step = await :tween.step -> filter \{ it.r == r }
+        val now = step.now
         if now >= t0 {                      ;; in its delay
             val t = (now - t0) / dur
             val e = if t > 1 => 1 => t

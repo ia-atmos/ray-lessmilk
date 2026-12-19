@@ -46,7 +46,7 @@ func input_over (s, px, py) {
 
 task Input_run () {
     spawn {
-        loop e on :mouse.button.dn -> filter \{ it.button == 0 } {
+        loop e on :mouse.button.dn &[button=0] {
             ;; Pointer.move: the sprite on top under the pointer
             var top, ti, prio, ord = (nil, nil, -1, -1)
             loop i, s in phs().inputs {
@@ -61,7 +61,7 @@ task Input_run () {
             }
         }
     }
-    loop e on :mouse.button.up -> filter \{ it.button == 0 } {
+    loop e on :mouse.button.up &[button=0] {
         ;; Pointer.stop: _releasedHandler of every sprite
         loop i, s in phs().inputs {
             if s.input.down {

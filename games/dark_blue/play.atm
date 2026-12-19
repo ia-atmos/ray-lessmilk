@@ -237,7 +237,7 @@ task Play () {
     val task Next () {
         await Motion(player, &[angle=360], 600)
         if st.level == 6 {
-            emit @2 :over       ;; to Play, the owner of the pool: Endd
+            emit @pub :over         ;; at its place: Play awaits it there (Endd)
         } else {
             load_map()
         }
@@ -288,7 +288,7 @@ task Play () {
                     }
                     set st.jump = 1
                 } else {
-                    until !up || (st.jump >= 12)
+                    until (!up || (st.jump >= 12))
                     set st.jump += 1
                     set pbody.vy = -250
                 }
@@ -398,7 +398,10 @@ task Play () {
     ;; [/trace]
 
     par :any {
-        await :over
+        ;; Next, at the end of the last level (the task, which is pinned in
+        ;; the pool, does not leave the branch: nil)
+        await :any @tweens :over
+        nil
     } with {
         loop on :update {
             tiles6_collide(st.map, pbody, nil)

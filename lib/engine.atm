@@ -74,7 +74,7 @@ func js_tostring (x) {
             val n = to.number(buf@(e + 1, #buf)) + 1
             ifs {
                 (k <= n) && (n <= 21) => {
-                    loop _ in (n - k) {
+                    loop in (n - k) {
                         set digits ++= "0"
                     }
                     digits
@@ -82,7 +82,7 @@ func js_tostring (x) {
                 (0 < n) && (n <= 21) => digits@(0, n) ++ "." ++ digits@(n, k)
                 (-6 < n) && (n <= 0) => {
                     var s = data.copy("0.")
-                    loop _ in (-n) {
+                    loop in (-n) {
                         set s ++= "0"
                     }
                     s ++ digits

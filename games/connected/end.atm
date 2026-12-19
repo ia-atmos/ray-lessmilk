@@ -42,7 +42,7 @@ task End () {
             emitter_draw(emitter)
         }
     }
-    await :update -> filter \{ pointer_down() }
+    await :update -> filter pointer_down
 }
 
 ;; what the other files of the game use of this one

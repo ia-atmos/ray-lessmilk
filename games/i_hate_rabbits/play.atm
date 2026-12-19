@@ -55,11 +55,11 @@ task Rabbit (angle, i, cw) {
         par :any {
             await enter
         } with {
-            loop sw on :space -> filter \{ !it.taken } {
+            loop sw on :space &[taken=false] {
                 set sw.taken = true         ;; swallowed
             }
         }
-        val k = await :space -> filter \{ !it.taken }
+        val k = await :space &[taken=false]
         set k.taken = true
         eng.play(SND_VOWELS@(eng.rand(5)), 0.3)
         val d = (cw / 2) + 90
@@ -155,7 +155,7 @@ task Play () {
     ;; frame): the first rabbit of the circle that has not jumped, if it is
     ;; already there
     spawn {
-        loop on :key.dn -> filter \{ it.key == :Space } {
+        loop on :key.dn &[key=:Space] {
             emit :space [taken=false]
         }
     }

@@ -136,7 +136,7 @@ task Game (w, h, ver) {
         }
     }
     spawn {
-        loop on :mouse.button.dn -> filter \{ it.button == 0 } {
+        loop on :mouse.button.dn &[button=0] {
             set Input.mouse = Keys.frame + 1
         }
     }

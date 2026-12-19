@@ -267,7 +267,7 @@ task Play () {
     ;; under the pointer are selected while it stays down, and the move
     ;; ends when it goes up; the flags clicked and next_time of the original
     ;; are this sequence
-    await :update -> filter \{ pointer_down() }
+    await :update -> filter pointer_down
     loop {
         try_select()                        ;; in the update of the press
         loop on :update {
@@ -294,7 +294,7 @@ task Play () {
         set pos_i, pos_j = (-1, -1)
         await Wait(300)                     ;; next_time: now > the release + 300
         if !pointer_down() {
-            await :update -> filter \{ pointer_down() }
+            await :update -> filter pointer_down
         }
     }
 }
