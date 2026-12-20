@@ -21,7 +21,7 @@ mkdir -p ext
 
 RAYLIB_TAG=6.2
 LANG_REV=aa5d7663        # the compiler the port is tested with (2026-12-20: migration group 3)
-ENVRAY_REV=fe1f929       # main, 2026-12-18 (general review)
+ENVRAY_REV=febace4       # main, 2026-12-20 (migration group 3)
 ORIGINALS_REV=bf5ef89
 STUDENT_REV=3e24458
 
