@@ -182,7 +182,7 @@ task Play () {
     ;; a heart is taken once (heart.alive): its task awaits the first
     ;; overlap with the player, which take_heart emits
     val task Heart (h) {
-        await :heart -> filter \{ it.h == h }
+        await :heart until it.h == h
         spawn @tweens Motion(h, &[sx=2, sy=2], 200)
         spawn @tweens Motion(h, &[alpha=0], 300)
         if G.sound {

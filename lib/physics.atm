@@ -120,7 +120,7 @@ val PHS_NONE = [ bodies=[], qt=nil, inputs=[] ]    ;; no screen: nothing
 ;; place keeps the task of the screen that ended: it is dead)
 func phs () {
     val t = Physics.scr
-    if t && !(t ?? ::dead::) => t => PHS_NONE
+    if t && !(t ?? ::void::) => t => PHS_NONE
 }
 
 

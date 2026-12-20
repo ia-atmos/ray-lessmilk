@@ -125,7 +125,7 @@ task Play () {
         set d.alive2 = true
         sprite_reset(d, b, offset_x + (j * TILE), offset_y + (i * TILE))
         spawn @tw Motion(d, &[sx=1, sy=1], 400, nil, if first => (j * 100) + 1 => 400)
-        await :update -> filter \{ !d.alive }
+        await :update while d.alive
     }
 
     val func clear_bar () {

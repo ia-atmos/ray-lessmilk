@@ -77,7 +77,7 @@ task Play () {
             body_remove(b)
         }
         f(b.spr, b)
-        await :update -> filter \{ !b.spr.exists }
+        await :update while b.spr.exists
     }
     ;; a new thing in a pool, if it is not full (its body), or nil
     val func thing (pool, max, img, grp, f) {
@@ -235,7 +235,7 @@ task Play () {
     ;; emitter.start leaves it on, until the first end of an update where
     ;; she is not going up fast (as a flight, below)
     spawn {
-        await :flown -> filter \{ pb.vy > -200 }
+        await :flown until pb.vy > -200
         set emitter.on = false
     }
 
@@ -285,7 +285,7 @@ task Play () {
                         collisions()
                     }
                 } with {
-                    await :flown -> filter \{ pb.vy > -200 }
+                    await :flown until pb.vy > -200
                 }
                 set emitter.on = false
             }

@@ -64,7 +64,7 @@ task Play () {
 
     ;; the arrows: the label fades at the first UP (the flag firstKey)
     spawn {
-        await :update -> filter \{ cursor_down(keys, :Arrow.Up) }
+        await :update until cursor_down(keys, :Arrow.Up)
         await Motion(label_keys, &[alpha=0], 800)
     }
 
@@ -102,7 +102,7 @@ task Play () {
     }
 
     ;; physics.overlap(player, enemies): the end of the game
-    await :overlap -> filter \{ overlap_any(body, :enemy) }
+    await :overlap until overlap_any(body, :enemy)
     G.score
 }
 

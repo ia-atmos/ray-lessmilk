@@ -163,7 +163,7 @@ task Play () {
     ;; update); `alive` is written for the physics and the trace
     spawn {
         loop {
-            await :overlap -> filter \{ overlap_any(body, :cube) }
+            await :overlap until overlap_any(body, :cube)
             set player.alive = false
             set emitter.x = player.x + ((player.img.fw * player.sx) / 2)
             set emitter.y = player.y + ((player.img.fh * player.sy) / 2)

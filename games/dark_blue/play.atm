@@ -100,8 +100,8 @@ task Play () {
         set :out s.tw = tw
         ;; taken once (alive, written for the physics and the trace): the
         ;; first :coin for it, which take_coin emits
-        watching :update -> filter \{ s.exists == false } {
-            await :coin -> filter \{ it.c == s }
+        watching :update until s.exists == false {
+            await :coin until it.c == s
             set s.alive = false
             spawn @tw Shrink(s)
             set st.taken += 1
@@ -126,12 +126,12 @@ task Play () {
                 set b.vy = v
             }
         }
-        watching :update -> filter \{ s.exists == false } {
+        watching :update until s.exists == false {
             loop {
                 go(100)
-                await :wall -> filter \{ it.e == pub }
+                await :wall until it.e == pub
                 go(-100)
-                await :wall -> filter \{ it.e == pub }
+                await :wall until it.e == pub
             }
         }
     }
@@ -278,7 +278,7 @@ task Play () {
     ;; updates. st.jump is the count of the original, for the trace.
     pin jumps = spawn {
         loop {
-            await :jump -> filter \{ cursor_down(keys, :Arrow.Up) && pbody.blocked.down }
+            await :jump until (cursor_down(keys, :Arrow.Up) && pbody.blocked.down)
             loop {
                 val up = cursor_down(keys, :Arrow.Up)
                 if up && pbody.blocked.down {

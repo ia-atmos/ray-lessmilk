@@ -207,15 +207,15 @@ task Play () {
         set b.vx = 0
         sprite_add(e, :walk, &[0, 1], 3, true)
         set e.sx, e.sy = (sx, 1)
-        await :update -> filter \{ !e.exists }
+        await :update while e.exists
     }
     ;; newEnemy: the penguins come to each side in turn (this.half), while
     ;; the group has room
     spawn {
         loop {
-            await :penguin -> filter \{ #enemies < 40 }
+            await :penguin until #enemies < 40
             spawn @enemies Penguin(-1)
-            await :penguin -> filter \{ #enemies < 40 }
+            await :penguin until #enemies < 40
             spawn @enemies Penguin(1)
         }
     }
@@ -258,7 +258,7 @@ task Play () {
                 await :stomp
                 set jump_count = 5
             } with {
-                await :jump -> filter \{ cursor_down(keys, :Arrow.Up) && pbody.touching.down }
+                await :jump until (cursor_down(keys, :Arrow.Up) && pbody.touching.down)
                 step()
             }
         }
@@ -272,7 +272,7 @@ task Play () {
         loop {
             val t = ((eng.now() + 2000) + rand(500)) - math.min(score * 20, 1000)
             new_enemy()
-            await :enemy_time -> filter \{ eng.now() > t }
+            await :enemy_time until eng.now() > t
         }
     }
 

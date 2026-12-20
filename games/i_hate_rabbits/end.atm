@@ -52,7 +52,7 @@ task End () {
         }
     }
     ;; space_key.onDown, which starts only after 500 ms
-    await :key.dn &[key=:Space] -> filter \{ time < eng.now() }
+    await :key.dn &[key=:Space] until time < eng.now()
     set World.alpha = 1
 }
 

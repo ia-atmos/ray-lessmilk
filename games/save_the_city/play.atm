@@ -48,10 +48,10 @@ pin SENTENCES = [
 task Letter (t, i, bomb) {
     set pub.text = t
     spawn Motion(t, &[alpha=1], 200, nil, i * 20)
-    await :fire -> filter \{ it.i == i }
+    await :fire until it.i == i
     eng.play(SND_FIRE, 0.2)
     spawn Motion(t, [y=bomb.y - 20, x=W/2], (H - bomb.y) * 3)
-    await :update -> filter \{ ((t.y + 20) < 0) || ((t.alpha > 0) && ((t.y + 20) < Save.bomb_bottom)) }
+    await :update until (((t.y + 20) < 0) || ((t.alpha > 0) && ((t.y + 20) < Save.bomb_bottom)))
     if (t.y + 20) >= 0 {
         ;; it reached the bomb, which goes up
         eng.play(SND_HIT, 0.2)
@@ -240,7 +240,7 @@ task Play () {
 
     ;; the button: pressed and released over it
     loop {
-        await :mouse.button.dn -> filter \{ over(button, it.x, it.y) }
+        await :mouse.button.dn until over(button, it.x, it.y)
         val u = await :mouse.button.up
         until over(button, u.x, u.y)
     }

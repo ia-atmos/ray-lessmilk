@@ -54,7 +54,7 @@ task Enemy (kind, x, y, tox, toy) {
         await Motion(spr, [x=tox, y=toy], 3000)
         await false                         ;; stays where it stopped
     } with {
-        await :pre -> filter \{ !in_world(spr) }     ;; outOfBoundsKill
+        await :pre while in_world(spr)     ;; outOfBoundsKill
     } with {
         loop on :pre {
             sprite_update(spr)

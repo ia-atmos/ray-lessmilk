@@ -77,7 +77,7 @@ func pointer_down () {
 
 task Wait (ms) {
     val t = eng.now() + ms
-    await :update -> filter \{ eng.now() > t }
+    await :update until eng.now() > t
 }
 
 ;; Every(ms, f): game.time.events.loop(ms, f) of Phaser 2.0.2 (Timer), on
@@ -207,7 +207,7 @@ task Tracer (f) {
     if os.getenv("RL_FRAMES") {
         loop on :frame {
             val q = Trace.q
-            print(f(if q && !(q ?? ::dead::) => q.q => nil))
+            print(f(if q && !(q ?? ::void::) => q.q => nil))
         }
     }
 }

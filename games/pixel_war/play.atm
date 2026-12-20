@@ -147,7 +147,7 @@ task Play () {
     spawn {
         loop {
             if !cursor_down(keys, :Arrow.Up) {
-                await :update -> filter \{ cursor_down(keys, :Arrow.Up) }
+                await :update until cursor_down(keys, :Arrow.Up)
             }
             fire()
             await Wait(300)
