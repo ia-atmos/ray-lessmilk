@@ -21,24 +21,29 @@ of the original, for the trace).
 
 ## Skeleton
 
+The author (2026-12-20, via atmos-review): one `watching :stomp` around
+both phases, and the one `set jump_count = 5` right after it, in place of
+a `par :any` per phase that each reacted to `:stomp`.
+
 ```
 spawn {
     loop {
-        ::jumping::
-        par :any {
-            loop on :stomp { set jump_count = 5 }
-        } with {
-            loop on :jump { until !step() }
+        ::air::
+        watching :stomp {
+            loop {
+                ::jumping::
+                loop on :jump { until !step() }
+                set jump_count = 0
+                ::ground::
+                await :jump until (UP && on the ground)
+                step()
+            }
         }
-        set jump_count = 0
-        ::ground::
-        par :any {
-            await :stomp
-            set jump_count = 5
-        } with {
-            await :jump -> filter \{ UP && on the ground }
-            step()
-        }
+        set jump_count = 5
     }
 }
 ```
+
+A stomp in `::jumping::` or `::ground::` aborts the phase, sets 5, and
+enters `::jumping::` again, whose `loop on :jump` steps at the `:jump` of
+the same update (it comes after the overlap). The traces are the same.

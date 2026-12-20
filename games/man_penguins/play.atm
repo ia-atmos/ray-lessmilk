@@ -242,25 +242,20 @@ task Play () {
     }
     spawn {
         loop {
-            ::jumping::
-            par :any {
-                loop on :stomp {
-                    set jump_count = 5
-                }
-            } with {
-                loop on :jump {
-                    until !step()
+            ::air::
+            watching :stomp {
+                loop {
+                    ::jumping::
+                    loop on :jump {
+                        until !step()
+                    }
+                    set jump_count = 0
+                    ::ground::
+                    await :jump until (cursor_down(keys, :Arrow.Up) && pbody.touching.down)
+                    step()
                 }
             }
-            set jump_count = 0
-            ::ground::
-            par :any {
-                await :stomp
-                set jump_count = 5
-            } with {
-                await :jump until (cursor_down(keys, :Arrow.Up) && pbody.touching.down)
-                step()
-            }
+            set jump_count = 5
         }
     }
 
