@@ -20,7 +20,7 @@ ROOT=$(pwd)
 mkdir -p ext
 
 RAYLIB_TAG=6.2
-LANG_REV=aa5d7663        # the compiler the port is tested with (2026-12-20: migration group 3)
+LANG_REV=6484b0a8        # the compiler the port is tested with (2026-12-20: pins aligned)
 ENVRAY_REV=febace4       # main, 2026-12-20 (migration group 3)
 ORIGINALS_REV=bf5ef89
 STUDENT_REV=3e24458
