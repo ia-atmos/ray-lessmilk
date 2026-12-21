@@ -45,36 +45,30 @@ task Menu () {
     pin phys = spawn physics.Physics_screen()         ;; the bodies of the screen (Physics)
     set :out world.Physics.scr = phys
     game.input_reset()
-    pin t1 = sprite.text_new(math.floor(common.W/2) + 0.5, 50, "Princess Quest", 40)
-    pin t2 = sprite.text_new(math.floor(common.W/2) + 0.5, 100, "help the princess go as high as possible", 22)
-    pin t3 = sprite.text_new(math.floor(common.W/2) + 0.5, (common.H - 40) + 0.5, "press the UP arrow key to start", 25)
+    spawn {
+        loop on :draw {
+            ray.clear(common.BG)            ;; first: under all that draws
+        }
+    }
+    pin t1 = spawn sprite.Text(math.floor(common.W/2) + 0.5, 50, "Princess Quest", 40)
+    pin t2 = spawn sprite.Text(math.floor(common.W/2) + 0.5, 100, "help the princess go as high as possible", 22)
+    pin t3 = spawn sprite.Text(math.floor(common.W/2) + 0.5, (common.H - 40) + 0.5, "press the UP arrow key to start", 25)
     loop _, t in [t1, t2, t3] {
         set t.ax, t.ay = (0.5, 0.5)
     }
     set t3.angle = 0
     spawn Swing(t3, 300)
-    val pb = physics.Body(sprite.sprite_new(IMG.princess, common.W/2, (common.H/2) - 50), :princess)
-    val princess = pb.spr
+    pin princess = spawn sprite.Sprite(IMG.princess, common.W/2, (common.H/2) - 50)
+    val pb = physics.Body(princess, :princess)
     set pb.gy = 12
     set princess.ax, princess.ay = (0.5, 1)
     set princess.frame = 1
-    val lb = physics.Body(sprite.sprite_new(IMG.platform, common.W/2, (common.H/2) + 150), :platform)
-    val platform = lb.spr
+    pin platform = spawn sprite.Sprite(IMG.platform, common.W/2, (common.H/2) + 150)
+    val lb = physics.Body(platform, :platform)
     set platform.ax, platform.ay = (0.5, 0.5)
     set lb.immovable = true
-    pin mute_btn = sprite.sprite_new(IMG.mute, common.W - 70, 42)
+    pin mute_btn = spawn sprite.Sprite(IMG.mute, common.W - 70, 42)
     pin tweens = tasks()
-    spawn {
-        loop on :draw {
-            ray.clear(common.BG)
-            sprite.text_draw(t1)
-            sprite.text_draw(t2)
-            sprite.text_draw(t3)
-            sprite.sprite_draw(princess)
-            sprite.sprite_draw(platform)
-            sprite.sprite_draw(mute_btn)
-        }
-    }
     ;; the update, until UP or the pointer is pressed: the menu ends after
     ;; the update of that frame
     par :any {

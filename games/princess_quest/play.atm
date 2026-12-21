@@ -52,6 +52,11 @@ task Play () {
     set world.Physics.x, world.Physics.y, world.Physics.w, world.Physics.h = (0, -100000, common.W, common.H + 100000)   ;; world.setBounds
     pin keys = game.Cursor()
     ;; as many of each as the groups of the original
+    spawn {
+        loop on :draw {
+            ray.clear(common.BG)            ;; first: under all that draws
+        }
+    }
     pin clouds = tasks(6)
     if common.G.score > common.G.best_score {
         set common.G.best_score = common.G.score
@@ -60,12 +65,12 @@ task Play () {
     pin platforms = tasks(15)
     pin hearts = tasks(3)
     pin spikes = tasks(5)
-    pin layers = [clouds, platforms, hearts, spikes]    ;; in the order they are drawn
 
     ;; a thing of the level (a cloud, a platform, a heart, a spike): a sprite
     ;; with a body, set up by f, until it no longer exists. Its field b: its body.
     val task Thing (img, grp, f) {
-        val b = physics.Body(sprite.sprite_new(img, 0, 0), grp)
+        pin s = spawn sprite.Sprite(img, 0, 0)
+        val b = physics.Body(s, grp)
         set pub.b = b
         defer {
             physics.body_remove(b)
@@ -99,44 +104,28 @@ task Play () {
     particles.emitter_start(emitter, false, 1000, 15, 0)
     set emitter.w = 50
     spawn particles.Emitter_run(emitter)
-    val pb = physics.Body(sprite.sprite_new(menu.IMG.princess, (common.W/2) + 100, common.H - 200), :princess)
-    val princess = pb.spr
+    spawn {
+        loop on :draw {
+            particles.emitter_draw(emitter)
+        }
+    }
+    pin princess = spawn sprite.Sprite(menu.IMG.princess, (common.W/2) + 100, common.H - 200)
+    val pb = physics.Body(princess, :princess)
     set pb.gy = 12
     set princess.ax, princess.ay = (0.5, 1)
     set princess.alive = true
-    val gb = physics.Body(do {
-        val sp = sprite.sprite_new(IMG.ground, 0, common.H - 56)
-        set sp.sx, sp.sy = (15, 1)
-        sp
-    }, :ground)
-    val ground = gb.spr
+    pin ground = spawn sprite.Sprite(IMG.ground, 0, common.H - 56)
+    set ground.sx, ground.sy = (15, 1)
+    val gb = physics.Body(ground, :ground)
     set gb.immovable = true
     set ground.alive = true
     set ground.oob_kill = true
-    pin score_label = sprite.text_new(10, 10, "0", 20)
+    pin score_label = spawn sprite.Text(10, 10, "0", 20)
     eng.play(SND.music, 0.2)
     var next_cloud = 50
     pin st = [ next=10 ]                      ;; what the trace reads
     pin tweens = tasks()
 
-    spawn {
-        loop on :draw {
-            ray.clear(common.BG)
-            loop _, pool in layers {
-                loop t in pool {
-                    if t.b.spr.visible {
-                        sprite.sprite_draw(t.b.spr)
-                    }
-                }
-            }
-            particles.emitter_draw(emitter)
-            sprite.sprite_draw(princess)
-            if ground.visible != false {
-                sprite.sprite_draw(ground)
-            }
-            sprite.text_draw(score_label)
-        }
-    }
 
     val func add_platform (y, x) {
         thing(platforms, 15, menu.IMG.platform, :platform, \(p, b) {
