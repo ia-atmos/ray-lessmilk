@@ -6,7 +6,8 @@
 ;; the second sentence on, the bomb falls; when it reaches the city, the
 ;; city is gone, and a button plays again.
 
-val game = import "../../lib/game.atm"
+val game   = import "../../lib/game.atm"
+
 val common = import "common.atm"
 
 ray.window [title="Save the City", width=common.W, height=common.H]

@@ -18,7 +18,8 @@
 ;; of SAT, which some calls do not clear
 
 import math, string, vector
-val world = import "world.atm"
+
+val world   = import "world.atm"
 val physics = import "physics.atm"
 
 val Arcade6 = [

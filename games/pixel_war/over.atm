@@ -1,9 +1,11 @@
 ;; Over: the score, and UP to play again, but only after 800 ms.
 
 import to
-val eng = import "../../lib/engine.atm"
+
+val eng    = import "../../lib/engine.atm"
 val sprite = import "../../lib/sprite.atm"
-val game = import "../../lib/game.atm"
+val game   = import "../../lib/game.atm"
+
 val common = import "common.atm"
 
 pin SND = [

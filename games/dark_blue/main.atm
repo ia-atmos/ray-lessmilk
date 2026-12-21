@@ -5,15 +5,16 @@
 ;; A platformer of five levels: take all the coins of a level to go to the
 ;; next; the red tiles and the enemies send the player back to the start.
 
-val game = import "../../lib/game.atm"
+val game   = import "../../lib/game.atm"
+
 val common = import "common.atm"
 
 ray.window [title="Dark Blue", width=common.W, height=common.H]
 
 val levels_ = import "levels.atm"
-val menu_ = import "menu.atm"
-val play_ = import "play.atm"
-val end_ = import "end.atm"
+val menu_   = import "menu.atm"
+val play_   = import "play.atm"
+val end_    = import "end.atm"
 
 spawn game.Game(common.W, common.H, 116)
 

@@ -1,12 +1,14 @@
 ;; End: the rabbits saved, the best score; SPACE starts again, after 500 ms.
 
 import to
-val eng = import "../../lib/engine.atm"
-val world = import "../../lib/world.atm"
+
+val eng    = import "../../lib/engine.atm"
+val world  = import "../../lib/world.atm"
 val sprite = import "../../lib/sprite.atm"
 val motion = import "../../lib/motion.atm"
+
 val common = import "common.atm"
-val menu_ = import "menu.atm"
+val menu_  = import "menu.atm"
 
 pin IMG = [
     tweet = eng.image(common.A ++ "images/tweet.png"),

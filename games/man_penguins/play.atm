@@ -1,13 +1,15 @@
 ;; Play: the man, the penguins (each a task, 40 at most), the coin, the level.
 
 import math, to
-val eng = import "../../lib/engine.atm"
-val world = import "../../lib/world.atm"
-val sprite = import "../../lib/sprite.atm"
-val motion = import "../../lib/motion.atm"
+
+val eng     = import "../../lib/engine.atm"
+val world   = import "../../lib/world.atm"
+val sprite  = import "../../lib/sprite.atm"
+val motion  = import "../../lib/motion.atm"
 val physics = import "../../lib/physics.atm"
-val game = import "../../lib/game.atm"
-val common = import "common.atm"
+val game    = import "../../lib/game.atm"
+
+val common  = import "common.atm"
 
 pin IMG = [
     brick  = eng.image(common.A ++ "images/brick.png"),

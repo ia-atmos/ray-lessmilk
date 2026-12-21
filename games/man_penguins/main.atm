@@ -5,7 +5,8 @@
 ;; A platformer on one screen: take the coins, jump on the penguins; a
 ;; penguin that touches the man, or a fall, kills him, and he starts again.
 
-val game = import "../../lib/game.atm"
+val game   = import "../../lib/game.atm"
+
 val common = import "common.atm"
 
 ray.window [title="Man vs Penguins", width=common.W, height=common.H]

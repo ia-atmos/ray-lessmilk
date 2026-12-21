@@ -1,16 +1,18 @@
 ;; Play: the levels: holes, boxes, and walls from groups of 10, recycled.
 
 import to
-val eng = import "../../lib/engine.atm"
-val world = import "../../lib/world.atm"
-val sprite = import "../../lib/sprite.atm"
-val motion = import "../../lib/motion.atm"
+
+val eng     = import "../../lib/engine.atm"
+val world   = import "../../lib/world.atm"
+val sprite  = import "../../lib/sprite.atm"
+val motion  = import "../../lib/motion.atm"
 val physics = import "../../lib/physics.atm"
-val input = import "../../lib/input.atm"
-val game = import "../../lib/game.atm"
-val common = import "common.atm"
+val input   = import "../../lib/input.atm"
+val game    = import "../../lib/game.atm"
+
+val common  = import "common.atm"
 val levels_ = import "levels.atm"
-val menu_ = import "menu.atm"
+val menu_   = import "menu.atm"
 
 pin SND = [
     hit   = eng.sound(common.A ++ "sounds/hit.wav"),

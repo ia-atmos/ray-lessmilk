@@ -4,15 +4,17 @@
 ;; start; three hearts open the last door.
 
 import math, to
-val eng = import "../../lib/engine.atm"
-val world = import "../../lib/world.atm"
-val sprite = import "../../lib/sprite.atm"
-val motion = import "../../lib/motion.atm"
-val scene = import "../../lib/scene.atm"
+
+val eng       = import "../../lib/engine.atm"
+val world     = import "../../lib/world.atm"
+val sprite    = import "../../lib/sprite.atm"
+val motion    = import "../../lib/motion.atm"
+val scene     = import "../../lib/scene.atm"
 val arcade201 = import "../../lib/arcade201.atm"
-val game = import "../../lib/game.atm"
-val common = import "common.atm"
-val map_ = import "map.atm"
+val game      = import "../../lib/game.atm"
+
+val common    = import "common.atm"
+val map_      = import "map.atm"
 
 pin IMG = [
     tiles  = eng.image(common.A ++ "images/tiles4.png", 40, 40),

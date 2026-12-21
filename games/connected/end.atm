@@ -1,13 +1,15 @@
 ;; End: the score of the twenty moves; dots fall; a click plays again.
 
 import to
-val world = import "../../lib/world.atm"
-val sprite = import "../../lib/sprite.atm"
-val physics = import "../../lib/physics.atm"
+
+val world     = import "../../lib/world.atm"
+val sprite    = import "../../lib/sprite.atm"
+val physics   = import "../../lib/physics.atm"
 val particles = import "../../lib/particles.atm"
-val game = import "../../lib/game.atm"
-val common = import "common.atm"
-val menu_ = import "menu.atm"
+val game      = import "../../lib/game.atm"
+
+val common    = import "common.atm"
+val menu_     = import "menu.atm"
 
 task End () {
     pin phys = spawn physics.Physics_screen()         ;; the bodies of the screen (Physics)

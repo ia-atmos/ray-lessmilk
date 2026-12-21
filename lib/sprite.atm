@@ -1,7 +1,8 @@
 
 
 import math
-val eng = import "engine.atm"
+
+val eng   = import "engine.atm"
 val world = import "world.atm"
 
 ;; Phaser.Math.wrapAngle: wrap(angle, -180, 180), with the % of JavaScript

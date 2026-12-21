@@ -16,9 +16,10 @@
 ;; which the bodies read, as in Phaser.
 
 import math
-val eng = import "engine.atm"
-val world = import "world.atm"
-val sprite = import "sprite.atm"
+
+val eng     = import "engine.atm"
+val world   = import "world.atm"
+val sprite  = import "sprite.atm"
 val physics = import "physics.atm"
 
 func wt_new () {

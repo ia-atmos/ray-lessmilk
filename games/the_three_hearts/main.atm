@@ -6,12 +6,13 @@
 ;; and forth, and three hearts end the game. The map is assets/11/levels/
 ;; map.json, as Atmos data (map.atm, tools/map11.py).
 
-val game = import "../../lib/game.atm"
+val game   = import "../../lib/game.atm"
+
 val common = import "common.atm"
 
 ray.window [title="The Three Hearts", width=common.W, height=common.H]
 
-val map_ = import "map.atm"
+val map_  = import "map.atm"
 val menu_ = import "menu.atm"
 val play_ = import "play.atm"
 

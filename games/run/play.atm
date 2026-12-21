@@ -2,14 +2,16 @@
 ;; every second; it ends when an enemy touches the player, with the G.score.
 
 import math, to
-val eng = import "../../lib/engine.atm"
-val world = import "../../lib/world.atm"
-val sprite = import "../../lib/sprite.atm"
-val motion = import "../../lib/motion.atm"
+
+val eng     = import "../../lib/engine.atm"
+val world   = import "../../lib/world.atm"
+val sprite  = import "../../lib/sprite.atm"
+val motion  = import "../../lib/motion.atm"
 val physics = import "../../lib/physics.atm"
-val game = import "../../lib/game.atm"
-val common = import "common.atm"
-val enemy = import "enemy.atm"
+val game    = import "../../lib/game.atm"
+
+val common  = import "common.atm"
+val enemy   = import "enemy.atm"
 
 pin IMG = [
     player = eng.image(common.A ++ "images/player.png", 20, 24),

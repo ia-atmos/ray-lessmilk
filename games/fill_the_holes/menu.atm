@@ -1,14 +1,15 @@
 ;; Menu: a box in the middle; a click on one of its sides pushes it; when it
 ;; leaves the world, the game starts.
 
-val eng = import "../../lib/engine.atm"
-val world = import "../../lib/world.atm"
-val sprite = import "../../lib/sprite.atm"
-val motion = import "../../lib/motion.atm"
+val eng     = import "../../lib/engine.atm"
+val world   = import "../../lib/world.atm"
+val sprite  = import "../../lib/sprite.atm"
+val motion  = import "../../lib/motion.atm"
 val physics = import "../../lib/physics.atm"
-val input = import "../../lib/input.atm"
-val game = import "../../lib/game.atm"
-val common = import "common.atm"
+val input   = import "../../lib/input.atm"
+val game    = import "../../lib/game.atm"
+
+val common  = import "common.atm"
 
 pin IMG = [
     wall   = eng.image(common.A ++ "images/wall.png"),

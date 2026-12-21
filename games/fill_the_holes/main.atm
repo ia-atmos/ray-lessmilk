@@ -5,15 +5,16 @@
 ;; Click a side of a box to push it; it slides until a wall, a hole, or out
 ;; of the board. Fill all the holes of each level.
 
-val game = import "../../lib/game.atm"
+val game   = import "../../lib/game.atm"
+
 val common = import "common.atm"
 
 ray.window [title="Fill the Holes", width=common.W, height=common.H]
 
 val levels_ = import "levels.atm"
-val menu_ = import "menu.atm"
-val play_ = import "play.atm"
-val end_ = import "end.atm"
+val menu_   = import "menu.atm"
+val play_   = import "play.atm"
+val end_    = import "end.atm"
 
 spawn game.Game(common.W, common.H)
 

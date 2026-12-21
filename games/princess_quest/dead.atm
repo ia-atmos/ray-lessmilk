@@ -1,12 +1,14 @@
 ;; Dead: the score, the best; UP (or a press) plays again.
 
 import math, to
-val eng = import "../../lib/engine.atm"
+
+val eng    = import "../../lib/engine.atm"
 val sprite = import "../../lib/sprite.atm"
 val motion = import "../../lib/motion.atm"
-val game = import "../../lib/game.atm"
+val game   = import "../../lib/game.atm"
+
 val common = import "common.atm"
-val menu_ = import "menu.atm"
+val menu_  = import "menu.atm"
 
 pin IMG = [
     zoom = eng.image(common.A ++ "images/princess_zoom.png"),

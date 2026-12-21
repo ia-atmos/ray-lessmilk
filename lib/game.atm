@@ -23,11 +23,12 @@
 ;; with the clock of the harness at 1000
 
 import vector, os
-val eng = import "engine.atm"
-val world = import "world.atm"
-val motion = import "motion.atm"
+
+val eng     = import "engine.atm"
+val world   = import "world.atm"
+val motion  = import "motion.atm"
 val physics = import "physics.atm"
-val input = import "input.atm"
+val input   = import "input.atm"
 
 eng.rnd_sow(eng.tostring(1000 * eng.random()))
 

@@ -1,14 +1,16 @@
 ;; Play: a grid of 6 x 6 dots of four colors, each dot a task.
 
 import math, vector, to
-val eng = import "../../lib/engine.atm"
-val world = import "../../lib/world.atm"
-val sprite = import "../../lib/sprite.atm"
-val motion = import "../../lib/motion.atm"
+
+val eng     = import "../../lib/engine.atm"
+val world   = import "../../lib/world.atm"
+val sprite  = import "../../lib/sprite.atm"
+val motion  = import "../../lib/motion.atm"
 val physics = import "../../lib/physics.atm"
-val game = import "../../lib/game.atm"
-val common = import "common.atm"
-val menu_ = import "menu.atm"
+val game    = import "../../lib/game.atm"
+
+val common  = import "common.atm"
+val menu_   = import "menu.atm"
 
 pin IMG = [
     bar      = eng.image(common.A ++ "images/bar.png"),

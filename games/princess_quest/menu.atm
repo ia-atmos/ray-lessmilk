@@ -1,13 +1,15 @@
 ;; Menu: the princess jumps on a platform; UP (or a press) starts.
 
 import math
-val eng = import "../../lib/engine.atm"
-val world = import "../../lib/world.atm"
-val sprite = import "../../lib/sprite.atm"
-val motion = import "../../lib/motion.atm"
+
+val eng     = import "../../lib/engine.atm"
+val world   = import "../../lib/world.atm"
+val sprite  = import "../../lib/sprite.atm"
+val motion  = import "../../lib/motion.atm"
 val physics = import "../../lib/physics.atm"
-val game = import "../../lib/game.atm"
-val common = import "common.atm"
+val game    = import "../../lib/game.atm"
+
+val common  = import "common.atm"
 
 pin IMG = [
     princess = eng.image(common.A ++ "images/princess.png", 52, 72),

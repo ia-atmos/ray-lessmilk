@@ -29,7 +29,8 @@
 ;; the last frame, rotated, against the world, as Sprite.updateBounds does.
 
 import math, vector
-val world = import "world.atm"
+
+val world  = import "world.atm"
 val sprite = import "sprite.atm"
 
 ```:prelude.c

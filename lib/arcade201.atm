@@ -18,9 +18,10 @@
 ;; physics.arcade.enable: a body of the size of the frame
 
 import math
-val world = import "world.atm"
-val sprite = import "sprite.atm"
-val physics = import "physics.atm"
+
+val world     = import "world.atm"
+val sprite    = import "sprite.atm"
+val physics   = import "physics.atm"
 val arcade116 = import "arcade116.atm"
 
 func body201 (s) {

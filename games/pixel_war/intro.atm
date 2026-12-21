@@ -1,7 +1,8 @@
 ;; Intro: the picture, until UP.
 
-val eng = import "../../lib/engine.atm"
-val game = import "../../lib/game.atm"
+val eng    = import "../../lib/engine.atm"
+val game   = import "../../lib/game.atm"
+
 val common = import "common.atm"
 
 pin IMG = [

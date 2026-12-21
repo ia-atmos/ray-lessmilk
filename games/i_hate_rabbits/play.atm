@@ -1,15 +1,17 @@
 ;; Play: the bad one turns around the circle; a level of rabbits each turn.
 
 import math, to
-val eng = import "../../lib/engine.atm"
-val world = import "../../lib/world.atm"
-val sprite = import "../../lib/sprite.atm"
-val motion = import "../../lib/motion.atm"
+
+val eng     = import "../../lib/engine.atm"
+val world   = import "../../lib/world.atm"
+val sprite  = import "../../lib/sprite.atm"
+val motion  = import "../../lib/motion.atm"
 val physics = import "../../lib/physics.atm"
-val game = import "../../lib/game.atm"
-val common = import "common.atm"
-val level_ = import "level.atm"
-val menu_ = import "menu.atm"
+val game    = import "../../lib/game.atm"
+
+val common  = import "common.atm"
+val level_  = import "level.atm"
+val menu_   = import "menu.atm"
 
 pin IMG = [
     rabbit = eng.image(common.A ++ "images/rabbit2.png"),

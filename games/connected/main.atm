@@ -5,14 +5,15 @@
 ;; Connect dots of the same color with the mouse; twenty moves; the more
 ;; dots in a move, the more each is worth.
 
-val game = import "../../lib/game.atm"
+val game   = import "../../lib/game.atm"
+
 val common = import "common.atm"
 
 ray.window [title="Connected", width=common.W, height=common.H]
 
 val menu_ = import "menu.atm"
 val play_ = import "play.atm"
-val end_ = import "end.atm"
+val end_  = import "end.atm"
 
 spawn game.Game(common.W, common.H)
 

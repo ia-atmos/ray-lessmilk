@@ -5,14 +5,15 @@
 ;; The player moves at the bottom and fires up; enemies and bullets fall;
 ;; a bonus adds fires. Three lives; then the score, and UP plays again.
 
-val game = import "../../lib/game.atm"
+val game   = import "../../lib/game.atm"
+
 val common = import "common.atm"
 
 ray.window [title="Pixel War", width=common.W, height=common.H]
 
 val intro_ = import "intro.atm"
-val play_ = import "play.atm"
-val over_ = import "over.atm"
+val play_  = import "play.atm"
+val over_  = import "over.atm"
 
 spawn game.Game(common.W, common.H)
 

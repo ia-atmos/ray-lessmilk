@@ -6,14 +6,15 @@
 ;; that touches it sends it back to the start of the level. Play ends after
 ;; the last level, and End shows the deaths.
 
-val game = import "../../lib/game.atm"
+val game   = import "../../lib/game.atm"
+
 val common = import "common.atm"
 
 ray.window [title="Box Jump", width=common.W, height=common.H]
 
-val map_ = import "map.atm"
+val map_  = import "map.atm"
 val play_ = import "play.atm"
-val end_ = import "end.atm"
+val end_  = import "end.atm"
 
 spawn game.Game(common.W, common.H)
 

@@ -2,11 +2,13 @@
 ;; group `level`, which the effects turn, scale and move; the arrows turn it.
 
 import vector, to
-val eng = import "../../lib/engine.atm"
+
+val eng    = import "../../lib/engine.atm"
 val sprite = import "../../lib/sprite.atm"
 val motion = import "../../lib/motion.atm"
-val scene = import "../../lib/scene.atm"
-val game = import "../../lib/game.atm"
+val scene  = import "../../lib/scene.atm"
+val game   = import "../../lib/game.atm"
+
 val common = import "common.atm"
 
 pin IMG = [

@@ -4,15 +4,17 @@
 ;; At the right end, the next level; after the last one, Play ends.
 
 import math, to
-val eng = import "../../lib/engine.atm"
-val world = import "../../lib/world.atm"
-val sprite = import "../../lib/sprite.atm"
-val motion = import "../../lib/motion.atm"
-val physics = import "../../lib/physics.atm"
+
+val eng       = import "../../lib/engine.atm"
+val world     = import "../../lib/world.atm"
+val sprite    = import "../../lib/sprite.atm"
+val motion    = import "../../lib/motion.atm"
+val physics   = import "../../lib/physics.atm"
 val particles = import "../../lib/particles.atm"
-val game = import "../../lib/game.atm"
-val common = import "common.atm"
-val map_ = import "map.atm"
+val game      = import "../../lib/game.atm"
+
+val common    = import "common.atm"
+val map_      = import "map.atm"
 
 pin IMG = [
     player = eng.image(common.A ++ "images/player.png"),

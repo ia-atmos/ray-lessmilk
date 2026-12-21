@@ -3,11 +3,13 @@
 ;; recycled with getFirstExists, is a pool of tasks.
 
 import math
-val eng = import "../../lib/engine.atm"
-val sprite = import "../../lib/sprite.atm"
-val motion = import "../../lib/motion.atm"
+
+val eng     = import "../../lib/engine.atm"
+val sprite  = import "../../lib/sprite.atm"
+val motion  = import "../../lib/motion.atm"
 val physics = import "../../lib/physics.atm"
-val common = import "common.atm"
+
+val common  = import "common.atm"
 
 pin IMG = [
     enemy = [

@@ -3,15 +3,17 @@
 ;; the player back to the start of the level, with all its coins again.
 
 import math, vector, to
-val eng = import "../../lib/engine.atm"
-val world = import "../../lib/world.atm"
-val sprite = import "../../lib/sprite.atm"
-val motion = import "../../lib/motion.atm"
-val physics = import "../../lib/physics.atm"
+
+val eng       = import "../../lib/engine.atm"
+val world     = import "../../lib/world.atm"
+val sprite    = import "../../lib/sprite.atm"
+val motion    = import "../../lib/motion.atm"
+val physics   = import "../../lib/physics.atm"
 val arcade116 = import "../../lib/arcade116.atm"
-val game = import "../../lib/game.atm"
-val common = import "common.atm"
-val levels_ = import "levels.atm"
+val game      = import "../../lib/game.atm"
+
+val common    = import "common.atm"
+val levels_   = import "levels.atm"
 
 pin IMG = [
     player = eng.image(common.A ++ "images/player3.png", 24, 30),

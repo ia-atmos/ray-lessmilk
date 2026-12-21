@@ -15,7 +15,8 @@
 ;; transform drawn in the last frame (getLocalUnmodifiedPosition).
 
 import vector
-val world = import "world.atm"
+
+val world   = import "world.atm"
 val physics = import "physics.atm"
 
 func input_enable (s) {

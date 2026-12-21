@@ -2,14 +2,16 @@
 ;; the screen goes up with the princess.
 
 import math, to
-val eng = import "../../lib/engine.atm"
-val world = import "../../lib/world.atm"
-val sprite = import "../../lib/sprite.atm"
-val physics = import "../../lib/physics.atm"
+
+val eng       = import "../../lib/engine.atm"
+val world     = import "../../lib/world.atm"
+val sprite    = import "../../lib/sprite.atm"
+val physics   = import "../../lib/physics.atm"
 val particles = import "../../lib/particles.atm"
-val game = import "../../lib/game.atm"
-val common = import "common.atm"
-val menu_ = import "menu.atm"
+val game      = import "../../lib/game.atm"
+
+val common    = import "common.atm"
+val menu_     = import "menu.atm"
 
 pin IMG = [
     heart  = eng.image(common.A ++ "images/heart.png"),

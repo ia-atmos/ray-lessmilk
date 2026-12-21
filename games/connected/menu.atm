@@ -1,12 +1,13 @@
 ;; Menu: connect the two dots to start.
 
-val eng = import "../../lib/engine.atm"
-val world = import "../../lib/world.atm"
-val sprite = import "../../lib/sprite.atm"
-val motion = import "../../lib/motion.atm"
+val eng     = import "../../lib/engine.atm"
+val world   = import "../../lib/world.atm"
+val sprite  = import "../../lib/sprite.atm"
+val motion  = import "../../lib/motion.atm"
 val physics = import "../../lib/physics.atm"
-val game = import "../../lib/game.atm"
-val common = import "common.atm"
+val game    = import "../../lib/game.atm"
+
+val common  = import "common.atm"
 
 pin IMG = [
     dot   = eng.image(common.A ++ "images/dot.png", 50, 50),

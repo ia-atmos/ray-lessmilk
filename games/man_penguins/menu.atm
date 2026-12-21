@@ -1,9 +1,10 @@
 ;; Menu: the picture, a label that swings; UP starts.
 
-val eng = import "../../lib/engine.atm"
+val eng    = import "../../lib/engine.atm"
 val sprite = import "../../lib/sprite.atm"
 val motion = import "../../lib/motion.atm"
-val game = import "../../lib/game.atm"
+val game   = import "../../lib/game.atm"
+
 val common = import "common.atm"
 
 pin IMG = [

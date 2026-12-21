@@ -4,14 +4,15 @@
 ;; A snake eats coins on a board; every five coins the board turns, shrinks,
 ;; stretches or moves, and from fifty on it turns for good.
 
-val game = import "../../lib/game.atm"
+val game   = import "../../lib/game.atm"
+
 val common = import "common.atm"
 
 ray.window [title="Crazy Snake", width=common.W, height=common.H]
 
 val menu_ = import "menu.atm"
 val play_ = import "play.atm"
-val end_ = import "end.atm"
+val end_  = import "end.atm"
 
 spawn game.Game(common.W, common.H, 2)
 

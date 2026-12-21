@@ -20,9 +20,10 @@
 ;; Phaser does; a particle takes the first slot that is free, and its image.
 
 import math, vector
-val eng = import "engine.atm"
-val world = import "world.atm"
-val sprite = import "sprite.atm"
+
+val eng     = import "engine.atm"
+val world   = import "world.atm"
+val sprite  = import "sprite.atm"
 val physics = import "physics.atm"
 
 func Emitter (img, max) {

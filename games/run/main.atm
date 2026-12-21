@@ -7,7 +7,8 @@
 ;;
 ;;      ext/ceu-atmos/atmos games/run/main      (from the root; main.cfg: env-ray)
 
-val game = import "../../lib/game.atm"
+val game   = import "../../lib/game.atm"
+
 val common = import "common.atm"
 
 ;; the window first: the files below load their images

@@ -1,8 +1,9 @@
 ;; Menu: the bad one walks, a label pulses; SPACE starts.
 
-val eng = import "../../lib/engine.atm"
+val eng    = import "../../lib/engine.atm"
 val sprite = import "../../lib/sprite.atm"
 val motion = import "../../lib/motion.atm"
+
 val common = import "common.atm"
 
 pin IMG = [
