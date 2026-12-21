@@ -15,8 +15,13 @@ task End () {
     pin phys = spawn physics.Physics_screen()         ;; the bodies of the screen (Physics)
     set :out world.Physics.scr = phys
     game.input_reset()
-    pin l1 = sprite.text_new(common.W/2, (common.H/2) - 20, "you won! :-D", 30)
-    pin l2 = sprite.text_new(common.W/2, (common.H/2) + 20, "you clicked " ++ to.string(common.G.user_clicks) ++ " times during the game", 20)
+    spawn {
+        loop on :draw {
+            ray.clear(common.BG)            ;; first: under all that draws
+        }
+    }
+    pin l1 = spawn sprite.Text(common.W/2, (common.H/2) - 20, "you won! :-D", 30)
+    pin l2 = spawn sprite.Text(common.W/2, (common.H/2) + 20, "you clicked " ++ to.string(common.G.user_clicks) ++ " times during the game", 20)
     loop _, t in [l1, l2] {
         set t.ax, t.ay = (0.5, 0.5)
     }
@@ -27,9 +32,6 @@ task End () {
     spawn particles.Emitter_run(emitter)
     particles.emitter_start(emitter, false, 5000, 200)
     loop on :draw {
-        ray.clear(common.BG)
-        sprite.text_draw(l1)
-        sprite.text_draw(l2)
         particles.emitter_draw(emitter)
     }
 }

@@ -21,7 +21,11 @@ val physics = import "physics.atm"
 
 func input_enable (s) {
     set s.input = [ down = false ]
-    set world.Physics.scr.inputs[+] = s
+    if s ?? :xtask {
+        set :out world.Physics.scr.inputs[+] = s       ;; a sprite task
+    } else {
+        set world.Physics.scr.inputs[+] = s
+    }
 }
 
 ;; the sprite of an event of input: a global event cannot carry what a

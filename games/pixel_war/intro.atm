@@ -1,6 +1,7 @@
 ;; Intro: the picture, until UP.
 
 val eng    = import "../../lib/engine.atm"
+val sprite = import "../../lib/sprite.atm"
 val game   = import "../../lib/game.atm"
 
 val common = import "common.atm"
@@ -12,10 +13,10 @@ pin IMG = [
 task Intro () {
     spawn {
         loop on :draw {
-            ray.clear(common.BG)
-            eng.draw(IMG.bg, 0, 0, 0)
+            ray.clear(common.BG)            ;; first: under all that draws
         }
     }
+    spawn sprite.Sprite(IMG.bg, 0, 0)
     await :key.dn &[key=:Arrow.Up]
     await :update
 }

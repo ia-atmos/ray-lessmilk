@@ -30,9 +30,15 @@ task Play () {
     pin phys = spawn physics.Physics_screen()         ;; the bodies of the screen (Physics)
     set :out world.Physics.scr = phys
     game.input_reset()
-    pin holes = physics.Group(menu.IMG.hole, 10, :hole)
-    pin boxes = physics.Group(menu.IMG.box, 10, :box)
-    pin walls = physics.Group(menu.IMG.wall, 10, :wall)
+    spawn {
+        loop on :draw {
+            ray.clear(common.BG)            ;; first: under all that draws
+        }
+    }
+    pin tiles = tasks()                 ;; the sprites of the groups, in their order
+    pin holes = physics.Group(tiles, menu.IMG.hole, 10, :hole)
+    pin boxes = physics.Group(tiles, menu.IMG.box, 10, :box)
+    pin walls = physics.Group(tiles, menu.IMG.wall, 10, :wall)
     loop _, x in boxes {
         set x.s.oob_kill = true
         input.input_enable(x.s)
@@ -41,16 +47,16 @@ task Play () {
     loop _, x in walls {
         set x.b.immovable = true
     }
-    val rbody = physics.Body(sprite.sprite_new(menu.IMG.wall, common.W - 80, 0), :button)
-    val reset_button = rbody.spr
+    pin reset_button = spawn sprite.Sprite(menu.IMG.wall, common.W - 80, 0)
+    val rbody = physics.Body(reset_button, :button)
     set reset_button.alpha = 0
     set reset_button.sx, reset_button.sy = (1.5, 0.8)
     input.input_enable(reset_button)
-    pin title = sprite.text_new(10, 10, "Fill the Holes", 20)
-    pin level_label = sprite.text_new(common.W/2, 10, "1/" ++ to.string(#levels.MAP), 20)
+    pin title = spawn sprite.Text(10, 10, "Fill the Holes", 20)
+    pin level_label = spawn sprite.Text(common.W/2, 10, "1/" ++ to.string(#levels.MAP), 20)
     set level_label.ax = 0.5
-    pin restart_label = sprite.text_new(common.W - 70, 10, "restart", 20)
-    pin expl = sprite.text_new(common.W/2, common.H - 35, "", 20)
+    pin restart_label = spawn sprite.Text(common.W - 70, 10, "restart", 20)
+    pin expl = spawn sprite.Text(common.W/2, common.H - 35, "", 20)
     set expl.ax = 0.5
     set expl.sx, expl.sy = (1, 1)
     eng.play(SND.music, 0.15)
@@ -63,20 +69,6 @@ task Play () {
                   st=st, ends=ends ])
     set :out game.Trace.q = trace_q              ;; Tracer reads it while the screen lasts
     ;; [/trace]
-
-    spawn {
-        loop on :draw {
-            ray.clear(common.BG)
-            physics.group_draw(holes)
-            physics.group_draw(boxes)
-            physics.group_draw(walls)
-            sprite.sprite_draw(reset_button)
-            sprite.text_draw(title)
-            sprite.text_draw(level_label)
-            sprite.text_draw(restart_label)
-            sprite.text_draw(expl)
-        }
-    }
 
     val func add_tile (x, y, kind) {
         val t = ifs {

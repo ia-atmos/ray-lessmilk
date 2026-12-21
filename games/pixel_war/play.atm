@@ -42,26 +42,37 @@ task Play () {
     pin st = [ lives=3, evolution=1 ]         ;; what the trace reads
     set common.G.score = 0
 
-    pin enemies = physics.Group(IMG.enemy, 25, :enemy)
-    pin fires   = physics.Group(IMG.fire, 25, :fire)
-    pin bonuses = physics.Group(IMG.bonus, 3, :bonus)
-    pin bullets = physics.Group(IMG.bullet, 25, :bullet)
+    spawn {
+        loop on :draw {
+            ray.clear(common.BG)            ;; first: under all that draws
+        }
+    }
+    pin sprites = tasks()               ;; the sprites of the groups, in their order
+    pin enemies = physics.Group(sprites, IMG.enemy, 25, :enemy)
+    pin fires   = physics.Group(sprites, IMG.fire, 25, :fire)
+    pin bonuses = physics.Group(sprites, IMG.bonus, 3, :bonus)
+    pin bullets = physics.Group(sprites, IMG.bullet, 25, :bullet)
     loop _, g in [enemies, fires, bonuses, bullets] {
         loop _, x in g {
             set x.s.oob_kill = true
         }
     }
-    val pbody = physics.Body(sprite.sprite_new(IMG.player, common.W/2, player_y), :player)
-    val player = pbody.spr
+    pin player = spawn sprite.Sprite(IMG.player, common.W/2, player_y)
+    val pbody = physics.Body(player, :player)
     set pbody.world = true
 
     pin emitter = particles.Emitter(IMG.pixel, 200)
     set emitter.gravity = 0
     spawn particles.Emitter_run(emitter)
+    spawn {
+        loop on :draw {
+            particles.emitter_draw(emitter)
+        }
+    }
 
     pin label = [
-        lives = sprite.text_new(common.W - 25, 10, "3", 30),
-        score = sprite.text_new(10, 10, "0", 30),
+        lives = spawn sprite.Text(common.W - 25, 10, "3", 30),
+        score = spawn sprite.Text(10, 10, "0", 30),
     ]
     pin tweens = tasks()
 
@@ -71,31 +82,6 @@ task Play () {
                  emitter=emitter ])
     set :out game.Trace.q = trace_q              ;; Tracer reads it while the screen lasts
     ;; [/trace]
-
-    spawn {
-        loop on :draw {
-            ray.clear(common.BG)
-            physics.group_draw(enemies)
-            physics.group_draw(fires)
-            physics.group_draw(bonuses)
-            physics.group_draw(bullets)
-            sprite.sprite_draw(player)
-            particles.emitter_draw(emitter)
-            sprite.text_draw(label.lives)
-            sprite.text_draw(label.score)
-        }
-    }
-
-    ;; the animations of the bullets, in preUpdate
-    spawn {
-        loop on :pre {
-            loop _, x in bullets {
-                if x.s.exists {
-                    sprite.sprite_update(x.s)
-                }
-            }
-        }
-    }
 
     val func update_score (n) {
         set common.G.score += n
