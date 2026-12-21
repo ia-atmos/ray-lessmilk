@@ -13,16 +13,15 @@ pin SND = [
 ]
 
 task Over (score) {
-    pin label = sprite.text_new(common.W/2, common.H/2, "game over\n\nscore: " ++ to.string(score) ++
+    spawn {
+        loop on :draw {
+            ray.clear(common.BG)            ;; first: under all that draws
+        }
+    }
+    pin label = spawn sprite.Text(common.W/2, common.H/2, "game over\n\nscore: " ++ to.string(score) ++
                      "\n\npress the UP arrow key\nto restart", 30, 0.5)
     set label.ax, label.ay = (0.5, 0.5)
     eng.play(SND.hit, 0.1)
-    spawn {
-        loop on :draw {
-            ray.clear(common.BG)
-            sprite.text_draw(label)
-        }
-    }
     ;; UP held at the end of the 800 ms (game.Wait), or pressed after them
     val time = eng.now() + 800
     loop {

@@ -35,14 +35,11 @@ func new_enemy () {
 }
 
 task Enemy (kind, x, y, tox, toy) {
-    val body = physics.Body(do {
-        val sp = sprite.sprite_new(IMG.enemy[kind], x, y)
-        set sp.ax, sp.ay = (0.5, 0.5)
-        sprite.angle_set(sp, 90 + ((math.atan2(y - toy, x - tox) * 180) / math.pi))
-        sp
-    }, :enemy)
-    val spr = body.spr
-    set pub.s = spr
+    pin spr = spawn sprite.Sprite(IMG.enemy[kind], x, y)
+    set spr.ax, spr.ay = (0.5, 0.5)
+    sprite.angle_set(spr, 90 + ((math.atan2(y - toy, x - tox) * 180) / math.pi))
+    val body = physics.Body(spr, :enemy)
+    set :out pub.s = spr
     defer {
         physics.body_remove(body)
     }
@@ -54,10 +51,6 @@ task Enemy (kind, x, y, tox, toy) {
         await false                         ;; stays where it stopped
     } with {
         await :pre while physics.in_world(spr)     ;; outOfBoundsKill
-    } with {
-        loop on :pre {
-            sprite.sprite_update(spr)
-        }
     }
 }
 

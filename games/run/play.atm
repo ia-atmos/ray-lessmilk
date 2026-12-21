@@ -24,8 +24,13 @@ task Play () {
     pin phys = spawn physics.Physics_screen()         ;; the bodies of the screen (Physics)
     set :out world.Physics.scr = phys
     pin keys = game.Cursor()
-    val body = physics.Body(sprite.sprite_new(IMG.player, common.W/2, common.H/2), :player)
-    val player = body.spr
+    spawn {
+        loop on :draw {
+            ray.clear(common.BG)            ;; first: under all that draws
+        }
+    }
+    pin player = spawn sprite.Sprite(IMG.player, common.W/2, common.H/2)
+    val body = physics.Body(player, :player)
     set body.world = true
     sprite.sprite_add(player, :bottom, &[0, 1], 10, true)
     sprite.sprite_add(player, :top,    &[4, 5], 10, true)
@@ -35,31 +40,11 @@ task Play () {
     pin enemies = tasks(60)
 
     pin label = [
-        score = sprite.text_new(15, 10, "score: 0", 20),
-        keys  = sprite.text_new(math.floor(common.W/2) + 1, common.H - 50, "use the arrow keys to move", 20),
+        score = spawn sprite.Text(15, 10, "score: 0", 20),
+        keys  = spawn sprite.Text(math.floor(common.W/2) + 1, common.H - 50, "use the arrow keys to move", 20),
     ]
     set label.keys.ax, label.keys.ay = (0.5, 1)
     set common.G.score = 0
-
-    ;; the drawing, in the order of the display list of the original
-    spawn {
-        loop on :draw {
-            ray.clear(common.BG)
-            sprite.sprite_draw(player)
-            loop e in enemies {
-                sprite.sprite_draw(e.s)
-            }
-            sprite.text_draw(label.score)
-            sprite.text_draw(label.keys)
-        }
-    }
-
-    ;; the animation of the player, in preUpdate
-    spawn {
-        loop on :pre {
-            sprite.sprite_update(player)
-        }
-    }
 
     ;; the arrows: the label fades at the first UP (the flag firstKey)
     spawn {
