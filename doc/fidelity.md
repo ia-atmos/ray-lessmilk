@@ -154,7 +154,8 @@ What Phaser 1.1.3 does there, and the port copies:
   in Play until it is pressed again. In a browser, the repeat of the
   keyboard sends new `keydown` events after about half a second; the
   harness sends none. `Cursor()` in the port counts only the keys pressed
-  after it was made.
+  after it was made; a task that awaits `:key.dn` (or `game.Key`) sees
+  only the presses after it starts, which is the same rule.
 - **Speed.** A body moves by `velocity * physicsElapsed`, where
   `physicsElapsed` is the time between two frames, in seconds, from the
   clock of Phaser (0 in frame 1). `updateMotion` applies half of the change

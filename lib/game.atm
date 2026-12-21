@@ -49,6 +49,21 @@ func cursor_down (c, k) {
     ray.key_down(k) && ((Keys.pressed@k || -1) > c.born)
 }
 
+;; Key(k): the key k by its transitions, from the start of the task: a key
+;; held before it is up until pressed again, as in Cursor. Read where the
+;; key meets other state in the update, as `t ?? ::held::`.
+;;
+;;      pin up = spawn Key(:Arrow.Up)
+;;      if (up ?? ::held::) && body.touching.down { ... }
+task Key (k) {
+    loop {
+        ::up::
+        await :key.dn &[key=k]
+        ::held::
+        await :key.up &[key=k]
+    }
+}
+
 ;; input.reset, which Phaser 1.1.3 does when a state starts (World.destroy):
 ;; all keys up, the pointer up, the camera at 0. A key or a button held from
 ;; the state before counts again only once pressed again. A screen of a port
@@ -209,4 +224,4 @@ task Tracer (f) {
 ;; [/trace]
 
 ;; what the other files see of this module
-[Keys=Keys, Cursor=Cursor, cursor_down=cursor_down, Input=Input, input_reset=input_reset, key_down=key_down, pointer_down=pointer_down, Wait=Wait, Every=Every, Game=Game, Trace=Trace, Traced=Traced, Tracer=Tracer]
+[Keys=Keys, Cursor=Cursor, cursor_down=cursor_down, Key=Key, Input=Input, input_reset=input_reset, key_down=key_down, pointer_down=pointer_down, Wait=Wait, Every=Every, Game=Game, Trace=Trace, Traced=Traced, Tracer=Tracer]

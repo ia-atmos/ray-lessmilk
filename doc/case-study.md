@@ -63,12 +63,14 @@ left in the port ([state.md](state.md)).
 ## 3. A one-shot condition is an await, not a flag
 
 The label of Run! fades at the first UP. The original needs a flag
-(`firstKey`) tested in every update; the port awaits the condition once:
+(`firstKey`) tested in every update; the port awaits the press once, and
+then the update of its frame:
 
 ```
 spawn {
-    await :update until cursor_down(keys, 'UP')
-    await Motion(label_keys, [alpha=0], 800)
+    await :key.dn &[key=:Arrow.Up]
+    await :update
+    await motion.Motion(label_keys, &[alpha=0], 800)
 }
 ```
 

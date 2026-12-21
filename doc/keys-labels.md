@@ -179,3 +179,19 @@ loop {
       (recommended: the table grows with the sets of keys).
    B. transitions with `::both::` (2 keys) and, for run, the poll.
    C. transitions everywhere.
+
+## Decisions and the code (the author, 2026-12-21: "7A 8A")
+
+1. K1 and K2: as above (`await :key.dn`, `watching :key.up`). Princess
+   Quest: the key or the pointer, `<:key.dn [...] || :mouse.button.dn
+   [...]>`; its menu runs the update in a `par :any` until the press and
+   the update of its frame.
+2. K3, Pixel War: as above, with the end of the 300 ms in a `var time`,
+   so that a release and a new press do not fire before it.
+3. K3, Box Jump, and K4: the key meets other state in the update (the
+   ground; the boost of a stomp, with UP up; the jumps of Dark Blue are
+   muted during Next, and a muted `watching` would miss a `:key.up`). The
+   transitions of the key are a task, `game.Key(k)` (`::up::`,
+   `::held::`), started with the screen, and the update reads its label:
+   `(up ?? ::held::) && pbody.touching.down`.
+4. K5: the poll stays (`Cursor`, `cursor_down`).

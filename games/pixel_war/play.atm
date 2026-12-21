@@ -135,14 +135,21 @@ task Play () {
         }
     }
 
-    ;; fire while UP is down, every 300 ms (fireTime)
+    ;; fire while UP is held, every 300 ms (fireTime) at most, also across
+    ;; a release
     spawn {
+        var time = 0                        ;; the end of the wait (game.Wait)
         loop {
-            if !game.cursor_down(keys, :Arrow.Up) {
-                await :update until game.cursor_down(keys, :Arrow.Up)
+            ::up::
+            await :key.dn &[key=:Arrow.Up]
+            ::held::
+            watching :key.up &[key=:Arrow.Up] {
+                loop {
+                    await :update until time < eng.now()
+                    fire()
+                    set time = eng.now() + 300
+                }
             }
-            fire()
-            await game.Wait(300)
         }
     }
 
