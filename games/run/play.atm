@@ -34,9 +34,11 @@ task Play () {
 
     pin enemies = tasks(60)
 
-    pin label_score = sprite.Text(15, 10, "score: 0", 20)
-    pin label_keys  = sprite.Text(math.floor(common.W/2) + 1, common.H - 50, "use the arrow keys to move", 20)
-    set label_keys.ax, label_keys.ay = (0.5, 1)
+    pin label = [
+        score = sprite.Text(15, 10, "score: 0", 20),
+        keys  = sprite.Text(math.floor(common.W/2) + 1, common.H - 50, "use the arrow keys to move", 20),
+    ]
+    set label.keys.ax, label.keys.ay = (0.5, 1)
     set common.G.score = 0
 
     ;; the drawing, in the order of the display list of the original
@@ -47,8 +49,8 @@ task Play () {
             loop e in enemies {
                 sprite.sprite_draw(e.s)
             }
-            sprite.text_draw(label_score)
-            sprite.text_draw(label_keys)
+            sprite.text_draw(label.score)
+            sprite.text_draw(label.keys)
         }
     }
 
@@ -63,7 +65,7 @@ task Play () {
     spawn {
         await :key.dn &[key=:Arrow.Up]
         await :update
-        await motion.Motion(label_keys, &[alpha=0], 800)
+        await motion.Motion(label.keys, &[alpha=0], 800)
     }
 
     ;; the arrows: a level, polled in each update, in the order of the original
@@ -94,7 +96,7 @@ task Play () {
         await :update
         loop {
             set common.G.score += 1
-            set label_score.s = "score: " ++ to.string(common.G.score)
+            set label.score.s = "score: " ++ to.string(common.G.score)
             await game.Wait(1000)
         }
     }

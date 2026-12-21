@@ -33,9 +33,11 @@ task Play () {
     ;; them), so full only after a move of 35 dots or more; a full group
     ;; throws in the original, at getFirstExists
     pin dots = tasks(70)
-    pin label_score = sprite.Text(40, 20, "0", 20)
-    pin label_moves = sprite.Text(common.W - 75, 20, "0/20", 20)
-    loop _, t in [label_score, label_moves] {
+    pin label = [
+        score = sprite.Text(40, 20, "0", 20),
+        moves = sprite.Text(common.W - 75, 20, "0/20", 20),
+    ]
+    loop _, t in label {
         set t.color = common.INK
     }
     pin progress = sprite.Sprite(IMG.progress, common.W/2, common.H - 50)
@@ -69,8 +71,8 @@ task Play () {
                     sprite.sprite_draw(t.s)
                 }
             }
-            sprite.text_draw(label_score)
-            sprite.text_draw(label_moves)
+            sprite.text_draw(label.score)
+            sprite.text_draw(label.moves)
             sprite.sprite_draw(progress)
             sprite.sprite_draw(bar)
             sprite.sprite_draw(question)
@@ -276,9 +278,9 @@ task Play () {
             ;; update_score_and_labels
             if common.G.sound { eng.play(menu.SND.combo, 0.4) }
             set st.moves += 1
-            set label_moves.s = to.string(st.moves) ++ "/20"
+            set label.moves.s = to.string(st.moves) ++ "/20"
             set common.G.score += st.count * multiplier()
-            set label_score.s = to.string(common.G.score)
+            set label.score.s = to.string(common.G.score)
             clear_bar()
         } else {
             unselect_all()

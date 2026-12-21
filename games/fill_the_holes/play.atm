@@ -33,12 +33,12 @@ task Play () {
     pin holes = physics.Group(menu.IMG.hole, 10, :hole)
     pin boxes = physics.Group(menu.IMG.box, 10, :box)
     pin walls = physics.Group(menu.IMG.wall, 10, :wall)
-    loop _, x in boxes.slots {
+    loop _, x in boxes {
         set x.s.oob_kill = true
         input.input_enable(x.s)
         set x.s.listeners = 0           ;; onInputUp.add of box_clicked
     }
-    loop _, x in walls.slots {
+    loop _, x in walls {
         set x.b.immovable = true
     }
     val rbody = physics.Body(sprite.Sprite(menu.IMG.wall, common.W - 80, 0), :button)
@@ -116,7 +116,7 @@ task Play () {
 
     val func clear_level () {
         loop _, g in [boxes, walls, holes] {
-            loop _, x in g.slots {
+            loop _, x in g {
                 physics.sprite_kill(x.s)
             }
         }
@@ -126,7 +126,7 @@ task Play () {
     ;; box_clicked, once per listener added to the box
     spawn {
         loop e on :input.up {
-            loop _, x in boxes.slots {
+            loop _, x in boxes {
                 if input.input_of(e) == x.s {
                     loop in x.s.listeners {
                         set common.G.user_clicks += 1
@@ -155,7 +155,7 @@ task Play () {
     val func update () {
         ;; collide(boxes, walls)
         var hit = false
-        loop _, x in boxes.slots {
+        loop _, x in boxes {
             if x.s.exists {
                 if physics.collide_group(x.b, :wall) {
                     set hit = true
@@ -166,7 +166,7 @@ task Play () {
             eng.play(SND.hit, 0.3)
         }
         ;; overlap(boxes, holes): collide_box_hole
-        loop _, x in boxes.slots {
+        loop _, x in boxes {
             if x.s.exists {
                 loop _, hb in physics.overlap_list(x.b, :hole) {
                     val box, hole = (x.s, hb.spr)
@@ -189,7 +189,7 @@ task Play () {
             set st.holes_to_fill = 42
             ;; clear_level2
             loop _, g in [boxes, walls, holes] {
-                loop _, x in g.slots {
+                loop _, x in g {
                     spawn @tweens Remove(x.s)
                 }
             }
@@ -241,7 +241,7 @@ func trace (p) {
         return to.string(f) ++ " " ++ to.string(common.screen(), true) ++ " " ++ to.string(common.G.user_clicks)
     }
     var n, a, sx, sy, sv = (0, 0, 0, 0, 0)
-    loop _, x in p.boxes.slots {
+    loop _, x in p.boxes {
         if x.s.exists {
             set n += 1
             set sx += x.s.x

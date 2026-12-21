@@ -44,16 +44,16 @@ val WALLS = &[ [0, 0, 0, 0, 1, 17.5], [common.W, 0, 1, 0, 1, 17.5] ]
 
 ;; a group made with group.create, of sprites that exist
 func Bricks (list, grp) {
-    val slots = []
+    val g = :Group []
     loop _, d in list {
         val b = physics.Body(sprite.Sprite(IMG.brick, d[0], d[1]), grp)
         val s = b.spr
         set s.ax, s.ay, s.sx, s.sy = (d[2], d[3], d[4], d[5])
         set b.immovable = true
         set s.alive, s.exists, s.visible = (true, true, true)
-        set slots[+] = [ s=s, b=b ]
+        set g[+] = [ s=s, b=b ]
     }
-    :Group [ slots = slots ]
+    g
 }
 
 ;; shakeScreen: the camera, in y and in x, three tweens each, chained
@@ -96,12 +96,14 @@ task Play () {
     set cbody.gy, cbody.by = (10, 0.3)
     set coin.ax, coin.ay = (0.5, 0.5)
 
-    pin label_score = sprite.Text(30, 30, "score: 0", 16)
-    pin label_best  = sprite.Text(30, 50, "best: 0", 16)
-    set label_best.sx, label_best.sy = (1, 1)
-    pin label_tuto  = sprite.Text((common.W/2) + 0.5, ((common.H/2) - 20) + 0.5,
-        "1- arrow keys to move\n2- take coins for score\n3- jump on penguins to kill", 18)
-    set label_tuto.ax, label_tuto.ay = (0.5, 0.5)
+    pin label = [
+        score = sprite.Text(30, 30, "score: 0", 16),
+        best  = sprite.Text(30, 50, "best: 0", 16),
+        tuto  = sprite.Text((common.W/2) + 0.5, ((common.H/2) - 20) + 0.5,
+            "1- arrow keys to move\n2- take coins for score\n3- jump on penguins to kill", 18),
+    ]
+    set label.best.sx, label.best.sy = (1, 1)
+    set label.tuto.ax, label.tuto.ay = (0.5, 0.5)
     pin st = [ score=0, best=0, jump=1 ]       ;; what the trace reads
     var coin_x = 0
     eng.play(SND.music, 0.3)
@@ -125,9 +127,9 @@ task Play () {
                 }
             }
             sprite.sprite_draw(coin)
-            sprite.text_draw(label_score)
-            sprite.text_draw(label_best)
-            sprite.text_draw(label_tuto)
+            sprite.text_draw(label.score)
+            sprite.text_draw(label.best)
+            sprite.text_draw(label.tuto)
             physics.group_draw(platforms)
             physics.group_draw(walls)
         }
@@ -167,12 +169,12 @@ task Play () {
             ;; updateBestScore
             if st.best < st.score {
                 set st.best = st.score
-                set label_best.s = "best: " ++ to.string(st.best)
-                set label_best.sx, label_best.sy = (2, 2)
-                spawn @tweens motion.Motion(label_best, &[sx=1, sy=1], 300)
+                set label.best.s = "best: " ++ to.string(st.best)
+                set label.best.sx, label.best.sy = (2, 2)
+                spawn @tweens motion.Motion(label.best, &[sx=1, sy=1], 300)
             }
             set st.score = 0
-            set label_score.s = "score: 0"
+            set label.score.s = "score: 0"
             loop t in enemies {
                 if t.s.alive {
                     enemy_die(t.s, true)
@@ -261,7 +263,7 @@ task Play () {
     ;; flags oneCoin and oneKill, and the label's alive, of the original)
     spawn {
         await <:coin && :kill>
-        spawn @tweens motion.Motion(label_tuto, &[alpha=0], 1000)
+        spawn @tweens motion.Motion(label.tuto, &[alpha=0], 1000)
     }
 
     ;; the update, in the order of the original
@@ -311,7 +313,7 @@ task Play () {
         ;; overlap(player, coin): the coin goes elsewhere
         if physics.overlap(pbody, cbody) {
             set st.score += 1
-            set label_score.s = "score: " ++ to.string(st.score)
+            set label.score.s = "score: " ++ to.string(st.score)
             val n = ifs {
                 st.score <= 5  => 4
                 st.score <= 10 => 6

@@ -78,10 +78,12 @@ task Play () {
     val line = lbody.spr
     set lbody.immovable = true
 
-    pin label_death = sprite.Text(100, common.H - 35, "0", 18, 0.5)
-    pin label_level = sprite.Text((common.W - 100) + 0.5, common.H - 35, "1/" ++ to.string(#map.MAP), 18, 0.5)
-    pin label_tuto  = sprite.Text(math.floor(common.W/2) + 0.5, (common.H - 35) + 0.5, "press space to jump", 18, 0.5)
-    loop _, l in [label_death, label_level, label_tuto] {
+    pin label = [
+        death = sprite.Text(100, common.H - 35, "0", 18, 0.5),
+        level = sprite.Text((common.W - 100) + 0.5, common.H - 35, "1/" ++ to.string(#map.MAP), 18, 0.5),
+        tuto  = sprite.Text(math.floor(common.W/2) + 0.5, (common.H - 35) + 0.5, "press space to jump", 18, 0.5),
+    ]
+    loop _, l in label {
         set l.ax, l.ay = (0.5, 0.5)
     }
 
@@ -127,10 +129,10 @@ task Play () {
             }
         }
         set common.Box.level += 1
-        set label_level.s = to.string(common.Box.level) ++ "/" ++ to.string(#map.MAP)
+        set label.level.s = to.string(common.Box.level) ++ "/" ++ to.string(#map.MAP)
         init_player()
         if common.Box.level == 2 {
-            set label_tuto.s = ""
+            set label.tuto.s = ""
         }
         nil
     }
@@ -148,9 +150,9 @@ task Play () {
                 sprite.sprite_draw(c.s)
             }
             sprite.sprite_draw(line)
-            sprite.text_draw(label_death)
-            sprite.text_draw(label_level)
-            sprite.text_draw(label_tuto)
+            sprite.text_draw(label.death)
+            sprite.text_draw(label.level)
+            sprite.text_draw(label.tuto)
             particles.emitter_draw(emitter)
         }
     }
@@ -166,7 +168,7 @@ task Play () {
             particles.emitter_start(emitter, true, 300, nil, 8)
             eng.play(SND.hit, 0.2)
             set common.G.death += 1
-            set label_death.s = to.string(common.G.death)
+            set label.death.s = to.string(common.G.death)
             init_player()
             await :land
             set player.alive = true

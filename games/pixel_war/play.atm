@@ -47,7 +47,7 @@ task Play () {
     pin bonuses = physics.Group(IMG.bonus, 3, :bonus)
     pin bullets = physics.Group(IMG.bullet, 25, :bullet)
     loop _, g in [enemies, fires, bonuses, bullets] {
-        loop _, x in g.slots {
+        loop _, x in g {
             set x.s.oob_kill = true
         }
     }
@@ -59,8 +59,10 @@ task Play () {
     set emitter.gravity = 0
     spawn particles.Emitter_run(emitter)
 
-    pin lives_text = sprite.Text(common.W - 25, 10, "3", 30)
-    pin score_text = sprite.Text(10, 10, "0", 30)
+    pin label = [
+        lives = sprite.Text(common.W - 25, 10, "3", 30),
+        score = sprite.Text(10, 10, "0", 30),
+    ]
     pin tweens = tasks()
 
     ;; [trace]
@@ -79,15 +81,15 @@ task Play () {
             physics.group_draw(bullets)
             sprite.sprite_draw(player)
             particles.emitter_draw(emitter)
-            sprite.text_draw(lives_text)
-            sprite.text_draw(score_text)
+            sprite.text_draw(label.lives)
+            sprite.text_draw(label.score)
         }
     }
 
     ;; the animations of the bullets, in preUpdate
     spawn {
         loop on :pre {
-            loop _, x in bullets.slots {
+            loop _, x in bullets {
                 if x.s.exists {
                     sprite.sprite_update(x.s)
                 }
@@ -97,7 +99,7 @@ task Play () {
 
     val func update_score (n) {
         set common.G.score += n
-        set score_text.s = to.string(common.G.score)
+        set label.score.s = to.string(common.G.score)
     }
 
     ;; oneFire
@@ -213,14 +215,14 @@ task Play () {
         eng.play(SND.hit, 0.2)
         spawn @tweens Bump(player, player_y, 20, 100)
         set st.evolution = 1
-        set lives_text.s = to.string(st.lives)
+        set label.lives.s = to.string(st.lives)
     }
     loop on :overlap {
         val ends = []
         loop _, e in physics.overlap_list(pbody, :enemy) {
             player_hit(e, ends)
         }
-        loop _, f in fires.slots {
+        loop _, f in fires {
             if f.s.exists {
                 loop _, e in physics.overlap_list(f.b, :enemy) {
                     eng.play(SND.exp, 0.1)

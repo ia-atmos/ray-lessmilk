@@ -648,27 +648,27 @@ func collide_group (a, group) {
 ;; A sprite keeps what it had in its last life (its angle, its frame, the
 ;; size of its body, inWorld), as in Phaser.
 func Group (img, n, grp) {
-    ;; the slots, held only by their name while they are filled
-    val slots = []
+    ;; the group is the vector of its slots, tagged
+    val g = :Group []
     loop in n {
         val b = Body(sprite.Sprite(img, 0, 0), grp)
         val s = b.spr
         set s.alive, s.exists, s.visible = (false, false, false)
-        set slots[+] = [ s=s, b=b ]
+        set g[+] = [ s=s, b=b ]
     }
-    :Group [ slots = slots ]
+    g
 }
 
 ;; the bodies of the group leave the physics (at the end of a state)
 func group_remove (g) {
-    loop _, x in g.slots {
+    loop _, x in g {
         body_remove(x.b)
     }
 }
 
 ;; getFirstExists(false): the first slot whose sprite does not exist, or nil
 func group_first_dead (g) {
-    loop _, x in g.slots {
+    loop _, x in g {
         if !x.s.exists {
             return x
         }
@@ -679,7 +679,7 @@ func group_first_dead (g) {
 ;; the slots whose sprites exist
 func group_living (g) {
     val out = []
-    loop _, x in g.slots {
+    loop _, x in g {
         if x.s.exists {
             set out[+] = x
         }
@@ -688,7 +688,7 @@ func group_living (g) {
 }
 
 func group_draw (g) {
-    loop _, x in g.slots {
+    loop _, x in g {
         if x.s.visible {
             sprite.sprite_draw(x.s)
         }
@@ -697,7 +697,7 @@ func group_draw (g) {
 
 ;; getFirstDead(): the first slot whose sprite is not alive, or nil
 func group_first_not_alive (g) {
-    loop _, x in g.slots {
+    loop _, x in g {
         if !x.s.alive {
             return x
         }
