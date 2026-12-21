@@ -17,7 +17,6 @@ pin SND = [
 
 task Dead () {
     game.input_reset()
-    pin keys = game.Cursor()
     pin t1 = sprite.Text(math.floor(common.W/2) + 0.5, 50, "oh no, you died", 40)
     pin t2 = sprite.Text(math.floor(common.W/2) + 0.5, 130, "your score: " ++ to.string(common.G.score) ++
                   "\nbest score: " ++ to.string(common.G.best_score), 30, 0.5)
@@ -43,7 +42,8 @@ task Dead () {
             sprite.sprite_draw(zoom)
         }
     }
-    await :update until (game.cursor_down(keys, :Arrow.Up) || game.pointer_down())
+    await <:key.dn &[key=:Arrow.Up] || :mouse.button.dn &[button=0]>
+    await :update
 }
 
 ;; what the other files of the game use of this one

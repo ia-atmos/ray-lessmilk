@@ -9,14 +9,14 @@ pin IMG = [
 ]
 
 task Intro () {
-    pin keys = game.Cursor()
     spawn {
         loop on :draw {
             ray.clear(common.BG)
             eng.draw(IMG.bg, 0, 0, 0)
         }
     }
-    await :update until game.cursor_down(keys, :Arrow.Up)
+    await :key.dn &[key=:Arrow.Up]
+    await :update
 }
 
 ;; what the other files of the game use of this one

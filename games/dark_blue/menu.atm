@@ -37,7 +37,6 @@ task Swing (t) {
 
 task Menu () {
     game.input_reset()
-    pin keys = game.Cursor()
     pin logo = sprite.Sprite(IMG.logo, common.W/2, -150)
     set logo.ax, logo.ay = (0.5, 0.5)
     spawn motion.Motion(logo, &[y=150], 1000, motion.Ease.bounce_out)
@@ -64,7 +63,8 @@ task Menu () {
             sprite.sprite_draw(snd_btn)
         }
     }
-    await :update until game.cursor_down(keys, :Arrow.Up)
+    await :key.dn &[key=:Arrow.Up]
+    await :update
 }
 
 ;; what the other files of the game use of this one

@@ -11,7 +11,6 @@ pin IMG = [
 ]
 
 task Menu () {
-    pin keys = game.Cursor()
     pin label = sprite.Text(common.W/2, common.H - 50, "press the UP arrow key to start", 25)
     set label.ax, label.ay = (0.5, 0.5)
     set label.angle = 0
@@ -28,7 +27,8 @@ task Menu () {
             sprite.text_draw(label)
         }
     }
-    await :update until game.cursor_down(keys, :Arrow.Up)
+    await :key.dn &[key=:Arrow.Up]
+    await :update
 }
 
 ;; what the other files of the game use of this one

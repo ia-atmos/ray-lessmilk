@@ -59,7 +59,8 @@ task Play () {
 
     ;; the arrows: the label fades at the first UP (the flag firstKey)
     spawn {
-        await :update until game.cursor_down(keys, :Arrow.Up)
+        await :key.dn &[key=:Arrow.Up]
+        await :update
         await motion.Motion(label_keys, &[alpha=0], 800)
     }
 
