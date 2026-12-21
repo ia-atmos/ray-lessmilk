@@ -162,8 +162,8 @@ func walls6 (x, y, w, h) {
 ;; transform drawn, lib/physics.atm) and `fresh` (its first preUpdate)
 func Body6 (spr) {
     val w, h = (sprite_w6(spr), sprite_h6(spr))
-    :Body6 [
-        spr = spr,
+    val b = :Body6 [
+        spr = if spr ?? :xtask => nil => spr,     ;; a record, or a task (below)
         poly = box6(spr.x, spr.y, w, h),      ;; setRectangle: at the world, moved later
         prex = spr.x, prey = spr.y,             ;; the world of a new sprite
         vx = 0, vy = 0, pvx = 0, pvy = 0,     ;; velocity, and _vx _vy
@@ -179,6 +179,10 @@ func Body6 (spr) {
         sx = spr.sx, sy = spr.sy,             ;; _sx _sy
         ox = 0, oy = 0,                       ;; overlapX, overlapY
     ]
+    if spr ?? :xtask {
+        set :out b.spr = spr                  ;; the body refers to the task
+    }
+    b
 }
 
 ;; sprite.width: the scale times the frame, negative when flipped
