@@ -20,8 +20,8 @@ ROOT=$(pwd)
 mkdir -p ext
 
 RAYLIB_TAG=6.2
-LANG_REV=81a8ec0d        # lang branch index (2026-12-21: t@k -> t[k])
-ENVRAY_REV=3254593       # env-ray branch index (2026-12-21: t@k -> t[k])
+LANG_REV=35b026a0        # lang main (2026-12-21: index merged, t@k -> t[k])
+ENVRAY_REV=3254593       # env-ray main (2026-12-21: index merged)
 ORIGINALS_REV=bf5ef89
 STUDENT_REV=3e24458
 
