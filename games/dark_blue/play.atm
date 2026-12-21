@@ -295,8 +295,8 @@ task Play () {
     }
 
     ;; the end of a level, once (player.alive, written for the physics and
-    ;; the trace; load_map sets it again): the first :next, which next_level
-    ;; emits, then the next level, at once for the first, else after the turn
+    ;; the trace; load_map sets it again): the first :next, then the next
+    ;; level, at once for the first, else after the turn
     spawn {
         loop {
             await :next
@@ -320,9 +320,8 @@ task Play () {
             }
         }
     }
-    val next_level = \{ emit :next }
 
-    next_level()
+    emit :next
 
     ;; the frame: preUpdate of the sprites in the order of the world (the
     ;; player, the coins, the enemies), postUpdate with the camera after the
@@ -416,7 +415,7 @@ task Play () {
                 player_dead()
             }
             if st.total == st.taken {
-                next_level()
+                emit :next
             }
         }
     }

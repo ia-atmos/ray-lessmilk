@@ -216,7 +216,6 @@ task Play () {
             spawn @enemies Penguin(1)
         }
     }
-    val new_enemy = \{ emit :penguin }
 
     ;; the jump, at its place in the update (:jump): a boost while UP is
     ;; held, up to 20 updates, then free (rising or falling) until it
@@ -254,7 +253,7 @@ task Play () {
         await :enemy_time
         loop {
             val t = ((eng.now() + 2000) + eng.rand(500)) - math.min(score * 20, 1000)
-            new_enemy()
+            emit :penguin
             await :enemy_time until eng.now() > t
         }
     }
@@ -345,7 +344,7 @@ task Play () {
                 }
                 if e.alive && (e.y >= (common.H + ((e.sy * IMG.enemy.fh) / 2))) {
                     set e.alive = false
-                    new_enemy()
+                    emit :penguin
                 }
             }
         }

@@ -259,7 +259,7 @@ task Play () {
     }
 
     ;; the deaths (player.alive, written for the trace): once, until the
-    ;; player is back at the start; player_dead emits :die
+    ;; player is back at the start (:die, from the overlap with an enemy)
     spawn {
         loop {
             await :die
@@ -274,7 +274,6 @@ task Play () {
             mute moves(false)
         }
     }
-    val player_dead = \{ emit :die }
 
     ;; the frame: the bodies (world.preUpdate), the camera and the bodies
     ;; again (world.postUpdate), the transforms drawn
@@ -327,7 +326,7 @@ task Play () {
         arcade201.collide201(player, doors, touched_door)
         arcade201.overlap201(player, keys, take_key)
         arcade201.overlap201(player, hearts, take_heart)
-        arcade201.overlap201(player, enemies, player_dead)
+        arcade201.overlap201(player, enemies, \{ emit :die })
         loop _, e in enemies.kids {
             if e.exists != false {
                 arcade201.overlap201(e, walls, enemy_wall)

@@ -136,7 +136,6 @@ task Play () {
         await :state
     }
     pin death = spawn Death()
-    val dead = \{ emit :die }
 
     val func take_coin () {
         if common.G.sound {
@@ -202,10 +201,10 @@ task Play () {
             scene.overlap2(snake, coin, take_coin)
             val head = snake_array[0]
             if (head.x > max) || (head.x < -max) {
-                dead()
+                emit :die
             }
             if (head.y > max) || (head.y < -max) {
-                dead()
+                emit :die
             }
 
             ;; player_movements
@@ -217,7 +216,7 @@ task Play () {
             }
 
             if !scene.in_camera(snake_array[0]) {
-                dead()
+                emit :die
             }
         }
     } with {
