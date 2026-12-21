@@ -36,7 +36,7 @@ func new_enemy () {
 
 task Enemy (kind, x, y, tox, toy) {
     val body = physics.Body(do {
-        val sp = sprite.Sprite(IMG.enemy[kind], x, y)
+        val sp = sprite.sprite_new(IMG.enemy[kind], x, y)
         set sp.ax, sp.ay = (0.5, 0.5)
         sprite.angle_set(sp, 90 + ((math.atan2(y - toy, x - tox) * 180) / math.pi))
         sp

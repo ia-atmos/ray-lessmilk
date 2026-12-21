@@ -20,15 +20,15 @@ task Pulse (o, big, small, ms) {
 }
 
 task Menu () {
-    pin bad = sprite.Sprite(IMG.bad, common.W/2, (common.H/2) - 120)
+    pin bad = sprite.sprite_new(IMG.bad, common.W/2, (common.H/2) - 120)
     set bad.ax, bad.ay = (0.5, 1)
     sprite.sprite_add(bad, :walk, &[0, 1], 5, true)
     sprite.sprite_play(bad, :walk)
-    pin circle = sprite.Sprite(IMG.circle, common.W/2, common.H/2)
+    pin circle = sprite.sprite_new(IMG.circle, common.W/2, common.H/2)
     set circle.ax, circle.ay = (0.5, 0.5)
-    pin start = sprite.Text((common.W/2) + 0.5, (common.H/2) + 0.5, "press space to\nstart the game", 20, 0.5)
-    pin help  = sprite.Text((common.W/2) + 0.5, common.H - 30, "try to save the rabbits by pressing space", 20, 0.5)
-    pin title = sprite.Text((common.W/2) + 0.5, 30, "I Hate Rabbits!", 30, 0.5)
+    pin start = sprite.text_new((common.W/2) + 0.5, (common.H/2) + 0.5, "press space to\nstart the game", 20, 0.5)
+    pin help  = sprite.text_new((common.W/2) + 0.5, common.H - 30, "try to save the rabbits by pressing space", 20, 0.5)
+    pin title = sprite.text_new((common.W/2) + 0.5, 30, "I Hate Rabbits!", 30, 0.5)
     loop _, t in [start, help, title] {
         set t.ax, t.ay = (0.5, 0.5)
     }

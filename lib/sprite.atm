@@ -16,7 +16,7 @@ func wrap_angle (a) {
 ;; Sprite: an image or a sheet, with a position, an anchor, an angle, a
 ;; scale, an alpha, and named animations, as a sprite of Phaser 1.1.3.
 ;;
-;;      val p = Sprite(img, 175, 175)
+;;      val p = sprite_new(img, 175, 175)
 ;;      sprite_add(p, :left, [6, 7], 10, true)  ;; animations.add
 ;;      sprite_play(p, :left)                   ;; animations.play
 ;;      sprite_stop(p)                          ;; animations.stop
@@ -29,7 +29,7 @@ func wrap_angle (a) {
 ;; restart it. `sprite_update` is called where Phaser updates the sprite:
 ;; after the tweens, before the update of the state.
 
-func Sprite (img, x, y) {
+func sprite_new (img, x, y) {
     :Sprite [
         img = img,
         x = x, y = y,
@@ -169,13 +169,36 @@ func sprite_draw (s) {
     }
 }
 
+;; Sprite as a task: its pub is the record of sprite_new, tagged :Sprite. It
+;; animates itself in :pre while it exists, and draws itself in :draw while
+;; it is visible: the order of drawing is the order of the tasks in the tree.
+;; The sprite lasts while its task lasts.
+;;
+;;      pin p = spawn Sprite(img, 175, 175)
+;;      set p.ax, p.ay = (0.5, 0.5)
+task Sprite (img, x, y) {
+    set pub = sprite_new(img, x, y)
+    tag(pub, :Sprite)
+    par {
+        loop on :pre {
+            if pub.exists != false {
+                sprite_update(pub)
+            }
+        }
+    } with {
+        loop on :draw {
+            sprite_draw(pub)
+        }
+    }
+}
+
 ;; Text: a text of Phaser (Pixi), with its anchor and alpha. Its box is as
 ;; wide as its widest line and as tall as its lines (eng.text).
 ;;
-;;      val t = Text(175, 300, "use the arrow keys", 20)
+;;      val t = text_new(175, 300, "use the arrow keys", 20)
 ;;      set t.ay = 1
 ;;      text_draw(t)
-func Text (x, y, s, size, align, font) {
+func text_new (x, y, s, size, align, font) {
     :Text [
         x = x, y = y, s = s, size = size,
         font = font || eng.FONT_SANS,
@@ -183,6 +206,16 @@ func Text (x, y, s, size, align, font) {
         align = align || 0,         ;; 0 left, 0.5 center, 1 right
         color = 0xFFFFFFFF,
     ]
+}
+
+;; Text as a task, as Sprite: its pub is the record of text_new, tagged
+;; :Text, and it draws itself in :draw
+task Text (x, y, s, size, align, font) {
+    set pub = text_new(x, y, s, size, align, font)
+    tag(pub, :Text)
+    loop on :draw {
+        text_draw(pub)
+    }
 }
 
 ;; a scaled text: as Pixi, the picture of the text at its size, drawn under
@@ -213,4 +246,4 @@ func text_m (s, m, size, color, ax, ay, align, alpha, font) {
 }
 
 ;; what the other files see of this module
-[Sprite=Sprite, angle_get=angle_get, angle_set=angle_set, group_angle=group_angle, group_angle_set=group_angle_set, prop_get=prop_get, prop_set=prop_set, sprite_w=sprite_w, sprite_h=sprite_h, sprite_add=sprite_add, sprite_play=sprite_play, sprite_stop=sprite_stop, sprite_update=sprite_update, sprite_draw=sprite_draw, Text=Text, text_draw=text_draw, text_m=text_m]
+[sprite_new=sprite_new, angle_get=angle_get, angle_set=angle_set, group_angle=group_angle, group_angle_set=group_angle_set, prop_get=prop_get, prop_set=prop_set, sprite_w=sprite_w, sprite_h=sprite_h, sprite_add=sprite_add, sprite_play=sprite_play, sprite_stop=sprite_stop, sprite_update=sprite_update, sprite_draw=sprite_draw, Sprite=Sprite, text_new=text_new, Text=Text, text_draw=text_draw, text_m=text_m]

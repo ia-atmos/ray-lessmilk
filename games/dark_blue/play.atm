@@ -67,7 +67,7 @@ task Play () {
     game.input_reset()
     pin keys = game.Cursor()
 
-    pin player = sprite.Sprite(IMG.player, (common.W/2) - 50, common.H/2)
+    pin player = sprite.sprite_new(IMG.player, (common.W/2) - 50, common.H/2)
     set player.fresh = true
     pin pbody = arcade116.Body6(player)
     set pbody.world = true
@@ -88,7 +88,7 @@ task Play () {
     pin enemies = tasks()
     pin pools = [coins, enemies]        ;; in the order of the world
     val task Coin (o) {
-        val s = sprite.Sprite(IMG.coin, o[1], o[2])
+        val s = sprite.sprite_new(IMG.coin, o[1], o[2])
         pin tw = tasks()
         set s.fresh = true
         set s.ax, s.ay = (0, 1)
@@ -108,7 +108,7 @@ task Play () {
         }
     }
     val task Enemy (o) {
-        val s = sprite.Sprite(IMG.enemy, o[1], o[2])
+        val s = sprite.sprite_new(IMG.enemy, o[1], o[2])
         set s.fresh = true
         set s.ax, s.ay = (0, 1)
         val b = arcade116.Body6(s)
@@ -222,7 +222,7 @@ task Play () {
         float_coins()
         loop _, o in lv.objects {
             if o[0] == 7 {
-                set st.labels[+] = sprite.Text(o[1] + 10, o[2], o[4], 22)
+                set st.labels[+] = sprite.text_new(o[1] + 10, o[2], o[4], 22)
                 val l = st.labels[#st.labels - 1]
                 set l.ax, l.ay = (0.5, 1)
             }

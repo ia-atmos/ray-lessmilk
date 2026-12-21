@@ -56,15 +56,15 @@ task Menu () {
     pin phys = spawn physics.Physics_screen()         ;; the bodies of the screen (Physics)
     set :out world.Physics.scr = phys
     game.input_reset()
-    pin title = sprite.Text((common.W/2) + 0.5, 50, "Fill the Holes", 50)
-    pin expl = sprite.Text((common.W/2) + 0.5, (common.H - 30) + 0.5, "click on the box above to start", 20, 0.5)
+    pin title = sprite.text_new((common.W/2) + 0.5, 50, "Fill the Holes", 50)
+    pin expl = sprite.text_new((common.W/2) + 0.5, (common.H - 30) + 0.5, "click on the box above to start", 20, 0.5)
     loop _, t in [title, expl] {
         set t.ax, t.ay = (0.5, 0.5)
     }
-    pin arrows = sprite.Sprite(IMG.arrows, common.W/2, common.H/2)
+    pin arrows = sprite.sprite_new(IMG.arrows, common.W/2, common.H/2)
     set arrows.ax, arrows.ay = (0.5, 0.5)
     spawn Pulse(arrows, 1.2, 1000)
-    val body = physics.Body(sprite.Sprite(IMG.box, common.W/2, common.H/2), :box)
+    val body = physics.Body(sprite.sprite_new(IMG.box, common.W/2, common.H/2), :box)
     val box = body.spr
     input.input_enable(box)
     set box.ax, box.ay = (0.5, 0.5)

@@ -41,16 +41,16 @@ task Play () {
     loop _, x in walls {
         set x.b.immovable = true
     }
-    val rbody = physics.Body(sprite.Sprite(menu.IMG.wall, common.W - 80, 0), :button)
+    val rbody = physics.Body(sprite.sprite_new(menu.IMG.wall, common.W - 80, 0), :button)
     val reset_button = rbody.spr
     set reset_button.alpha = 0
     set reset_button.sx, reset_button.sy = (1.5, 0.8)
     input.input_enable(reset_button)
-    pin title = sprite.Text(10, 10, "Fill the Holes", 20)
-    pin level_label = sprite.Text(common.W/2, 10, "1/" ++ to.string(#levels.MAP), 20)
+    pin title = sprite.text_new(10, 10, "Fill the Holes", 20)
+    pin level_label = sprite.text_new(common.W/2, 10, "1/" ++ to.string(#levels.MAP), 20)
     set level_label.ax = 0.5
-    pin restart_label = sprite.Text(common.W - 70, 10, "restart", 20)
-    pin expl = sprite.Text(common.W/2, common.H - 35, "", 20)
+    pin restart_label = sprite.text_new(common.W - 70, 10, "restart", 20)
+    pin expl = sprite.text_new(common.W/2, common.H - 35, "", 20)
     set expl.ax = 0.5
     set expl.sx, expl.sy = (1, 1)
     eng.play(SND.music, 0.15)

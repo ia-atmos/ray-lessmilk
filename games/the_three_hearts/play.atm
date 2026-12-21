@@ -71,7 +71,7 @@ task Play () {
     val func create (gid, img, g) {
         loop _, o in map.MAP.objects {
             if o[0] == gid {
-                val s = scene.node_add(g, sprite.Sprite(img, o[1], o[2]))
+                val s = scene.node_add(g, sprite.sprite_new(img, o[1], o[2]))
                 set s.y -= img.fh
                 set s.visible = o[3]
                 set s.move, s.key_id = (o[4], o[5])
@@ -111,7 +111,7 @@ task Play () {
         set d.y += IMG.door.fh / 2
     }
 
-    val player = scene.node_add(tree, sprite.Sprite(IMG.player, common.W/2, 80))
+    val player = scene.node_add(tree, sprite.sprite_new(IMG.player, common.W/2, 80))
     set player.ax, player.ay = (0.5, 0.5)
     set player.direction = 2
     set player.fidx = 0             ;; animations.frame, as the game sets it
@@ -126,7 +126,7 @@ task Play () {
         eng.play(SND.music, 0.4)
     }
     pin st = [ cx = 0, cy = 0, hearts = 0 ]
-    val dead = scene.node_add(tree, sprite.Sprite(IMG.dead, 0, 0))
+    val dead = scene.node_add(tree, sprite.sprite_new(IMG.dead, 0, 0))
     set dead.alpha = 0
     pin tweens = tasks()
     pin labels = []
@@ -168,7 +168,7 @@ task Play () {
 
     val func game_finished () {
         open_door(4)
-        set labels[+] = sprite.Text((st.cx * common.W) + (common.W/2), (st.cy * common.H) + (common.H/2), "congratulation!\nnow go to the South-East", 25, 0.5)
+        set labels[+] = sprite.text_new((st.cx * common.W) + (common.W/2), (st.cy * common.H) + (common.H/2), "congratulation!\nnow go to the South-East", 25, 0.5)
         val l = labels[#labels - 1]
         set l.ax, l.ay = (0.5, 0.5)
         set l.sx, l.sy = (0, 0)

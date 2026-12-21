@@ -19,17 +19,17 @@ pin SND = [
 
 task Dead () {
     game.input_reset()
-    pin t1 = sprite.Text(math.floor(common.W/2) + 0.5, 50, "oh no, you died", 40)
-    pin t2 = sprite.Text(math.floor(common.W/2) + 0.5, 130, "your score: " ++ to.string(common.G.score) ++
+    pin t1 = sprite.text_new(math.floor(common.W/2) + 0.5, 50, "oh no, you died", 40)
+    pin t2 = sprite.text_new(math.floor(common.W/2) + 0.5, 130, "your score: " ++ to.string(common.G.score) ++
                   "\nbest score: " ++ to.string(common.G.best_score), 30, 0.5)
-    pin t3 = sprite.Text(math.floor(common.W/2) + 0.5, 200, "press the UP arrow key to restart", 25)
-    pin t4 = sprite.Text(math.floor(common.W/2) + 0.5, common.H + 300, "I'm sure you can do better!", 25)
+    pin t3 = sprite.text_new(math.floor(common.W/2) + 0.5, 200, "press the UP arrow key to restart", 25)
+    pin t4 = sprite.text_new(math.floor(common.W/2) + 0.5, common.H + 300, "I'm sure you can do better!", 25)
     loop _, t in [t1, t2, t3, t4] {
         set t.ax, t.ay = (0.5, 0.5)
     }
     set t3.angle = 0
     spawn menu.Swing(t3, 300)
-    pin zoom = sprite.Sprite(IMG.zoom, common.W/2, common.H + common.H)
+    pin zoom = sprite.sprite_new(IMG.zoom, common.W/2, common.H + common.H)
     set zoom.ax, zoom.ay = (0.5, 1)
     spawn motion.Motion(t4, &[y=300], 2000, motion.Ease.bounce_out)
     spawn motion.Motion(zoom, &[y=common.H], 2000, motion.Ease.bounce_out)

@@ -16,9 +16,9 @@ task End () {
     if common.G.score > common.G.best_score {
         set common.G.best_score = common.G.score
     }
-    pin l1 = sprite.Text(common.W/2, (common.H/2) - 100, "You Died", 60, 0.5)
-    pin l2 = sprite.Text(common.W/2, common.H - 220, "score: " ++ to.string(common.G.score) ++ "\nbest score: " ++ to.string(common.G.best_score), 25, 0.5)
-    pin l3 = sprite.Text(common.W/2, common.H - 120, "press up arrow key to restart", 25, 0.5)
+    pin l1 = sprite.text_new(common.W/2, (common.H/2) - 100, "You Died", 60, 0.5)
+    pin l2 = sprite.text_new(common.W/2, common.H - 220, "score: " ++ to.string(common.G.score) ++ "\nbest score: " ++ to.string(common.G.best_score), 25, 0.5)
+    pin l3 = sprite.text_new(common.W/2, common.H - 120, "press up arrow key to restart", 25, 0.5)
     loop _, t in [l1, l2, l3] {
         set t.ax, t.ay = (0.5, 0.5)
     }

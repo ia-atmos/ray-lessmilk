@@ -40,13 +40,13 @@ task Play () {
 
     ;; the group of the level: the background, the snake, the coin, the score
     pin level = scene.Group2(common.W/2, common.W/2)
-    val bg = scene.node_add(level, sprite.Sprite(IMG.bg, 0, 0))
+    val bg = scene.node_add(level, sprite.sprite_new(IMG.bg, 0, 0))
     set bg.ax, bg.ay = (0.5, 0.5)
     scene.body2(bg, IMG.bg.fw, IMG.bg.fh)
     val snake = scene.node_add(level, scene.Group2(0, 0))
     pin snake_array = []                ;; head first
     val func new_square (i, j) {
-        val sq = scene.node_add(snake, sprite.Sprite(IMG.player, 0, 0))
+        val sq = scene.node_add(snake, sprite.sprite_new(IMG.player, 0, 0))
         set sq.ax, sq.ay = (0.5, 0.5)
         scene.sprite_reset2(sq, i * 20, j * 20)
         scene.body2(sq, 2, 2, 0, 0)
@@ -55,10 +55,10 @@ task Play () {
     new_square(0, 2)
     new_square(0, 3)
     new_square(0, 4)
-    val coin = scene.node_add(level, sprite.Sprite(IMG.coin, 100, 100))
+    val coin = scene.node_add(level, sprite.sprite_new(IMG.coin, 100, 100))
     set coin.ax, coin.ay = (0.5, 0.5)
     scene.body2(coin, 1, 1, 0, 0)
-    val score_label = scene.node_add(level, sprite.Text(-160, -160, "0", 20))
+    val score_label = scene.node_add(level, sprite.text_new(-160, -160, "0", 20))
 
     if common.G.sound {
         eng.play_music(SND.music, 0.4)

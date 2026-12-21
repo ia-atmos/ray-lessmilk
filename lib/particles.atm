@@ -78,7 +78,7 @@ task Particle (e) {
     defer {
         set e.busy[slot] = false
     }
-    val b = physics.Body(sprite.Sprite(if e.keys => e.keys[slot] => e.img, e.x, e.y), :particle)
+    val b = physics.Body(sprite.sprite_new(if e.keys => e.keys[slot] => e.img, e.x, e.y), :particle)
     val s = b.spr
     set s.ax, s.ay = (0.5, 0.5)
     set pub.s = s

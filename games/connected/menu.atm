@@ -55,19 +55,19 @@ task Menu () {
     pin phys = spawn physics.Physics_screen()         ;; the bodies of the screen (Physics)
     set :out world.Physics.scr = phys
     game.input_reset()
-    pin title = sprite.Text(common.W/2, 50, "connected", 30)
-    pin start = sprite.Text(common.W/2, common.H - 50, "connect the two dots to start", 20)
+    pin title = sprite.text_new(common.W/2, 50, "connected", 30)
+    pin start = sprite.text_new(common.W/2, common.H - 50, "connect the two dots to start", 20)
     loop _, t in [title, start] {
         set t.ax, t.ay, t.color = (0.5, 0.5, common.INK)
     }
     set start.angle = 0
-    val b1 = physics.Body(sprite.Sprite(IMG.dot, (common.W/2) - 25, common.H/2), :dot)
-    val b2 = physics.Body(sprite.Sprite(IMG.dot, (common.W/2) + 25, common.H/2), :dot)
+    val b1 = physics.Body(sprite.sprite_new(IMG.dot, (common.W/2) - 25, common.H/2), :dot)
+    val b2 = physics.Body(sprite.sprite_new(IMG.dot, (common.W/2) + 25, common.H/2), :dot)
     val dot1, dot2 = (b1.spr, b2.spr)
     loop _, d in [dot1, dot2] {
         set d.ax, d.ay = (0.5, 0.5)
     }
-    pin snd_btn = sprite.Sprite(IMG.sound, common.W - 70, 40)
+    pin snd_btn = sprite.sprite_new(IMG.sound, common.W - 70, 40)
     spawn Swing(start, 300)
     spawn {
         loop {

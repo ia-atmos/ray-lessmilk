@@ -37,8 +37,8 @@ task Swing (t, a, b) {
 
 task Menu () {
     game.input_reset()
-    pin title = sprite.Text(common.W/2, (common.H/2) - 100, "Crazy Snake", 60, 0.5)
-    pin start = sprite.Text(common.W/2, common.H - 150, "press the UP arrow key to start", 25)
+    pin title = sprite.text_new(common.W/2, (common.H/2) - 100, "Crazy Snake", 60, 0.5)
+    pin start = sprite.text_new(common.W/2, common.H - 150, "press the UP arrow key to start", 25)
     loop _, t in [title, start] {
         set t.ax, t.ay, t.color = (0.5, 0.5, common.INK)
     }
@@ -47,7 +47,7 @@ task Menu () {
     set start.alpha = 0
     spawn motion.Motion(start, &[alpha=1], 500, nil, 500)
     spawn Swing(start, common.H - 150, common.H - 125)
-    pin snd_btn = sprite.Sprite(IMG.sound, common.W - 50, 50)
+    pin snd_btn = sprite.sprite_new(IMG.sound, common.W - 50, 50)
     set snd_btn.ax, snd_btn.ay = (1, 0)
     set snd_btn.alpha = 0
     spawn motion.Motion(snd_btn, &[alpha=1], 500, nil, 500)

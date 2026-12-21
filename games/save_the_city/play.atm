@@ -73,15 +73,15 @@ task Play () {
     pin phys = spawn physics.Physics_screen()         ;; the bodies of the screen (Physics)
     set :out world.Physics.scr = phys
     game.input_reset()
-    pin city = sprite.Sprite(IMG.city, common.W/2, common.H - 55)
+    pin city = sprite.sprite_new(IMG.city, common.W/2, common.H - 55)
     set city.ax, city.ay = (0.5, 1)
     val body = physics.Body(do {
-        val sp = sprite.Sprite(IMG.bomb, common.W/2, -40)
+        val sp = sprite.sprite_new(IMG.bomb, common.W/2, -40)
         set sp.ax, sp.ay = (0.5, 0.5)
         sp
     }, :bomb)
     val bomb = body.spr
-    pin tuto = sprite.Text(common.W/2, (common.H/2) - 80, "use your keyboad\nto type the sentence below", 25, 0.5, eng.FONT_MONO)
+    pin tuto = sprite.text_new(common.W/2, (common.H/2) - 80, "use your keyboad\nto type the sentence below", 25, 0.5, eng.FONT_MONO)
     set tuto.ax, tuto.ay = (0.5, 0.5)
 
     pin letters = tasks()
@@ -131,7 +131,7 @@ task Play () {
                 if s[i] != ' ' {
                     val c = to.stringf("%c", s[i])
                     val offset = ((common.W - (#s * 13)) / 2) + (i * 13)
-                    val t = sprite.Text(offset, common.H - 40, c, 20, 0, eng.FONT_MONO)
+                    val t = sprite.text_new(offset, common.H - 40, c, 20, 0, eng.FONT_MONO)
                     set t.alpha = 0
                     spawn @letters Letter(t, i, bomb)
                 }
@@ -195,7 +195,7 @@ task Play () {
     set common.Save.dead = true
     physics.body_remove(body)
     abort letters           ;; the pool lives in Play, where the trace reads it
-    pin exp = sprite.Sprite(IMG.explosion, common.W/2, common.H - 55)
+    pin exp = sprite.sprite_new(IMG.explosion, common.W/2, common.H - 55)
     set exp.ax, exp.ay = (0.5, 1)
     set exp.sx, exp.sy = (0.3, 0.3)
     pin grp = [ y=0 ]                       ;; the group of the city and the explosion
@@ -221,10 +221,10 @@ task Play () {
 
     ;; annimation_ended: the text and the button, drawn over the rest
     set city.frame = 1
-    pin gone = sprite.Text(common.W/2, 100, "the city is gone. you saved " ++ to.string(common.Save.score) ++ " lives", 18, 0, eng.FONT_MONO)
+    pin gone = sprite.text_new(common.W/2, 100, "the city is gone. you saved " ++ to.string(common.Save.score) ++ " lives", 18, 0, eng.FONT_MONO)
     set gone.ax, gone.ay = (0.5, 0)
     set gone.alpha = 0
-    pin button = sprite.Sprite(IMG.restart, common.W/2, 200)
+    pin button = sprite.sprite_new(IMG.restart, common.W/2, 200)
     set button.ax, button.ay = (0.5, 0.5)
     set button.alpha = 0
     spawn {

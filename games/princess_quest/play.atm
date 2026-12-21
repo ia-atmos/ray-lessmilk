@@ -65,7 +65,7 @@ task Play () {
     ;; a thing of the level (a cloud, a platform, a heart, a spike): a sprite
     ;; with a body, set up by f, until it no longer exists. Its field b: its body.
     val task Thing (img, grp, f) {
-        val b = physics.Body(sprite.Sprite(img, 0, 0), grp)
+        val b = physics.Body(sprite.sprite_new(img, 0, 0), grp)
         set pub.b = b
         defer {
             physics.body_remove(b)
@@ -99,13 +99,13 @@ task Play () {
     particles.emitter_start(emitter, false, 1000, 15, 0)
     set emitter.w = 50
     spawn particles.Emitter_run(emitter)
-    val pb = physics.Body(sprite.Sprite(menu.IMG.princess, (common.W/2) + 100, common.H - 200), :princess)
+    val pb = physics.Body(sprite.sprite_new(menu.IMG.princess, (common.W/2) + 100, common.H - 200), :princess)
     val princess = pb.spr
     set pb.gy = 12
     set princess.ax, princess.ay = (0.5, 1)
     set princess.alive = true
     val gb = physics.Body(do {
-        val sp = sprite.Sprite(IMG.ground, 0, common.H - 56)
+        val sp = sprite.sprite_new(IMG.ground, 0, common.H - 56)
         set sp.sx, sp.sy = (15, 1)
         sp
     }, :ground)
@@ -113,7 +113,7 @@ task Play () {
     set gb.immovable = true
     set ground.alive = true
     set ground.oob_kill = true
-    pin score_label = sprite.Text(10, 10, "0", 20)
+    pin score_label = sprite.text_new(10, 10, "0", 20)
     eng.play(SND.music, 0.2)
     var next_cloud = 50
     pin st = [ next=10 ]                      ;; what the trace reads

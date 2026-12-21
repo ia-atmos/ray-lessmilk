@@ -18,11 +18,11 @@ pin IMG = [
 task End () {
     game.input_reset()
     set world.Camera.x, world.Camera.y = (0, 0)     ;; camera.follow(null), setPosition(0, 0)
-    pin logo = sprite.Sprite(IMG.success, common.W/2, 150)
+    pin logo = sprite.sprite_new(IMG.success, common.W/2, 150)
     set logo.ax, logo.ay = (0.5, 0.5)
     set logo.sx, logo.sy = (0, 0)
     spawn motion.Motion(logo, &[sx=1, sy=1], 1000, motion.Ease.bounce_out)
-    pin label = sprite.Text(common.W/2, common.H - 100, "you died " ++ to.string(common.G.dead) ++ " times\n\npress the UP arrow key to restart", 25, 0.5)
+    pin label = sprite.text_new(common.W/2, common.H - 100, "you died " ++ to.string(common.G.dead) ++ " times\n\npress the UP arrow key to restart", 25, 0.5)
     set label.ax, label.ay, label.angle = (0.5, 0.5, 0)
     set label.alpha = 0
     spawn motion.Motion(label, &[alpha=1], 500, nil, 500)

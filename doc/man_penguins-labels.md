@@ -69,7 +69,8 @@ Decisions: 3A (a task Player), and on top of it, through atmos-review,
 e.alive, the pool e.tw and enemy_die's spawn of Flatten go; the death of
 all penguins becomes an order (event) at them"; here, "sprites: pq nao
 tasks?" (pingus gui.atm) and "8A": all together, Man vs Penguins first.
-For review before the code (rule 3A).
+Reviewed (the author, 2026-12-21, "6A 7A"), and written in
+games/man_penguins/play.atm; the notes of the code are at the end.
 
 ### Sprite and Text (lib/sprite.atm)
 
@@ -257,3 +258,23 @@ The trace reads `man ?? ::alive::` and, for each penguin,
    change earlier (the trace tells).
 3. The draw: the suite compares traces, not the images of the games: the
    screenshots (RL_SHOT) before and after, compared by hand.
+
+### The code (2026-12-21)
+
+1. The records keep their constructors, renamed `sprite_new` and
+   `text_new` in all the games, so that the tasks take the names `Sprite`
+   and `Text`; the other games still draw records, by hand.
+2. A task keeps a task in a field with `set :out`: `set :out pub.s = spr`
+   (a table with a task in it does not escape to `pub`), and `Body` keeps
+   the sprite and the owner the same way (`b.spr`, `b.owner`).
+3. `Body(spr, group, owner)`: the body is live while `owner ?? ::alive::`
+   (6A); with no owner, as before.
+4. The spin of the man is pinned as the fall is, and `::dying::` ends at
+   `watching <fall && spin>`: an unpinned spin would be aborted with the
+   step of the loop, before its last step.
+5. Bricks is a task with a pool of Sprite tasks; the group vector and
+   `group_draw` are gone from the game.
+6. The points to check: the traces of both runs are the same; the
+   screenshots of both runs, every 30 frames (278), are the same, byte for
+   byte; a penguin that left the world never gets `:die` from the death of
+   the man, since the tasks of the pool awake on `:update` before Play.

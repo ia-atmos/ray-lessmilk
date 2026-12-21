@@ -51,7 +51,7 @@ task Play () {
             set x.s.oob_kill = true
         }
     }
-    val pbody = physics.Body(sprite.Sprite(IMG.player, common.W/2, player_y), :player)
+    val pbody = physics.Body(sprite.sprite_new(IMG.player, common.W/2, player_y), :player)
     val player = pbody.spr
     set pbody.world = true
 
@@ -60,8 +60,8 @@ task Play () {
     spawn particles.Emitter_run(emitter)
 
     pin label = [
-        lives = sprite.Text(common.W - 25, 10, "3", 30),
-        score = sprite.Text(10, 10, "0", 30),
+        lives = sprite.text_new(common.W - 25, 10, "3", 30),
+        score = sprite.text_new(10, 10, "0", 30),
     ]
     pin tweens = tasks()
 

@@ -4,7 +4,7 @@
 ;; A body belongs to a sprite. It has a box of the size of a frame, placed by
 ;; the anchor of the sprite, and the fields of Phaser.Physics.Arcade.Body:
 ;;
-;;      val b = Body(Sprite(img, x, y), :enemy)     ;; in Physics.scr.bodies
+;;      val b = Body(sprite.sprite_new(img, x, y), :enemy)     ;; in Physics.scr.bodies
 ;;      val spr = b.spr                     ;; the sprite, which the body owns
 ;;      set b.vx = -300                     ;; px/s, as body.velocity.x
 ;;      set b.gy = 12                       ;; body.gravity.y
@@ -152,11 +152,15 @@ func sprite_drawn (s) {
 
 ;; A body for the sprite, with the size of its frame, in a group (a tag, to
 ;; test overlaps against). It starts where the sprite is, and is in the
-;; world only after its first preUpdate.
-func Body (spr, group) {
-    ;; the list of the screen owns the body (and its sprite, if a new one)
+;; world only after its first preUpdate. The sprite is a record or a task
+;; (sprite.Sprite). `owner`, optional, is the task of the body: the body
+;; collides only while its owner is at `::alive::` (a body with no owner,
+;; as a brick, while its sprite is alive, as in Phaser).
+func Body (spr, group, owner) {
+    ;; the list of the screen owns the body (and its sprite, if a record)
     set world.Physics.scr.bodies[+] = :Body [
-        spr = spr,
+        spr = if spr ?? :xtask => nil => spr,
+        owner = nil,
         group = group,
         w = spr.img.fw * spr.sx, h = spr.img.fh * spr.sy,
         sw = spr.img.fw, sh = spr.img.fh,   ;; sourceWidth, sourceHeight
@@ -182,6 +186,12 @@ func Body (spr, group) {
         live = false,                   ;; in the quadtree of this frame
     ]
     val b = world.Physics.scr.bodies[#world.Physics.scr.bodies - 1]
+    if spr ?? :xtask {
+        set :out b.spr = spr            ;; the body refers to the task
+    }
+    if owner {
+        set :out b.owner = owner
+    }
     sprite_drawn(b.spr)
     b
 }
@@ -326,7 +336,8 @@ func physics_pre () {
                     }
                 }
             }
-            set b.live = !b.none && (s.visible != false) && (s.alive != false)
+            set b.live = !b.none && (s.visible != false) && (s.alive != false) &&
+                (!b.owner || (b.owner ?? ::alive::))
             if b.live {
                 qt_insert(world.Physics.scr.qt, b)
             }
@@ -651,7 +662,7 @@ func Group (img, n, grp) {
     ;; the group is the vector of its slots, tagged
     val g = :Group []
     loop in n {
-        val b = Body(sprite.Sprite(img, 0, 0), grp)
+        val b = Body(sprite.sprite_new(img, 0, 0), grp)
         val s = b.spr
         set s.alive, s.exists, s.visible = (false, false, false)
         set g[+] = [ s=s, b=b ]

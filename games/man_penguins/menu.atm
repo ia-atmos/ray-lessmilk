@@ -12,7 +12,7 @@ pin IMG = [
 ]
 
 task Menu () {
-    pin label = sprite.Text(common.W/2, common.H - 50, "press the UP arrow key to start", 25)
+    pin label = sprite.text_new(common.W/2, common.H - 50, "press the UP arrow key to start", 25)
     set label.ax, label.ay = (0.5, 0.5)
     set label.angle = 0
     spawn {

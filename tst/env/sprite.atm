@@ -9,7 +9,7 @@ val game   = import "../../lib/game.atm"
 ray.window([title="sprite", width=100, height=100])
 spawn game.Game(100, 100)
 
-pin p = sprite.Sprite(eng.image("assets/1/images/player.png", 20, 24), 50, 50)
+pin p = sprite.sprite_new(eng.image("assets/1/images/player.png", 20, 24), 50, 50)
 sprite.sprite_add(p, :bottom, [0, 1], 10, true)
 sprite.sprite_add(p, :left, [6, 7], 10, true)
 print(ray.frame(), p.frame)                  ;; the last added: 6

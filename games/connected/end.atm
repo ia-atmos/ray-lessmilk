@@ -15,13 +15,13 @@ task End () {
     pin phys = spawn physics.Physics_screen()         ;; the bodies of the screen (Physics)
     set :out world.Physics.scr = phys
     game.input_reset()
-    pin text = sprite.Text(common.W/2, common.H/2, "you ended your 20 turns\n\nyou scored: " ++ to.string(common.G.score) ++
+    pin text = sprite.text_new(common.W/2, common.H/2, "you ended your 20 turns\n\nyou scored: " ++ to.string(common.G.score) ++
                     "\nyour best score: " ++ to.string(common.G.best_score), 30, 0.5)
     set text.ax, text.ay, text.color = (0.5, 0.5, common.INK)
     if common.G.score > common.G.best_score {
         set common.G.best_score = common.G.score          ;; localStorage: in memory here
     }
-    pin restart = sprite.Text(common.W/2, common.H - 50, "click anywhere to restart", 20)
+    pin restart = sprite.text_new(common.W/2, common.H - 50, "click anywhere to restart", 20)
     set restart.ax, restart.ay, restart.color = (0.5, 0.5, common.INK)
     set restart.angle = 0
     spawn menu.Swing(restart, 300)

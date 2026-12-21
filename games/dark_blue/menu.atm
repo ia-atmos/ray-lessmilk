@@ -38,14 +38,14 @@ task Swing (t) {
 
 task Menu () {
     game.input_reset()
-    pin logo = sprite.Sprite(IMG.logo, common.W/2, -150)
+    pin logo = sprite.sprite_new(IMG.logo, common.W/2, -150)
     set logo.ax, logo.ay = (0.5, 0.5)
     spawn motion.Motion(logo, &[y=150], 1000, motion.Ease.bounce_out)
-    pin start = sprite.Text(common.W/2, common.H - 50, "press the UP arrow key to start", 25)
+    pin start = sprite.text_new(common.W/2, common.H - 50, "press the UP arrow key to start", 25)
     set start.ax, start.ay, start.angle = (0.5, 0.5, 0)
     set start.alpha = 0
     spawn motion.Motion(start, &[alpha=1], 500, nil, 500)
-    pin snd_btn = sprite.Sprite(IMG.sound, common.W - 70, 50)
+    pin snd_btn = sprite.sprite_new(IMG.sound, common.W - 70, 50)
     set snd_btn.alpha = 0
     spawn motion.Motion(snd_btn, &[alpha=1], 500, nil, 500)
     spawn Swing(start)
