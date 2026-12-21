@@ -66,7 +66,6 @@ func follow (p) {
 task Play () {
     game.input_reset()
     pin keys = game.Cursor()
-    pin key_up = spawn game.Key(:Arrow.Up)
 
     pin player = sprite.Sprite(IMG.player, (common.W/2) - 50, common.H/2)
     set player.fresh = true
@@ -275,9 +274,9 @@ task Play () {
     ;; updates. st.jump is the count of the original, for the trace.
     pin jumps = spawn {
         loop {
-            await :jump until ((key_up ?? ::held::) && pbody.blocked.down)
+            await :jump until (game.cursor_down(keys, :Arrow.Up) && pbody.blocked.down)
             loop {
-                val up = key_up ?? ::held::
+                val up = game.cursor_down(keys, :Arrow.Up)
                 if up && pbody.blocked.down {
                     set pbody.vy = -200
                     if common.G.sound {

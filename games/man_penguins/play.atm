@@ -81,7 +81,6 @@ task Play () {
     set :out world.Physics.scr = phys
     set world.Physics.x, world.Physics.y, world.Physics.w, world.Physics.h = (-50, -50, 800, 800)     ;; world.setBounds
     pin keys = game.Cursor()
-    pin up = spawn game.Key(:Arrow.Up)
     val pbody = physics.Body(sprite.Sprite(IMG.player, common.W/2, common.H/2), :player)
     val player = pbody.spr
     set pbody.gy = 12
@@ -232,13 +231,13 @@ task Play () {
                 loop {
                     ::boost::
                     loop on :jump {
-                        until (!(up ?? ::held::) || (jump_count >= 20))
+                        until (!game.cursor_down(keys, :Arrow.Up) || (jump_count >= 20))
                         set jump_count += 1
                         set pbody.vy = -200
                     }
                     set jump_count = 0
                     ::free::
-                    await :jump until ((up ?? ::held::) && pbody.touching.down)
+                    await :jump until (game.cursor_down(keys, :Arrow.Up) && pbody.touching.down)
                     eng.play(SND.jump, 0.08)        ;; a new jump
                     set jump_count = 1
                     set pbody.vy = -200

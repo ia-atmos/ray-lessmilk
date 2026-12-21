@@ -188,10 +188,11 @@ loop {
    the update of its frame.
 2. K3, Pixel War: as above, with the end of the 300 ms in a `var time`,
    so that a release and a new press do not fire before it.
-3. K3, Box Jump, and K4: the key meets other state in the update (the
-   ground; the boost of a stomp, with UP up; the jumps of Dark Blue are
-   muted during Next, and a muted `watching` would miss a `:key.up`). The
-   transitions of the key are a task, `game.Key(k)` (`::up::`,
-   `::held::`), started with the screen, and the update reads its label:
-   `(up ?? ::held::) && pbody.touching.down`.
+3. K3, Box Jump, and K4 (Man vs Penguins, Dark Blue): the poll stays.
+   The key meets other state in the update (the ground; the boost of a
+   stomp, with UP up; the jumps of Dark Blue, muted during Next), so the
+   machine reads the level of UP where it tests the rest. A task of the
+   transitions of the key read by its label (`game.Key`, 919868c) only
+   renamed the poll; the author: "nao faz sentido tratar up de forma
+   especial. o query de teclas ja estava bom antes" (2026-12-21).
 4. K5: the poll stays (`Cursor`, `cursor_down`).

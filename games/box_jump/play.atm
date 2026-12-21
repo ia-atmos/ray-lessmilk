@@ -58,7 +58,7 @@ task Cube (x, kind) {
 task Play () {
     pin phys = spawn physics.Physics_screen()         ;; the bodies of the screen (Physics)
     set :out world.Physics.scr = phys
-    pin space = spawn game.Key(:Space)
+    pin keys = game.Cursor()
 
     val body = physics.Body(do {
         val sp = sprite.Sprite(IMG.player, 80, ((common.H * 2) / 3) - 20)
@@ -199,7 +199,7 @@ task Play () {
     do :play {
         loop on :update {
             physics.collide(body, lbody)
-            val jumped = (space ?? ::held::) && body.touching.down
+            val jumped = game.cursor_down(keys, :Space) && body.touching.down
             if jumped {
                 jump()
                 set body.vx = 170
@@ -212,7 +212,7 @@ task Play () {
         }
         loop on :update {
             physics.collide(body, lbody)
-            if (space ?? ::held::) && body.touching.down {
+            if game.cursor_down(keys, :Space) && body.touching.down {
                 jump()
             }
             if rest(true) == :end {
