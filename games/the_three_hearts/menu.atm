@@ -65,7 +65,8 @@ task Menu () {
             sprite.sprite_draw(snd_btn)
         }
     }
-    await :update until game.key_down(:Arrow.Up)
+    await :key.dn &[key=:Arrow.Up]
+    await :update
     await :state                    ;; state.start(:Play), in the next frame
 }
 
