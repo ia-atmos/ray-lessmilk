@@ -12,22 +12,22 @@ val common = import "common.atm"
 
 ray.window([title="Box Jump", width=common.W, height=common.H])
 
-val map_  = import "map.atm"
-val play_ = import "play.atm"
-val end_  = import "end.atm"
+val map  = import "map.atm"
+val play = import "play.atm"
+val end  = import "end.atm"
 
 spawn game.Game(common.W, common.H)
 
 ;; [trace]
-spawn game.Tracer(play_.trace)
+spawn game.Tracer(play.trace)
 
 ;; the screens, each at its label (the trace reads where it is,
 ;; doc/screens-labels.md)
 task Screens () {
     ::play::
-    await play_.Play()
+    await play.Play()
     ::end::
-    await end_.End()
+    await end.End()
 }
 pin screens = spawn Screens()
 set :out common.G.screens = screens

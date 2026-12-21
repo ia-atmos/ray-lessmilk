@@ -14,7 +14,7 @@ val arcade201 = import "../../lib/arcade201.atm"
 val game      = import "../../lib/game.atm"
 
 val common    = import "common.atm"
-val map_      = import "map.atm"
+val map       = import "map.atm"
 
 pin IMG = [
     tiles  = eng.image(common.A ++ "images/tiles4.png", 40, 40),
@@ -49,13 +49,13 @@ task Play () {
 
     ;; load_map: the tiles; the world of 48 x 40 tiles
     pin data = []
-    loop _, row in map_.MAP.rows {
+    loop _, row in map.MAP.rows {
         loop _, t in row {
             set data[+] = t
         }
     }
-    pin map = arcade201.Tilemap201(data, 48, 40, 40, 40)
-    arcade201.map201_collision(map, 1, 6)
+    pin tilemap = arcade201.Tilemap201(data, 48, 40, 40, 40)
+    arcade201.map201_collision(tilemap, 1, 6)
     set world.Physics.x, world.Physics.y, world.Physics.w, world.Physics.h = (0, 0, 48 * 40, 40 * 40)
     set world.Camera.v2 = true
 
@@ -69,7 +69,7 @@ task Play () {
 
     ;; createFromObjects: a sprite at the object, moved up by its height
     val func create (gid, img, g) {
-        loop _, o in map_.MAP.objects {
+        loop _, o in map.MAP.objects {
             if o[0] == gid {
                 val s = scene.node_add(g, sprite.Sprite(img, o[1], o[2]))
                 set s.y -= img.fh
@@ -300,7 +300,7 @@ task Play () {
             val c0, r0 = (math.floor(world.Camera.x / 40), math.floor(world.Camera.y / 40))
             loop j in (common.H / 40) + 1 {
                 loop i in (common.W / 40) + 1 {
-                    val t = arcade201.map201_at(map, c0 + i, r0 + j)
+                    val t = arcade201.map201_at(tilemap, c0 + i, r0 + j)
                     if t != 0 {
                         eng.draw(IMG.tiles, t - 1, ((c0 + i) * 40) - world.Camera.x, ((r0 + j) * 40) - world.Camera.y)
                     }
@@ -322,7 +322,7 @@ task Play () {
 
     ;; the update, in the order of the original, with the speed of the player
     val func update (speed) {
-        arcade201.tiles201_collide(map, player)
+        arcade201.tiles201_collide(tilemap, player)
         arcade201.collide201(player, doors, touched_door)
         arcade201.overlap201(player, keys, take_key)
         arcade201.overlap201(player, hearts, take_heart)

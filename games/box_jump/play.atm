@@ -14,7 +14,7 @@ val particles = import "../../lib/particles.atm"
 val game      = import "../../lib/game.atm"
 
 val common    = import "common.atm"
-val map_      = import "map.atm"
+val map       = import "map.atm"
 
 pin IMG = [
     player = eng.image(common.A ++ "images/player.png"),
@@ -79,7 +79,7 @@ task Play () {
     set lbody.immovable = true
 
     pin label_death = sprite.Text(100, common.H - 35, "0", 18, 0.5)
-    pin label_level = sprite.Text((common.W - 100) + 0.5, common.H - 35, "1/" ++ to.string(#map_.MAP), 18, 0.5)
+    pin label_level = sprite.Text((common.W - 100) + 0.5, common.H - 35, "1/" ++ to.string(#map.MAP), 18, 0.5)
     pin label_tuto  = sprite.Text(math.floor(common.W/2) + 0.5, (common.H - 35) + 0.5, "press space to jump", 18, 0.5)
     loop _, l in [label_death, label_level, label_tuto] {
         set l.ax, l.ay = (0.5, 0.5)
@@ -117,17 +117,17 @@ task Play () {
 
     ;; loadLevel: the cubes of the next level, or :end after the last
     val func load_level () {
-        if #map_.MAP == common.Box.level {
+        if #map.MAP == common.Box.level {
             return :end
         }
         abort cubes
-        loop i, k in map_.MAP[common.Box.level] {
+        loop i, k in map.MAP[common.Box.level] {
             if k != 0 {
                 spawn @cubes Cube(100 + (i * IMG.cube.fw), k)
             }
         }
         set common.Box.level += 1
-        set label_level.s = to.string(common.Box.level) ++ "/" ++ to.string(#map_.MAP)
+        set label_level.s = to.string(common.Box.level) ++ "/" ++ to.string(#map.MAP)
         init_player()
         if common.Box.level == 2 {
             set label_tuto.s = ""

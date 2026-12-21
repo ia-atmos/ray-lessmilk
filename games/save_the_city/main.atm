@@ -12,14 +12,14 @@ val common = import "common.atm"
 
 ray.window([title="Save the City", width=common.W, height=common.H])
 
-val play_ = import "play.atm"
+val play = import "play.atm"
 
 spawn game.Game(common.W, common.H)
 
 ;; [trace]
-spawn game.Tracer(play_.trace)
+spawn game.Tracer(play.trace)
 ;; [/trace]
 
 loop {
-    await play_.Play()
+    await play.Play()
 }

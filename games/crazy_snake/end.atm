@@ -8,8 +8,8 @@ val motion = import "../../lib/motion.atm"
 val game   = import "../../lib/game.atm"
 
 val common = import "common.atm"
-val menu_  = import "menu.atm"
-val play_  = import "play.atm"
+val menu   = import "menu.atm"
+val play   = import "play.atm"
 
 task End () {
     game.input_reset()
@@ -27,7 +27,7 @@ task End () {
     set l2.alpha, l3.alpha = (0, 0)
     spawn motion.Motion(l2, &[alpha=1], 500, nil, 500)
     spawn motion.Motion(l3, &[alpha=1], 500, nil, 500)
-    spawn menu_.Swing(l3, common.H - 100, common.H - 75)
+    spawn menu.Swing(l3, common.H - 100, common.H - 75)
     spawn {
         loop on :draw {
             ray.clear(0x000000FF)
@@ -46,7 +46,7 @@ task End () {
             await :update until time < eng.now()
         }
     }
-    eng.stop(play_.SND.death)             ;; dead_s.stop()
+    eng.stop(play.SND.death)             ;; dead_s.stop()
     await :state                    ;; state.start(:Play), in the next frame
 }
 

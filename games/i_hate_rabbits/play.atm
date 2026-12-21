@@ -11,7 +11,7 @@ val game    = import "../../lib/game.atm"
 
 val common  = import "common.atm"
 val level_  = import "level.atm"
-val menu_   = import "menu.atm"
+val menu    = import "menu.atm"
 
 pin IMG = [
     rabbit = eng.image(common.A ++ "images/rabbit2.png"),
@@ -83,14 +83,14 @@ task Play () {
     set :out world.Physics.scr = phys
     pin rabbits = tasks(30)
     val bbody = physics.Body(do {
-        val sp = sprite.Sprite(menu_.IMG.bad, common.W/2, common.H/2)
+        val sp = sprite.Sprite(menu.IMG.bad, common.W/2, common.H/2)
         set sp.ax, sp.ay = (0.5, 1)
         sprite.sprite_add(sp, :walk, &[0, 1], 5, true)
         sprite.sprite_play(sp, :walk)
         sp
     }, :bad)
     val bad = bbody.spr
-    pin circle = sprite.Sprite(menu_.IMG.circle, common.W/2, common.H/2)
+    pin circle = sprite.Sprite(menu.IMG.circle, common.W/2, common.H/2)
     set circle.ax, circle.ay = (0.5, 0.5)
     pin start = sprite.Text((common.W/2) + 0.5, 30, "try to save the rabbits by pressing space", 20, 0.5)
     set start.ax, start.ay = (0.5, 0.5)
@@ -99,7 +99,7 @@ task Play () {
     set common.G.score, common.G.level = (65, 0)
     eng.play(SND.music, 0.4)
     pin tweens = tasks()
-    val cw = menu_.IMG.circle.fw          ;; circle.width
+    val cw = menu.IMG.circle.fw          ;; circle.width
 
     ;; [trace]
     pin trace_q = spawn game.Traced([ bad=bad, rabbits=rabbits ])

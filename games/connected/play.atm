@@ -10,7 +10,7 @@ val physics = import "../../lib/physics.atm"
 val game    = import "../../lib/game.atm"
 
 val common  = import "common.atm"
-val menu_   = import "menu.atm"
+val menu    = import "menu.atm"
 
 pin IMG = [
     bar      = eng.image(common.A ++ "images/bar.png"),
@@ -81,7 +81,7 @@ task Play () {
     ;; the game, by a task spawned after the one above)
     spawn {
         loop {
-            await menu_.Button(question)
+            await menu.Button(question)
             do {
                 pin tuto = sprite.Sprite(IMG.tuto, 0, 0)
                 spawn {
@@ -89,7 +89,7 @@ task Play () {
                         sprite.sprite_draw(tuto)
                     }
                 }
-                await menu_.Button(tuto)
+                await menu.Button(tuto)
             }
         }
     }
@@ -100,7 +100,7 @@ task Play () {
     ;; grows to 2 and fades, and dies (the update below kills it). Its
     ;; tweens are in its own pool. Its fields: its sprite and body, and the pool.
     val task Dot (i, j, first) {
-        val b = physics.Body(sprite.Sprite(menu_.IMG.dot, 0, 0), :dot)
+        val b = physics.Body(sprite.Sprite(menu.IMG.dot, 0, 0), :dot)
         val d = b.spr
         pin tw = tasks()
         set pub = [ s=d, b=b ]
@@ -151,7 +151,7 @@ task Play () {
     val func select (d) {
         if common.G.sound {
             ifs {
-                width_bar() <= 3 => eng.play(menu_.SND.tap1, 0.5)
+                width_bar() <= 3 => eng.play(menu.SND.tap1, 0.5)
                 width_bar() <= 7 => eng.play(SND.tap2, 0.7)
                 else => eng.play(SND.tap3, 0.9)
             }
@@ -167,10 +167,10 @@ task Play () {
 
     ;; try_select_a_dot: the dots under the pointer, in the order of the group
     val func try_select () {
-        val px, py = (menu_.pointer_x(), menu_.pointer_y())
+        val px, py = (menu.pointer_x(), menu.pointer_y())
         loop t in dots {
             val e = t.s
-            if e.alive && !e.selected && menu_.contains(t.b, px, py) {
+            if e.alive && !e.selected && menu.contains(t.b, px, py) {
                 if st.kind == -1 {
                     set st.kind = e.frame
                 }
@@ -274,7 +274,7 @@ task Play () {
             move_down()
             add_missing()
             ;; update_score_and_labels
-            if common.G.sound { eng.play(menu_.SND.combo, 0.4) }
+            if common.G.sound { eng.play(menu.SND.combo, 0.4) }
             set st.moves += 1
             set label_moves.s = to.string(st.moves) ++ "/20"
             set common.G.score += st.count * multiplier()

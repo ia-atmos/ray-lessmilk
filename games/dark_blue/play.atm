@@ -13,7 +13,7 @@ val arcade116 = import "../../lib/arcade116.atm"
 val game      = import "../../lib/game.atm"
 
 val common    = import "common.atm"
-val levels_   = import "levels.atm"
+val levels    = import "levels.atm"
 
 pin IMG = [
     player = eng.image(common.A ++ "images/player3.png", 24, 30),
@@ -186,7 +186,7 @@ task Play () {
         }
         vector.clear(st.labels)
 
-        set st.lv = levels_.LEVELS[st.level - 1]
+        set st.lv = levels.LEVELS[st.level - 1]
         val lv = st.lv
         set st.map = arcade116.Tilemap6(lv.rows, 20, 20)
         arcade116.map6_collision(st.map, 0, 1)

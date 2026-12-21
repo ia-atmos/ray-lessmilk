@@ -11,7 +11,7 @@ val particles = import "../../lib/particles.atm"
 val game      = import "../../lib/game.atm"
 
 val common    = import "common.atm"
-val menu_     = import "menu.atm"
+val menu      = import "menu.atm"
 
 pin IMG = [
     heart  = eng.image(common.A ++ "images/heart.png"),
@@ -99,7 +99,7 @@ task Play () {
     particles.emitter_start(emitter, false, 1000, 15, 0)
     set emitter.w = 50
     spawn particles.Emitter_run(emitter)
-    val pb = physics.Body(sprite.Sprite(menu_.IMG.princess, (common.W/2) + 100, common.H - 200), :princess)
+    val pb = physics.Body(sprite.Sprite(menu.IMG.princess, (common.W/2) + 100, common.H - 200), :princess)
     val princess = pb.spr
     set pb.gy = 12
     set princess.ax, princess.ay = (0.5, 1)
@@ -139,10 +139,10 @@ task Play () {
     }
 
     val func add_platform (y, x) {
-        thing(platforms, 15, menu_.IMG.platform, :platform, \(p, b) {
+        thing(platforms, 15, menu.IMG.platform, :platform, \(p, b) {
             set b.immovable = true
             set b.allow.down, b.allow.right, b.allow.left = (false, false, false)
-            val pw = menu_.IMG.platform.fw * p.sx
+            val pw = menu.IMG.platform.fw * p.sx
             val px = if x == nil => (eng.rand((common.W - pw) - 10) + (pw / 2)) + 5 => x
             physics.sprite_reset(p, b, px, y)
             set p.ax, p.ay = (0.5, 0.5)
@@ -337,7 +337,7 @@ task Play () {
                 val b = t.b
                 val p = b.spr
                 if p.alive {
-                    val pw, ph = (menu_.IMG.platform.fw * p.sx, menu_.IMG.platform.fh * p.sy)
+                    val pw, ph = (menu.IMG.platform.fw * p.sx, menu.IMG.platform.fh * p.sy)
                     ifs {
                         ((p.x + (pw / 2)) >= common.W) && (b.vx > 0) => set b.vx = -120
                         ((p.x - (pw / 2)) <= 0) && (b.vx < 0) => set b.vx = 120
@@ -372,8 +372,8 @@ task Play () {
             princess.x > (common.W - 20) => set princess.x = common.W - 20
         }
         if pb.touching.down && (princess.sy == 1) {
-            if common.G.sound { eng.play(menu_.SND.jump, 0.15) }
-            spawn @tweens menu_.Squash(princess, pb, if princess.sx == 1 => 1.3 => -1.3, true)
+            if common.G.sound { eng.play(menu.SND.jump, 0.15) }
+            spawn @tweens menu.Squash(princess, pb, if princess.sx == 1 => 1.3 => -1.3, true)
         }
         set pb.vx = 0
         emit :move

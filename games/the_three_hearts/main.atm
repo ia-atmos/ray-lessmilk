@@ -12,22 +12,22 @@ val common = import "common.atm"
 
 ray.window([title="The Three Hearts", width=common.W, height=common.H])
 
-val map_  = import "map.atm"
-val menu_ = import "menu.atm"
-val play_ = import "play.atm"
+val map  = import "map.atm"
+val menu = import "menu.atm"
+val play = import "play.atm"
 
 spawn game.Game(common.W, common.H, 2)
 
 ;; [trace]
-spawn game.Tracer(play_.trace)
+spawn game.Tracer(play.trace)
 
 ;; the screens, each at its label (the trace reads where it is,
 ;; doc/screens-labels.md)
 task Screens () {
     ::menu::
-    await menu_.Menu()
+    await menu.Menu()
     ::play::
-    await play_.Play()
+    await play.Play()
 }
 pin screens = spawn Screens()
 set :out common.G.screens = screens

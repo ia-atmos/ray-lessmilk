@@ -11,8 +11,8 @@ val input   = import "../../lib/input.atm"
 val game    = import "../../lib/game.atm"
 
 val common  = import "common.atm"
-val levels_ = import "levels.atm"
-val menu_   = import "menu.atm"
+val levels  = import "levels.atm"
+val menu    = import "menu.atm"
 
 pin SND = [
     hit   = eng.sound(common.A ++ "sounds/hit.wav"),
@@ -30,9 +30,9 @@ task Play () {
     pin phys = spawn physics.Physics_screen()         ;; the bodies of the screen (Physics)
     set :out world.Physics.scr = phys
     game.input_reset()
-    pin holes = physics.Group(menu_.IMG.hole, 10, :hole)
-    pin boxes = physics.Group(menu_.IMG.box, 10, :box)
-    pin walls = physics.Group(menu_.IMG.wall, 10, :wall)
+    pin holes = physics.Group(menu.IMG.hole, 10, :hole)
+    pin boxes = physics.Group(menu.IMG.box, 10, :box)
+    pin walls = physics.Group(menu.IMG.wall, 10, :wall)
     loop _, x in boxes.slots {
         set x.s.oob_kill = true
         input.input_enable(x.s)
@@ -41,13 +41,13 @@ task Play () {
     loop _, x in walls.slots {
         set x.b.immovable = true
     }
-    val rbody = physics.Body(sprite.Sprite(menu_.IMG.wall, common.W - 80, 0), :button)
+    val rbody = physics.Body(sprite.Sprite(menu.IMG.wall, common.W - 80, 0), :button)
     val reset_button = rbody.spr
     set reset_button.alpha = 0
     set reset_button.sx, reset_button.sy = (1.5, 0.8)
     input.input_enable(reset_button)
     pin title = sprite.Text(10, 10, "Fill the Holes", 20)
-    pin level_label = sprite.Text(common.W/2, 10, "1/" ++ to.string(#levels_.MAP), 20)
+    pin level_label = sprite.Text(common.W/2, 10, "1/" ++ to.string(#levels.MAP), 20)
     set level_label.ax = 0.5
     pin restart_label = sprite.Text(common.W - 70, 10, "restart", 20)
     pin expl = sprite.Text(common.W/2, common.H - 35, "", 20)
@@ -94,14 +94,14 @@ task Play () {
         }
         set t.s.sx, t.s.sy = (1, 1)
         set t.s.ax, t.s.ay = (0.5, 0.5)
-        physics.sprite_reset(t.s, t.b, x + (menu_.IMG.box.fw / 2), y + (menu_.IMG.box.fh / 2))
+        physics.sprite_reset(t.s, t.b, x + (menu.IMG.box.fw / 2), y + (menu.IMG.box.fh / 2))
         set t.s.sx, t.s.sy = (0.1, 0.1)
         spawn @tweens motion.Motion(t.s, &[sx=1, sy=1], 1000, motion.Ease.bounce_out)
     }
 
     val func draw_level () {
         eng.play(SND.next, 0.1)
-        loop i, row in levels_.MAP[st.level] {
+        loop i, row in levels.MAP[st.level] {
             loop j, k in row {
                 if k != 0 {
                     add_tile((j * common.TILE) + common.OX, (i * common.TILE) + common.OY, k)
@@ -109,7 +109,7 @@ task Play () {
             }
         }
         set expl.x, expl.y = (common.W/2, common.H - 35)
-        set expl.s = levels_.TEXT[st.level]
+        set expl.s = levels.TEXT[st.level]
         set expl.sx, expl.sy = (0.1, 0.1)
         spawn @tweens motion.Motion(expl, &[sx=1, sy=1], 1000, motion.Ease.bounce_out)
     }
@@ -131,7 +131,7 @@ task Play () {
                     loop in x.s.listeners {
                         set common.G.user_clicks += 1
                         if x.s.alive && (x.b.vx == 0) && (x.b.vy == 0) {
-                            menu_.push_box(x.s, x.b, ray.mouse_x(), ray.mouse_y())
+                            menu.push_box(x.s, x.b, ray.mouse_x(), ray.mouse_y())
                         }
                     }
                 }
@@ -227,8 +227,8 @@ task Play () {
         ;; next_level
         clear_level()
         set st.level += 1
-        until st.level == #levels_.MAP
-        set level_label.s = to.string(st.level + 1) ++ "/" ++ to.string(#levels_.MAP)
+        until st.level == #levels.MAP
+        set level_label.s = to.string(st.level + 1) ++ "/" ++ to.string(#levels.MAP)
         draw_level()
     }
 }

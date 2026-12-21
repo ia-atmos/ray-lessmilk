@@ -11,26 +11,26 @@ val common = import "common.atm"
 
 ray.window([title="Pixel War", width=common.W, height=common.H])
 
-val intro_ = import "intro.atm"
-val play_  = import "play.atm"
-val over_  = import "over.atm"
+val intro = import "intro.atm"
+val play  = import "play.atm"
+val over  = import "over.atm"
 
 spawn game.Game(common.W, common.H)
 
 ;; [trace]
-spawn game.Tracer(play_.trace)
+spawn game.Tracer(play.trace)
 
 ;; the screens, each at its label (the trace reads where it is,
 ;; doc/screens-labels.md)
 task Screens () {
     ::intro::
-    await intro_.Intro()
+    await intro.Intro()
     var shown = nil                 ;; what Play gives to Over
     loop {
         ::play::
-        set shown = await play_.Play()
+        set shown = await play.Play()
         ::end::
-        await over_.Over(shown)
+        await over.Over(shown)
     }
 }
 pin screens = spawn Screens()

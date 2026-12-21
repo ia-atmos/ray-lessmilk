@@ -9,7 +9,7 @@ val particles = import "../../lib/particles.atm"
 val game      = import "../../lib/game.atm"
 
 val common    = import "common.atm"
-val menu_     = import "menu.atm"
+val menu      = import "menu.atm"
 
 task End () {
     pin phys = spawn physics.Physics_screen()         ;; the bodies of the screen (Physics)
@@ -21,8 +21,8 @@ task End () {
         set t.ax, t.ay = (0.5, 0.5)
     }
     set l1.sx, l1.sy = (1, 1)
-    spawn menu_.Pulse(l1, 1.3, 1000)
-    pin emitter = particles.Emitter([menu_.IMG.box, menu_.IMG.hole, menu_.IMG.wall], 100)
+    spawn menu.Pulse(l1, 1.3, 1000)
+    pin emitter = particles.Emitter([menu.IMG.box, menu.IMG.hole, menu.IMG.wall], 100)
     set emitter.x, emitter.y = (common.W/2, -200)
     spawn particles.Emitter_run(emitter)
     particles.emitter_start(emitter, false, 5000, 200)

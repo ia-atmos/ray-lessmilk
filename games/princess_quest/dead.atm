@@ -8,7 +8,7 @@ val motion = import "../../lib/motion.atm"
 val game   = import "../../lib/game.atm"
 
 val common = import "common.atm"
-val menu_  = import "menu.atm"
+val menu   = import "menu.atm"
 
 pin IMG = [
     zoom = eng.image(common.A ++ "images/princess_zoom.png"),
@@ -28,7 +28,7 @@ task Dead () {
         set t.ax, t.ay = (0.5, 0.5)
     }
     set t3.angle = 0
-    spawn menu_.Swing(t3, 300)
+    spawn menu.Swing(t3, 300)
     pin zoom = sprite.Sprite(IMG.zoom, common.W/2, common.H + common.H)
     set zoom.ax, zoom.ay = (0.5, 1)
     spawn motion.Motion(t4, &[y=300], 2000, motion.Ease.bounce_out)
