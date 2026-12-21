@@ -11,23 +11,25 @@ val particles = import "../../lib/particles.atm"
 val game = import "../../lib/game.atm"
 val common = import "common.atm"
 
-pin IMG_PLAYER = eng.image(common.A ++ "images/player.png")
-pin IMG_FIRE   = eng.image(common.A ++ "images/fire.png")
-pin IMG_BONUS  = eng.image(common.A ++ "images/bonus.png")
-pin IMG_PIXEL  = eng.image(common.A ++ "images/pixel.png")
-pin IMG_BULLET = eng.image(common.A ++ "images/bullet.png", 16, 32)
-pin IMG_ENEMY  = eng.image(common.A ++ "images/enemy.png")
-val SND_HIT   = eng.sound(common.A ++ "sounds/hit.wav")
-val SND_FIRE  = eng.sound(common.A ++ "sounds/fire.wav")
-val SND_EXP   = eng.sound(common.A ++ "sounds/exp.wav")
-val SND_BONUS = eng.sound(common.A ++ "sounds/bonus.wav")
-
-;; rand(num) of the original
+pin IMG = [
+    player = eng.image(common.A ++ "images/player.png"),
+    fire   = eng.image(common.A ++ "images/fire.png"),
+    bonus  = eng.image(common.A ++ "images/bonus.png"),
+    pixel  = eng.image(common.A ++ "images/pixel.png"),
+    bullet = eng.image(common.A ++ "images/bullet.png", 16, 32),
+    enemy  = eng.image(common.A ++ "images/enemy.png"),
+]
+pin SND = [
+    hit   = eng.sound(common.A ++ "sounds/hit.wav"),
+    fire  = eng.sound(common.A ++ "sounds/fire.wav"),
+    exp   = eng.sound(common.A ++ "sounds/exp.wav"),
+    bonus = eng.sound(common.A ++ "sounds/bonus.wav"),
+]
 
 ;; a tween of the player down and back, chained
 task Bump (p, y0, dy, ms) {
-    await motion.Motion(p, [y=y0 + dy], ms)
-    await motion.Motion(p, [y=y0], ms)
+    await motion.Motion(p, &[y=y0 + dy], ms)
+    await motion.Motion(p, &[y=y0], ms)
 }
 
 task Play () {
@@ -38,20 +40,20 @@ task Play () {
     var lives, evolution = (3, 1)
     set common.G.score = 0
 
-    pin enemies = physics.Group(IMG_ENEMY, 25, :enemy)
-    pin fires   = physics.Group(IMG_FIRE, 25, :fire)
-    pin bonuses = physics.Group(IMG_BONUS, 3, :bonus)
-    pin bullets = physics.Group(IMG_BULLET, 25, :bullet)
+    pin enemies = physics.Group(IMG.enemy, 25, :enemy)
+    pin fires   = physics.Group(IMG.fire, 25, :fire)
+    pin bonuses = physics.Group(IMG.bonus, 3, :bonus)
+    pin bullets = physics.Group(IMG.bullet, 25, :bullet)
     loop _, g in [enemies, fires, bonuses, bullets] {
         loop _, x in g.slots {
             set x.s.oob_kill = true
         }
     }
-    val pbody = physics.Body(sprite.Sprite(IMG_PLAYER, common.W/2, player_y), :player)
+    val pbody = physics.Body(sprite.Sprite(IMG.player, common.W/2, player_y), :player)
     val player = pbody.spr
     set pbody.world = true
 
-    pin emitter = particles.Emitter(IMG_PIXEL, 200)
+    pin emitter = particles.Emitter(IMG.pixel, 200)
     set emitter.gravity = 0
     spawn particles.Emitter_run(emitter)
 
@@ -99,14 +101,14 @@ task Play () {
     ;; oneFire
     val func one_fire (x, y) {
         val f = physics.group_first_dead(fires)
-        physics.sprite_reset(f.s, f.b, x - (IMG_FIRE.fw / 2), y - IMG_FIRE.fh)
+        physics.sprite_reset(f.s, f.b, x - (IMG.fire.fw / 2), y - IMG.fire.fh)
         set f.b.vy = -500
     }
 
     ;; fire: one, two, or three fires, by the evolution
     val func fire () {
-        eng.play(SND_FIRE, 0.1)
-        val pw = IMG_PLAYER.fw
+        eng.play(SND.fire, 0.1)
+        val pw = IMG.player.fw
         ifs {
             evolution == 1 => one_fire(player.x + (pw / 2), player.y)
             evolution == 2 => {
@@ -150,8 +152,8 @@ task Play () {
         loop {
             val e = physics.group_first_dead(enemies)
             if e {
-                physics.body_set_size(e.b, IMG_ENEMY.fw, IMG_ENEMY.fh / 2, 0, 0)
-                physics.sprite_reset(e.s, e.b, (eng.rand((common.W / IMG_ENEMY.fw) - 1) * IMG_ENEMY.fw) + 7, -IMG_ENEMY.fh)
+                physics.body_set_size(e.b, IMG.enemy.fw, IMG.enemy.fh / 2, 0, 0)
+                physics.sprite_reset(e.s, e.b, (eng.rand((common.W / IMG.enemy.fw) - 1) * IMG.enemy.fw) + 7, -IMG.enemy.fh)
                 set e.b.vy = 300
             }
             await game.Wait(250)
@@ -165,7 +167,7 @@ task Play () {
             val wait = 1000 - (common.G.score / 2)
             val b = physics.group_first_dead(bullets)
             if b {
-                physics.sprite_reset(b.s, b.b, eng.rand(common.W - IMG_BULLET.fw), -IMG_BULLET.fh)
+                physics.sprite_reset(b.s, b.b, eng.rand(common.W - IMG.bullet.fw), -IMG.bullet.fh)
                 set b.b.vy = 350
                 sprite.sprite_add(b.s, :move)
                 sprite.sprite_play(b.s, :move, 4, true)
@@ -179,7 +181,7 @@ task Play () {
         await :update
         loop {
             val x = physics.group_first_dead(bonuses)
-            physics.sprite_reset(x.s, x.b, eng.rand(common.W - IMG_BONUS.fw) + (IMG_BONUS.fw / 2), -IMG_BONUS.fh / 2)
+            physics.sprite_reset(x.s, x.b, eng.rand(common.W - IMG.bonus.fw) + (IMG.bonus.fw / 2), -IMG.bonus.fh / 2)
             set x.b.vy = 150
             set x.s.ax, x.s.ay = (0.5, 0.5)
             spawn @tweens motion.Motion(x.s, &[angle=360], 3500)
@@ -199,7 +201,7 @@ task Play () {
             set ends@+ = common.G.score
         }
         physics.sprite_kill(other.spr)
-        eng.play(SND_HIT, 0.2)
+        eng.play(SND.hit, 0.2)
         spawn @tweens Bump(player, player_y, 20, 100)
         set evolution = 1
         set lives_text.s = to.string(lives)
@@ -212,9 +214,9 @@ task Play () {
         loop _, f in fires.slots {
             if f.s.exists {
                 loop _, e in physics.overlap_list(f.b, :enemy) {
-                    eng.play(SND_EXP, 0.1)
-                    set emitter.x = e.spr.x + (IMG_ENEMY.fw / 2)
-                    set emitter.y = e.spr.y + (IMG_ENEMY.fh / 2)
+                    eng.play(SND.exp, 0.1)
+                    set emitter.x = e.spr.x + (IMG.enemy.fw / 2)
+                    set emitter.y = e.spr.y + (IMG.enemy.fh / 2)
                     physics.sprite_kill(f.s)
                     physics.sprite_kill(e.spr)
                     particles.emitter_start(emitter, true, 300, nil, 10)
@@ -223,7 +225,7 @@ task Play () {
             }
         }
         loop _, b in physics.overlap_list(pbody, :bonus) {
-            eng.play(SND_BONUS, 0.1)
+            eng.play(SND.bonus, 0.1)
             physics.sprite_kill(b.spr)
             set evolution += 1
             update_score(100)

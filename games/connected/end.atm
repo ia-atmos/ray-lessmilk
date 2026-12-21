@@ -23,7 +23,7 @@ task End () {
     set restart.ax, restart.ay, restart.color = (0.5, 0.5, common.INK)
     set restart.angle = 0
     spawn menu_.Swing(restart, 300)
-    pin emitter = particles.Emitter(menu_.IMG_DOT, 100)
+    pin emitter = particles.Emitter(menu_.IMG.dot, 100)
     set emitter.x, emitter.y = (common.W/2, -200)
     spawn particles.Emitter_run(emitter)
     particles.emitter_start(emitter, false, 5000, 200)

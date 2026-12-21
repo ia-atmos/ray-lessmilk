@@ -9,13 +9,15 @@ val game = import "../../lib/game.atm"
 val common = import "common.atm"
 val menu_ = import "menu.atm"
 
-pin IMG_SUCCESS = eng.image(common.A ++ "images/success2.png")
+pin IMG = [
+    success = eng.image(common.A ++ "images/success2.png"),
+]
 
 task End () {
     game.input_reset()
     set world.Camera.x, world.Camera.y = (0, 0)     ;; camera.follow(null), setPosition(0, 0)
     pin keys = game.Cursor()
-    pin logo = sprite.Sprite(IMG_SUCCESS, common.W/2, 150)
+    pin logo = sprite.Sprite(IMG.success, common.W/2, 150)
     set logo.ax, logo.ay = (0.5, 0.5)
     set logo.sx, logo.sy = (0, 0)
     spawn motion.Motion(logo, &[sx=1, sy=1], 1000, motion.Ease.bounce_out)

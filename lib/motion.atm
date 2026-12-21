@@ -1,8 +1,8 @@
 ;; Motion: what the tweens of Phaser did, as tasks.
 ;;
-;;      await Motion(obj, [x=100, y=50], 3000)              ;; linear, 3000 ms
-;;      await Motion(obj, [alpha=0], 800, Ease.quad_in)
-;;      spawn Motion(enemy, [x=tox, y=toy], 3000)           ;; in parallel
+;;      await Motion(obj, &[x=100, y=50], 3000)              ;; linear, 3000 ms
+;;      await Motion(obj, &[alpha=0], 800, Ease.quad_in)
+;;      spawn Motion(enemy, &[x=tox, y=toy], 3000)           ;; in parallel
 ;;
 ;; A task takes the fields of `obj` given in `to` from their current values
 ;; to the given ones in `ms` milliseconds. As in Phaser, each value is
@@ -30,8 +30,8 @@
 ;;
 ;;      await 500ms                             ;; .delay(500)
 ;;      loop {                                  ;; .to(a).to(b).loop()
-;;          await Motion(label, [angle=1], 500)
-;;          await Motion(label, [angle=-1], 500)
+;;          await Motion(label, &[angle=1], 500)
+;;          await Motion(label, &[angle=-1], 500)
 ;;      }
 
 ;; the list of tweens, and the tweens added in this pass
@@ -45,7 +45,7 @@ val Tweens = [ list = [], add = [] ]
 ;; The easings that the originals use. The same formulas are in reasings.h of
 ;; raylib, but in 32-bit floats: here they are in doubles, as in JavaScript,
 ;; so that the positions are the same as the originals'.
-val Ease = [
+val Ease = &[
     ;; Phaser.Easing.Linear.None, the default of a tween
     linear = func (k) {
         k

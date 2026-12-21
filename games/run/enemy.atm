@@ -9,16 +9,18 @@ val motion = import "../../lib/motion.atm"
 val physics = import "../../lib/physics.atm"
 val common = import "common.atm"
 
-pin IMG_ENEMY = [
-    eng.image(common.A ++ "images/enemy1.png", 32, 36),
-    eng.image(common.A ++ "images/enemy2.png", 28, 40),
+pin IMG = [
+    enemy = [
+        eng.image(common.A ++ "images/enemy1.png", 32, 36),
+        eng.image(common.A ++ "images/enemy2.png", 28, 40),
+    ],
 ]
 
 ;; newEnemy: the kind, then the side, then where it starts and goes, with the
 ;; draws of the original in the same order
 func new_enemy () {
     val kind = if eng.rand(2) == 1 => 0 => 1
-    val img = IMG_ENEMY@kind
+    val img = IMG.enemy@kind
     val ew, eh = (img.fw, img.fh)
     val side = eng.rand(4)
     val x, y, tox, toy = match side {
@@ -32,7 +34,7 @@ func new_enemy () {
 
 task Enemy (kind, x, y, tox, toy) {
     val body = physics.Body(do {
-        val sp = sprite.Sprite(IMG_ENEMY@kind, x, y)
+        val sp = sprite.Sprite(IMG.enemy@kind, x, y)
         set sp.ax, sp.ay = (0.5, 0.5)
         sprite.angle_set(sp, 90 + ((math.atan2(y - toy, x - tox) * 180) / math.pi))
         sp
@@ -46,7 +48,7 @@ task Enemy (kind, x, y, tox, toy) {
     sprite.sprite_play(spr, :move, 5, true)
 
     par :any {
-        await motion.Motion(spr, [x=tox, y=toy], 3000)
+        await motion.Motion(spr, &[x=tox, y=toy], 3000)
         await false                         ;; stays where it stopped
     } with {
         await :pre while physics.in_world(spr)     ;; outOfBoundsKill

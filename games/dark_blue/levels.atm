@@ -3,7 +3,7 @@
 ;; tile: 0 none, 1 wall, 3 red), and the objects [gid, x, y, move, text].
 
 
-pin LEVELS = [
+val LEVELS = &[
     [   ;; 1
         rows = [
             "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000",

@@ -9,26 +9,28 @@ val scene = import "../../lib/scene.atm"
 val game = import "../../lib/game.atm"
 val common = import "common.atm"
 
-pin IMG_PLAYER = eng.image(common.A ++ "images/player.png")
-pin IMG_COIN   = eng.image(common.A ++ "images/coin.png")
-pin IMG_BG     = eng.image(common.A ++ "images/bg.png", 350, 350)
-val SND_MUSIC  = eng.music(common.A ++ "sounds/music.wav")   ;; it loops
-val SND_COIN   = eng.sound(common.A ++ "sounds/coin.wav")
-val SND_DEATH  = eng.sound(common.A ++ "sounds/death.wav")
-
-;; rand(num) of the original
+pin IMG = [
+    player = eng.image(common.A ++ "images/player.png"),
+    coin   = eng.image(common.A ++ "images/coin.png"),
+    bg     = eng.image(common.A ++ "images/bg.png", 350, 350),
+]
+pin SND = [
+    music = eng.music(common.A ++ "sounds/music.wav"),   ;; it loops
+    coin  = eng.sound(common.A ++ "sounds/coin.wav"),
+    death = eng.sound(common.A ++ "sounds/death.wav"),
+]
 
 ;; the death: the level shrinks to nothing, then End (state.start)
 task Vanish (level) {
     await motion.Motion(level, &[sx=0, sy=0], 500)
-    eng.stop_music(SND_MUSIC)               ;; onComplete: music.stop()
+    eng.stop_music(SND.music)               ;; onComplete: music.stop()
 }
 
 ;; the effect of 30: three tweens chained
 task Jump (level) {
-    await motion.Motion(level, [x=common.W/2, y=common.H/2], 5)
-    await motion.Motion(level, [x=common.W/2, y=common.H/2], 4000)
-    await motion.Motion(level, [x=(common.W/2) - 150, y=(common.H/2) - 150], 5)
+    await motion.Motion(level, &[x=common.W/2, y=common.H/2], 5)
+    await motion.Motion(level, &[x=common.W/2, y=common.H/2], 4000)
+    await motion.Motion(level, &[x=(common.W/2) - 150, y=(common.H/2) - 150], 5)
 }
 
 task Play () {
@@ -36,13 +38,13 @@ task Play () {
 
     ;; the group of the level: the background, the snake, the coin, the score
     pin level = scene.Group2(common.W/2, common.W/2)
-    val bg = scene.node_add(level, sprite.Sprite(IMG_BG, 0, 0))
+    val bg = scene.node_add(level, sprite.Sprite(IMG.bg, 0, 0))
     set bg.ax, bg.ay = (0.5, 0.5)
-    scene.body2(bg, IMG_BG.fw, IMG_BG.fh)
+    scene.body2(bg, IMG.bg.fw, IMG.bg.fh)
     val snake = scene.node_add(level, scene.Group2(0, 0))
     pin snake_array = []                ;; head first
     val func new_square (i, j) {
-        val sq = scene.node_add(snake, sprite.Sprite(IMG_PLAYER, 0, 0))
+        val sq = scene.node_add(snake, sprite.Sprite(IMG.player, 0, 0))
         set sq.ax, sq.ay = (0.5, 0.5)
         scene.sprite_reset2(sq, i * 20, j * 20)
         scene.body2(sq, 2, 2, 0, 0)
@@ -51,13 +53,13 @@ task Play () {
     new_square(0, 2)
     new_square(0, 3)
     new_square(0, 4)
-    val coin = scene.node_add(level, sprite.Sprite(IMG_COIN, 100, 100))
+    val coin = scene.node_add(level, sprite.Sprite(IMG.coin, 100, 100))
     set coin.ax, coin.ay = (0.5, 0.5)
     scene.body2(coin, 1, 1, 0, 0)
     val score_label = scene.node_add(level, sprite.Text(-160, -160, "0", 20))
 
     if common.G.sound {
-        eng.play_music(SND_MUSIC, 0.4)
+        eng.play_music(SND.music, 0.4)
     }
     set common.G.score = 0
     var direction, current = (1, nil)
@@ -125,7 +127,7 @@ task Play () {
         }
         ::over::
         if common.G.sound {
-            eng.play(SND_DEATH)
+            eng.play(SND.death)
         }
         val v = spawn @tweens Vanish(level)
         await v
@@ -136,7 +138,7 @@ task Play () {
 
     val func take_coin () {
         if common.G.sound {
-            eng.play(SND_COIN, 0.3)
+            eng.play(SND.coin, 0.3)
         }
         var rx, ry = (0, 0)
         loop {
@@ -173,19 +175,19 @@ task Play () {
         [5,  \{ spawn @tweens motion.Motion(level, &[angle=30], 5000) }],
         [10, \{ spawn @tweens motion.Motion(level, &[sx=0.5, sy=0.5], 3000) }],
         [15, \{
-            spawn @tweens motion.Motion(level, [x=common.W/2, y=common.H/2], 5000)
+            spawn @tweens motion.Motion(level, &[x=common.W/2, y=common.H/2], 5000)
             spawn @tweens motion.Motion(level, &[sx=0.3, sy=0.9], 5000)
             spawn @tweens motion.Motion(level, &[angle=0], 5000)
         }],
         [20, \{ spawn @tweens motion.Motion(level, &[sx=1, sy=1], 3000) }],
         [25, \{
             spawn @tweens motion.Motion(level, &[sx=0.2, sy=0.2], 5000)
-            spawn @tweens motion.Motion(level, [x=(common.W/2) + 150, y=(common.H/2) + 150], 5000)
+            spawn @tweens motion.Motion(level, &[x=(common.W/2) + 150, y=(common.H/2) + 150], 5000)
         }],
         [30, \{ spawn @tweens Jump(level) }],
         [35, \{
             spawn @tweens motion.Motion(level, &[sx=1, sy=1], 5000)
-            spawn @tweens motion.Motion(level, [x=common.W/2, y=common.H/2], 5000)
+            spawn @tweens motion.Motion(level, &[x=common.W/2, y=common.H/2], 5000)
         }],
         [40, \{ spawn @tweens motion.Motion(level, &[angle=-100], 5000) }],
         [45, \{ spawn @tweens motion.Motion(level, &[angle=-190], 3000) }],
@@ -256,4 +258,4 @@ func trace (p) {
 ;; [/trace]
 
 ;; what the other files of the game use of this one
-[SND_DEATH=SND_DEATH, Play=Play, trace=trace]
+[SND=SND, Play=Play, trace=trace]

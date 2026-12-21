@@ -125,7 +125,7 @@ func node_transform (n, p) {
 
 ;; the render: the transforms of the tree, under the world (at -camera)
 func scene_transform (g) {
-    pin root = [ a=1, b=0, c=0, d=1, tx=-world.Camera.x, ty=-world.Camera.y ]
+    val root = &[ a=1, b=0, c=0, d=1, tx=-world.Camera.x, ty=-world.Camera.y ]
     node_transform(g, root)
 }
 

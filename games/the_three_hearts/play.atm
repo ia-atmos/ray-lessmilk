@@ -14,22 +14,27 @@ val game = import "../../lib/game.atm"
 val common = import "common.atm"
 val map_ = import "map.atm"
 
-pin IMG_TILES  = eng.image(common.A ++ "images/tiles4.png", 40, 40)
-pin IMG_DEAD   = eng.image(common.A ++ "images/dead.png")
-pin IMG_PLAYER = eng.image(common.A ++ "images/player.png", 40, 40)
-pin IMG_ENEMY  = eng.image(common.A ++ "images/enemy.png")
-pin IMG_KEY    = eng.image(common.A ++ "images/key.png")
-pin IMG_DOOR   = eng.image(common.A ++ "images/door.png")
-pin IMG_HEART  = eng.image(common.A ++ "images/heart.png")
-;; the image of a sprite with no key, as the walls: 32 x 32, with no texture.
-;; The walls are visible (`exists`, set after `visible` in createFromObjects,
-;; makes them so), so Pixi keeps their transforms; nothing of them shows in
-;; the screens of the original, and the port draws nothing
-pin IMG_NONE   = [ w=32, h=32, fw=32, fh=32 ]
-val SND_MUSIC  = eng.sound(common.A ++ "sounds/music.wav")
-val SND_KEY    = eng.sound(common.A ++ "sounds/key.wav")
-val SND_HEART  = eng.sound(common.A ++ "sounds/heart.wav")
-val SND_DEAD   = eng.sound(common.A ++ "sounds/dead.wav")
+pin IMG = [
+    tiles  = eng.image(common.A ++ "images/tiles4.png", 40, 40),
+    dead   = eng.image(common.A ++ "images/dead.png"),
+    player = eng.image(common.A ++ "images/player.png", 40, 40),
+    enemy  = eng.image(common.A ++ "images/enemy.png"),
+    key    = eng.image(common.A ++ "images/key.png"),
+    door   = eng.image(common.A ++ "images/door.png"),
+    heart  = eng.image(common.A ++ "images/heart.png"),
+    ;; the image of a sprite with no key, as the walls: 32 x 32, with no
+    ;; texture. The walls are visible (`exists`, set after `visible` in
+    ;; createFromObjects, makes them so), so Pixi keeps their transforms;
+    ;; nothing of them shows in the screens of the original, and the port
+    ;; draws nothing
+    none   = [ w=32, h=32, fw=32, fh=32 ],
+]
+pin SND = [
+    music = eng.sound(common.A ++ "sounds/music.wav"),
+    key   = eng.sound(common.A ++ "sounds/key.wav"),
+    heart = eng.sound(common.A ++ "sounds/heart.wav"),
+    dead  = eng.sound(common.A ++ "sounds/dead.wav"),
+]
 
 ;; a door that opens: it shrinks, then is killed
 task Open (d) {
@@ -71,11 +76,11 @@ task Play () {
             }
         }
     }
-    create(16, IMG_ENEMY, enemies)
-    create(24, IMG_KEY, keys)
-    create(25, IMG_DOOR, doors)
-    create(22, IMG_NONE, walls)
-    create(23, IMG_HEART, hearts)
+    create(16, IMG.enemy, enemies)
+    create(24, IMG.key, keys)
+    create(25, IMG.door, doors)
+    create(22, IMG.none, walls)
+    create(23, IMG.heart, hearts)
     loop _, k in keys.kids {
         arcade201.body201(k)
     }
@@ -93,18 +98,18 @@ task Play () {
     loop _, h in hearts.kids {
         arcade201.body201(h)
         set h.ax, h.ay = (0.5, 0.5)
-        set h.x += IMG_HEART.fw / 2
-        set h.y += IMG_HEART.fh / 2
+        set h.x += IMG.heart.fw / 2
+        set h.y += IMG.heart.fh / 2
     }
     loop _, d in doors.kids {
         arcade201.body201(d)
         set d.body.immovable = true
         set d.ax, d.ay = (0.5, 0.5)
-        set d.x += IMG_DOOR.fw / 2
-        set d.y += IMG_DOOR.fh / 2
+        set d.x += IMG.door.fw / 2
+        set d.y += IMG.door.fh / 2
     }
 
-    val player = scene.node_add(tree, sprite.Sprite(IMG_PLAYER, common.W/2, 80))
+    val player = scene.node_add(tree, sprite.Sprite(IMG.player, common.W/2, 80))
     set player.ax, player.ay = (0.5, 0.5)
     set player.direction = 2
     set player.fidx = 0             ;; animations.frame, as the game sets it
@@ -116,10 +121,10 @@ task Play () {
     arcade201.body201(player)
 
     if common.G.sound {
-        eng.play(SND_MUSIC, 0.4)
+        eng.play(SND.music, 0.4)
     }
     pin st = [ cx = 0, cy = 0, hearts = 0 ]
-    val dead = scene.node_add(tree, sprite.Sprite(IMG_DEAD, 0, 0))
+    val dead = scene.node_add(tree, sprite.Sprite(IMG.dead, 0, 0))
     set dead.alpha = 0
     pin tweens = tasks()
     pin labels = []
@@ -154,7 +159,7 @@ task Play () {
     val func take_key (k) {
         open_door(k.key_id)
         if common.G.sound {
-            eng.play(SND_KEY, 0.3)
+            eng.play(SND.key, 0.3)
         }
         set k.alive, k.exists, k.visible = (false, false, false)
     }
@@ -176,7 +181,7 @@ task Play () {
         spawn @tweens motion.Motion(h, &[sx=2, sy=2], 200)
         spawn @tweens motion.Motion(h, &[alpha=0], 300)
         if common.G.sound {
-            eng.play(SND_HEART, 0.3)
+            eng.play(SND.heart, 0.3)
         }
         set st.hearts += 1
         if st.hearts == 3 {
@@ -257,7 +262,7 @@ task Play () {
         loop {
             await :die
             if common.G.sound {
-                eng.play(SND_DEAD, 0.2)         ;; dead_s (fixed: 11.patch)
+                eng.play(SND.dead, 0.2)         ;; dead_s (fixed: 11.patch)
             }
             set player.alive = false
             mute moves(true)
@@ -296,7 +301,7 @@ task Play () {
                 loop i in (common.W / 40) + 1 {
                     val t = arcade201.map201_at(map, c0 + i, r0 + j)
                     if t != 0 {
-                        eng.draw(IMG_TILES, t - 1, ((c0 + i) * 40) - world.Camera.x, ((r0 + j) * 40) - world.Camera.y)
+                        eng.draw(IMG.tiles, t - 1, ((c0 + i) * 40) - world.Camera.x, ((r0 + j) * 40) - world.Camera.y)
                     }
                 }
             }
@@ -336,7 +341,7 @@ task Play () {
             update(230)
             until room_left()
         }
-        val slide = spawn @slides motion.Motion(world.Camera, [x=st.cx * common.W, y=st.cy * common.H], 600)
+        val slide = spawn @slides motion.Motion(world.Camera, &[x=st.cx * common.W, y=st.cy * common.H], 600)
         par :any {
             await slide
         } with {

@@ -13,15 +13,19 @@ val game = import "../../lib/game.atm"
 val common = import "common.atm"
 val levels_ = import "levels.atm"
 
-pin IMG_PLAYER = eng.image(common.A ++ "images/player3.png", 24, 30)
-pin IMG_COIN   = eng.image(common.A ++ "images/coin.png")
-pin IMG_ENEMY  = eng.image(common.A ++ "images/enemy.png")
-pin IMG_TILES  = eng.image(common.A ++ "images/tiles.png", 20, 20)
-val SND_COIN   = eng.sound(common.A ++ "sounds/coin.wav")
-val SND_DEAD   = eng.sound(common.A ++ "sounds/dead.wav")
-val SND_YEAH   = eng.sound(common.A ++ "sounds/yeah.mp3")
-val SND_JUMP   = eng.sound(common.A ++ "sounds/jump.wav")
-val SND_MUSIC  = eng.music(common.A ++ "sounds/music.wav")   ;; it loops
+pin IMG = [
+    player = eng.image(common.A ++ "images/player3.png", 24, 30),
+    coin   = eng.image(common.A ++ "images/coin.png"),
+    enemy  = eng.image(common.A ++ "images/enemy.png"),
+    tiles  = eng.image(common.A ++ "images/tiles.png", 20, 20),
+]
+pin SND = [
+    coin  = eng.sound(common.A ++ "sounds/coin.wav"),
+    dead  = eng.sound(common.A ++ "sounds/dead.wav"),
+    yeah  = eng.sound(common.A ++ "sounds/yeah.mp3"),
+    jump  = eng.sound(common.A ++ "sounds/jump.wav"),
+    music = eng.music(common.A ++ "sounds/music.wav"),   ;; it loops
+]
 
 ;; a coin floats: .to({y:"-5"}, 300).to({y:"+5"}, 300).loop()
 task Float (c) {
@@ -61,7 +65,7 @@ task Play () {
     game.input_reset()
     pin keys = game.Cursor()
 
-    pin player = sprite.Sprite(IMG_PLAYER, (common.W/2) - 50, common.H/2)
+    pin player = sprite.Sprite(IMG.player, (common.W/2) - 50, common.H/2)
     set player.fresh = true
     pin pbody = arcade116.Body6(player)
     set pbody.world = true
@@ -82,7 +86,7 @@ task Play () {
     pin enemies = tasks()
     pin pools = [coins, enemies]        ;; in the order of the world
     val task Coin (o) {
-        val s = sprite.Sprite(IMG_COIN, o@1, o@2)
+        val s = sprite.Sprite(IMG.coin, o@1, o@2)
         pin tw = tasks()
         set s.fresh = true
         set s.ax, s.ay = (0, 1)
@@ -96,13 +100,13 @@ task Play () {
             spawn @tw Shrink(s)
             set st.taken += 1
             if common.G.sound {
-                eng.play(SND_COIN, 0.2)
+                eng.play(SND.coin, 0.2)
             }
             await false
         }
     }
     val task Enemy (o) {
-        val s = sprite.Sprite(IMG_ENEMY, o@1, o@2)
+        val s = sprite.Sprite(IMG.enemy, o@1, o@2)
         set s.fresh = true
         set s.ax, s.ay = (0, 1)
         val b = arcade116.Body6(s)
@@ -127,7 +131,7 @@ task Play () {
     }
 
     if common.G.sound {
-        eng.play_music(SND_MUSIC, 0.2)
+        eng.play_music(SND.music, 0.2)
     }
 
     ;; createFromObjects of the coins: new sprites at the end of the group,
@@ -154,7 +158,7 @@ task Play () {
     val func player_dead () {
         set common.G.dead += 1
         if common.G.sound {
-            eng.play(SND_DEAD, 0.3)
+            eng.play(SND.dead, 0.3)
         }
         if st.level == 6 {
             arcade116.body6_reset(pbody, (common.W/2) - 50, (common.H/2) - 100)
@@ -274,7 +278,7 @@ task Play () {
                 if up && pbody.blocked.down {
                     set pbody.vy = -200
                     if common.G.sound {
-                        eng.play(SND_JUMP, 0.2)
+                        eng.play(SND.jump, 0.2)
                     }
                     set st.jump = 1
                 } else {
@@ -299,11 +303,11 @@ task Play () {
                 load_map()
             } else {
                 if common.G.sound {
-                    eng.play(SND_YEAH, 0.3)
+                    eng.play(SND.yeah, 0.3)
                 }
                 set pbody.gy, pbody.vx, pbody.vy = (0, 0, 0)
                 if st.level == 6 {
-                    eng.stop_music(SND_MUSIC)       ;; music.stop()
+                    eng.stop_music(SND.music)       ;; music.stop()
                 }
                 mute moves(true)
                 mute jumps(true)
@@ -372,7 +376,7 @@ task Play () {
                 loop i in (common.W / 20) + 1 {
                     val t = arcade116.map6_at(m, c0 + i, r0 + j)
                     if t != 0 {
-                        eng.draw(IMG_TILES, t - 1, ((c0 + i) * 20) - world.Camera.x, ((r0 + j) * 20) - world.Camera.y)
+                        eng.draw(IMG.tiles, t - 1, ((c0 + i) * 20) - world.Camera.x, ((r0 + j) * 20) - world.Camera.y)
                     }
                 }
             }

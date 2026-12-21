@@ -9,38 +9,42 @@ val physics = import "../../lib/physics.atm"
 val game = import "../../lib/game.atm"
 val common = import "common.atm"
 
-pin IMG_BRICK  = eng.image(common.A ++ "images/brick.png")
-pin IMG_PLAYER = eng.image(common.A ++ "images/player.png", 27, 33)
-pin IMG_ENEMY  = eng.image(common.A ++ "images/enemy.png", 18, 27)
-pin IMG_COIN   = eng.image(common.A ++ "images/coin.png")
-val SND_KILL  = eng.sound(common.A ++ "sounds/kill.wav")
-val SND_JUMP  = eng.sound(common.A ++ "sounds/jump.wav")
-val SND_COIN  = eng.sound(common.A ++ "sounds/coin.wav")
-val SND_DEAD  = eng.sound(common.A ++ "sounds/dead.wav")
-val SND_MUSIC = eng.sound(common.A ++ "sounds/music.wav")
+pin IMG = [
+    brick  = eng.image(common.A ++ "images/brick.png"),
+    player = eng.image(common.A ++ "images/player.png", 27, 33),
+    enemy  = eng.image(common.A ++ "images/enemy.png", 18, 27),
+    coin   = eng.image(common.A ++ "images/coin.png"),
+]
+pin SND = [
+    kill  = eng.sound(common.A ++ "sounds/kill.wav"),
+    jump  = eng.sound(common.A ++ "sounds/jump.wav"),
+    coin  = eng.sound(common.A ++ "sounds/coin.wav"),
+    dead  = eng.sound(common.A ++ "sounds/dead.wav"),
+    music = eng.sound(common.A ++ "sounds/music.wav"),
+]
 
-;; the coins, by score
-pin COINS0 = [[150, common.H/2], [common.W-150, common.H/2], [50, common.H-100], [common.W-50, common.H-100]]
-pin COINS1 = COINS0 ++ [[60, 100], [common.W-60, 100]]
-pin COINS2 = COINS1 ++ [[130, 50], [common.W-130, 50], [200, common.H-60], [common.W-200, common.H-60]]
-
-;; rand(num) of the original
+;; the coins: the first 4, 6 or 10 of them, by score
+val COINS = &[
+    [150, common.H/2], [common.W-150, common.H/2], [50, common.H-100], [common.W-50, common.H-100],
+    [60, 100], [common.W-60, 100],
+    [130, 50], [common.W-130, 50], [200, common.H-60], [common.W-200, common.H-60],
+]
 
 ;; the level: the bricks, scaled, of two groups (x, y, ax, ay, sx, sy)
-pin PLATFORMS = [
+val PLATFORMS = &[
     [0, common.H, 0, 1, 11, 1], [0, common.H-20, 0, 1, 4, 1],
     [(common.W/2)+30, common.H, 0, 1, 11, 1], [(common.W/2)+170, common.H-20, 0, 1, 4, 1],
     [0, 0, 0, 0, 9, 1], [(common.W/2)+60, 0, 0, 0, 9, 1],
     [common.W/2, ((common.H*1)/4)+10, 0.5, 0.5, 14, 1], [common.W/2, ((common.H*3)/4)-10, 0.5, 0.5, 14, 1],
     [0, common.H/2, 0, 0.5, 5, 1], [(common.W/2)+150, common.H/2, 0, 0.5, 5, 1],
 ]
-pin WALLS = [ [0, 0, 0, 0, 1, 17.5], [common.W, 0, 1, 0, 1, 17.5] ]
+val WALLS = &[ [0, 0, 0, 0, 1, 17.5], [common.W, 0, 1, 0, 1, 17.5] ]
 
 ;; a group made with group.create, of sprites that exist
 func Bricks (list, grp) {
     val slots = []
     loop _, d in list {
-        val b = physics.Body(sprite.Sprite(IMG_BRICK, d@0, d@1), grp)
+        val b = physics.Body(sprite.Sprite(IMG.brick, d@0, d@1), grp)
         val s = b.spr
         set s.ax, s.ay, s.sx, s.sy = (d@2, d@3, d@4, d@5)
         set b.immovable = true
@@ -52,14 +56,14 @@ func Bricks (list, grp) {
 
 ;; shakeScreen: the camera, in y and in x, three tweens each, chained
 task Shake (k, i, t) {
-    await motion.Motion(world.Camera, [@(k)=i], t)
-    await motion.Motion(world.Camera, [@(k)=-i], t)
-    await motion.Motion(world.Camera, [@(k)=0], t)
+    await motion.Motion(world.Camera, &[@(k)=i], t)
+    await motion.Motion(world.Camera, &[@(k)=-i], t)
+    await motion.Motion(world.Camera, &[@(k)=0], t)
 }
 
 ;; playerDie: the man falls; then (onComplete) playerInit
 task Fall (p) {
-    await motion.Motion(p, [y=common.H+10], 500)
+    await motion.Motion(p, &[y=common.H+10], 500)
     set p.x, p.y = (common.W/2, common.H/2)
     set p.alive = true
 }
@@ -75,7 +79,7 @@ task Play () {
     set :out world.Physics.scr = phys
     set world.Physics.x, world.Physics.y, world.Physics.w, world.Physics.h = (-50, -50, 800, 800)     ;; world.setBounds
     pin keys = game.Cursor()
-    val pbody = physics.Body(sprite.Sprite(IMG_PLAYER, common.W/2, common.H/2), :player)
+    val pbody = physics.Body(sprite.Sprite(IMG.player, common.W/2, common.H/2), :player)
     val player = pbody.spr
     set pbody.gy = 12
     set player.ax, player.ay = (0.5, 0.5)
@@ -86,7 +90,7 @@ task Play () {
     pin corners = [[0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0]]  ;; of the player and of a penguin
     pin enemies = tasks(40)             ;; as many as the group of the original
 
-    val cbody = physics.Body(sprite.Sprite(IMG_COIN, 150, common.H/2), :coin)
+    val cbody = physics.Body(sprite.Sprite(IMG.coin, 150, common.H/2), :coin)
     val coin = cbody.spr
     set cbody.gy, cbody.by = (10, 0.3)
     set coin.ax, coin.ay = (0.5, 0.5)
@@ -99,7 +103,7 @@ task Play () {
     set label_tuto.ax, label_tuto.ay = (0.5, 0.5)
     var score, best = (0, 0)
     var coin_x = 0
-    eng.play(SND_MUSIC, 0.3)
+    eng.play(SND.music, 0.3)
     pin platforms = Bricks(PLATFORMS, :platform)
     pin walls     = Bricks(WALLS, :wall)
     pin tweens = tasks()
@@ -147,7 +151,7 @@ task Play () {
         spawn @(e.tw) Flatten(e)
         set e.alive = false
         if !all {
-            eng.play(SND_KILL, 0.15)
+            eng.play(SND.kill, 0.15)
             shake(2, 80)
             emit @:global :kill
         }
@@ -155,7 +159,7 @@ task Play () {
 
     val func player_die () {
         if player.alive {
-            eng.play(SND_DEAD, 0.1)
+            eng.play(SND.dead, 0.1)
             set player.alive = false
             spawn @tweens Fall(player)
             spawn @tweens motion.Motion(player, &[angle=360], 500)
@@ -182,7 +186,7 @@ task Play () {
     ;; fell out of the world). Its fields: its sprite and body; its sprite refers to
     ;; its pool of tweens (e.tw).
     val task Penguin (sx) {
-        val b = physics.Body(sprite.Sprite(IMG_ENEMY, 0, 0), :enemy)
+        val b = physics.Body(sprite.Sprite(IMG.enemy, 0, 0), :enemy)
         val e = b.spr
         pin tw = tasks()
         set pub = [ s=e, b=b ]
@@ -232,7 +236,7 @@ task Play () {
                     set jump_count = 0
                     ::free::
                     await :jump until (game.cursor_down(keys, :Arrow.Up) && pbody.touching.down)
-                    eng.play(SND_JUMP, 0.08)        ;; a new jump
+                    eng.play(SND.jump, 0.08)        ;; a new jump
                     set jump_count = 1
                     set pbody.vy = -200
                 }
@@ -280,10 +284,10 @@ task Play () {
                     set x.b.vx *= -1
                     if e.x < (common.H/2) {
                         set e.sx, e.sy = (-1, 1)
-                        set e.x = (50 + ((e.sx * IMG_ENEMY.fw) / 2)) + 1
+                        set e.x = (50 + ((e.sx * IMG.enemy.fw) / 2)) + 1
                     } else {
                         set e.sx, e.sy = (1, 1)
-                        set e.x = ((common.W - 20) - ((e.sx * IMG_ENEMY.fw) / 2)) - 1
+                        set e.x = ((common.W - 20) - ((e.sx * IMG.enemy.fw) / 2)) - 1
                     }
                 }
             }
@@ -308,18 +312,18 @@ task Play () {
         if physics.overlap(pbody, cbody) {
             set score += 1
             set label_score.s = "score: " ++ to.string(score)
-            val tab = ifs {
-                score <= 5  => COINS0
-                score <= 10 => COINS1
-                else => COINS2
+            val n = ifs {
+                score <= 5  => 4
+                score <= 10 => 6
+                else => 10
             }
-            eng.play(SND_COIN, 0.15)
-            var ra = eng.rand(#tab)
+            eng.play(SND.coin, 0.15)
+            var ra = eng.rand(n)
             if ra == coin_x {
-                set ra = (ra + 1) % #tab
+                set ra = (ra + 1) % n
             }
             set coin_x = ra
-            physics.sprite_reset(coin, cbody, tab@ra@0, tab@ra@1)
+            physics.sprite_reset(coin, cbody, COINS@ra@0, COINS@ra@1)
             emit @:global :coin
         }
 
@@ -337,7 +341,7 @@ task Play () {
                         set x.b.vx *= -1
                     }
                 }
-                if e.alive && (e.y >= (common.H + ((e.sy * IMG_ENEMY.fh) / 2))) {
+                if e.alive && (e.y >= (common.H + ((e.sy * IMG.enemy.fh) / 2))) {
                     set e.alive = false
                     new_enemy()
                 }
@@ -365,7 +369,7 @@ task Play () {
 
         emit :enemy_time
 
-        if (player.y > (common.H + (player.sy * IMG_PLAYER.fh))) || (player.y < (0 - ((player.sy * IMG_PLAYER.fh) / 2))) {
+        if (player.y > (common.H + (player.sy * IMG.player.fh))) || (player.y < (0 - ((player.sy * IMG.player.fh) / 2))) {
             player_die()
         }
 

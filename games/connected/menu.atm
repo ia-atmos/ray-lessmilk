@@ -8,10 +8,14 @@ val physics = import "../../lib/physics.atm"
 val game = import "../../lib/game.atm"
 val common = import "common.atm"
 
-pin IMG_DOT   = eng.image(common.A ++ "images/dot.png", 50, 50)
-pin IMG_SOUND = eng.image(common.A ++ "images/sound.png", 28, 22)
-val SND_TAP1  = eng.sound(common.A ++ "sounds/tap1.wav")
-val SND_COMBO = eng.sound(common.A ++ "sounds/combo.wav")
+pin IMG = [
+    dot   = eng.image(common.A ++ "images/dot.png", 50, 50),
+    sound = eng.image(common.A ++ "images/sound.png", 28, 22),
+]
+pin SND = [
+    tap1  = eng.sound(common.A ++ "sounds/tap1.wav"),
+    combo = eng.sound(common.A ++ "sounds/combo.wav"),
+]
 
 ;; the pointer (game.input.activePointer)
 func pointer_x () { ray.mouse_x() }
@@ -56,13 +60,13 @@ task Menu () {
         set t.ax, t.ay, t.color = (0.5, 0.5, common.INK)
     }
     set start.angle = 0
-    val b1 = physics.Body(sprite.Sprite(IMG_DOT, (common.W/2) - 25, common.H/2), :dot)
-    val b2 = physics.Body(sprite.Sprite(IMG_DOT, (common.W/2) + 25, common.H/2), :dot)
+    val b1 = physics.Body(sprite.Sprite(IMG.dot, (common.W/2) - 25, common.H/2), :dot)
+    val b2 = physics.Body(sprite.Sprite(IMG.dot, (common.W/2) + 25, common.H/2), :dot)
     val dot1, dot2 = (b1.spr, b2.spr)
     loop _, d in [dot1, dot2] {
         set d.ax, d.ay = (0.5, 0.5)
     }
-    pin snd_btn = sprite.Sprite(IMG_SOUND, common.W - 70, 40)
+    pin snd_btn = sprite.Sprite(IMG.sound, common.W - 70, 40)
     spawn Swing(start, 300)
     spawn {
         loop {
@@ -87,17 +91,17 @@ task Menu () {
         if game.pointer_down() {
             if (dot1.frame == 0) && in1 {
                 set dot1.frame += 1
-                if common.G.sound { eng.play(SND_TAP1, 0.5) }
+                if common.G.sound { eng.play(SND.tap1, 0.5) }
             }
             if (dot2.frame == 0) && in2 {
                 set dot2.frame += 1
-                if common.G.sound { eng.play(SND_TAP1, 0.5) }
+                if common.G.sound { eng.play(SND.tap1, 0.5) }
             }
         } else {
             if (dot1.frame == 0) || (dot2.frame == 0) {
                 set dot1.frame, dot2.frame = (0, 0)
             } else {
-                if common.G.sound { eng.play(SND_COMBO, 0.5) }
+                if common.G.sound { eng.play(SND.combo, 0.5) }
                 break
             }
         }
@@ -105,4 +109,4 @@ task Menu () {
 }
 
 ;; what the other files of the game use of this one
-[IMG_DOT=IMG_DOT, SND_TAP1=SND_TAP1, SND_COMBO=SND_COMBO, pointer_x=pointer_x, pointer_y=pointer_y, contains=contains, Swing=Swing, Button=Button, Menu=Menu]
+[IMG=IMG, SND=SND, pointer_x=pointer_x, pointer_y=pointer_y, contains=contains, Swing=Swing, Button=Button, Menu=Menu]

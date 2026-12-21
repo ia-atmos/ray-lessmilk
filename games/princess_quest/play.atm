@@ -11,18 +11,20 @@ val game = import "../../lib/game.atm"
 val common = import "common.atm"
 val menu_ = import "menu.atm"
 
-pin IMG_HEART  = eng.image(common.A ++ "images/heart.png")
-pin IMG_SPIKE  = eng.image(common.A ++ "images/spike.png")
-pin IMG_CLOUD  = eng.image(common.A ++ "images/cloud.png")
-pin IMG_GROUND = eng.image(common.A ++ "images/ground.png")
-val SND_HEART = eng.sound(common.A ++ "sounds/heart.wav")
-val SND_MUSIC = eng.sound(common.A ++ "sounds/music.wav")
-val SND_HIT   = eng.sound(common.A ++ "sounds/hit.wav")
-
-;; rand(num) of the original
+pin IMG = [
+    heart  = eng.image(common.A ++ "images/heart.png"),
+    spike  = eng.image(common.A ++ "images/spike.png"),
+    cloud  = eng.image(common.A ++ "images/cloud.png"),
+    ground = eng.image(common.A ++ "images/ground.png"),
+]
+pin SND = [
+    heart = eng.sound(common.A ++ "sounds/heart.wav"),
+    music = eng.sound(common.A ++ "sounds/music.wav"),
+    hit   = eng.sound(common.A ++ "sounds/hit.wav"),
+]
 
 ;; the kinds of the next platform, by score: one constant table per level
-pin KINDS = [
+val KINDS = &[
     [1, 1, 1, 1, 2, 2, 2, 3, 5, 5],
     [1, 1, 2, 2, 2, 3, 3, 4, 4, 5],
     [1, 2, 2, 3, 3, 3, 4, 4, 4, 5],
@@ -88,20 +90,20 @@ task Play () {
         }
         out
     }
-    pin emitter = particles.Emitter(IMG_HEART, 100)
+    pin emitter = particles.Emitter(IMG.heart, 100)
     set emitter.x = -100
     set emitter.on = false
     set emitter.gravity = 10
     particles.emitter_start(emitter, false, 1000, 15, 0)
     set emitter.w = 50
     spawn particles.Emitter_run(emitter)
-    val pb = physics.Body(sprite.Sprite(menu_.IMG_PRINCESS, (common.W/2) + 100, common.H - 200), :princess)
+    val pb = physics.Body(sprite.Sprite(menu_.IMG.princess, (common.W/2) + 100, common.H - 200), :princess)
     val princess = pb.spr
     set pb.gy = 12
     set princess.ax, princess.ay = (0.5, 1)
     set princess.alive = true
     val gb = physics.Body(do {
-        val sp = sprite.Sprite(IMG_GROUND, 0, common.H - 56)
+        val sp = sprite.Sprite(IMG.ground, 0, common.H - 56)
         set sp.sx, sp.sy = (15, 1)
         sp
     }, :ground)
@@ -110,7 +112,7 @@ task Play () {
     set ground.alive = true
     set ground.oob_kill = true
     pin score_label = sprite.Text(10, 10, "0", 20)
-    eng.play(SND_MUSIC, 0.2)
+    eng.play(SND.music, 0.2)
     var next_platform, next_cloud = (10, 50)
     pin tweens = tasks()
 
@@ -134,10 +136,10 @@ task Play () {
     }
 
     val func add_platform (y, x) {
-        thing(platforms, 15, menu_.IMG_PLATFORM, :platform, \(p, b) {
+        thing(platforms, 15, menu_.IMG.platform, :platform, \(p, b) {
             set b.immovable = true
             set b.allow.down, b.allow.right, b.allow.left = (false, false, false)
-            val pw = menu_.IMG_PLATFORM.fw * p.sx
+            val pw = menu_.IMG.platform.fw * p.sx
             val px = if x == nil => (eng.rand((common.W - pw) - 10) + (pw / 2)) + 5 => x
             physics.sprite_reset(p, b, px, y)
             set p.ax, p.ay = (0.5, 0.5)
@@ -145,16 +147,16 @@ task Play () {
         })
     }
     val func add_spike (x, y) {
-        thing(spikes, 5, IMG_SPIKE, :spike, \(sp, b) {
-            physics.body_set_size(b, (IMG_SPIKE.fw * sp.sx) - 6, (IMG_SPIKE.fh * sp.sy) - 6, 0, 0)
+        thing(spikes, 5, IMG.spike, :spike, \(sp, b) {
+            physics.body_set_size(b, (IMG.spike.fw * sp.sx) - 6, (IMG.spike.fh * sp.sy) - 6, 0, 0)
             set sp.ax, sp.ay = (0.5, 0.5)
             physics.sprite_reset(sp, b, x, y)
         })
     }
     val func add_cloud (y) {
-        thing(clouds, 6, IMG_CLOUD, :cloud, \(c, b) {
+        thing(clouds, 6, IMG.cloud, :cloud, \(c, b) {
             set c.oob_kill = true
-            physics.sprite_reset(c, b, eng.rand(common.W) - (IMG_CLOUD.fw * c.sx), y)
+            physics.sprite_reset(c, b, eng.rand(common.W) - (IMG.cloud.fw * c.sx), y)
             set b.vx = if eng.rand(2) == 1 => 8 => -8
         })
     }
@@ -204,7 +206,7 @@ task Play () {
                     ;; add_platform_heart
                     val p = add_platform(y)
                     if p {
-                        thing(hearts, 3, IMG_HEART, :heart, \(hs, b) {
+                        thing(hearts, 3, IMG.heart, :heart, \(hs, b) {
                             set hs.ax, hs.ay = (0.5, 0.5)
                             physics.sprite_reset(hs, b, p.spr.x, y - 29)
                         })
@@ -240,7 +242,7 @@ task Play () {
         loop _, hb in hs {
             ;; take_heart
             physics.sprite_kill(hb.spr)
-            if common.G.sound { eng.play(SND_HEART, 0.2) }
+            if common.G.sound { eng.play(SND.heart, 0.2) }
             set emitter.on = true
             set pb.vy = -1200
         }
@@ -258,7 +260,7 @@ task Play () {
                     val hit = physics.overlap_list(pb, :spike)
                     loop _, sb in hit {
                         ;; take_spike
-                        if common.G.sound { eng.play(SND_HIT, 0.4) }
+                        if common.G.sound { eng.play(SND.hit, 0.4) }
                         set princess.alive = false
                         set pb.vy = -300
                     }
@@ -332,7 +334,7 @@ task Play () {
                 val b = t.b
                 val p = b.spr
                 if p.alive {
-                    val pw, ph = (menu_.IMG_PLATFORM.fw * p.sx, menu_.IMG_PLATFORM.fh * p.sy)
+                    val pw, ph = (menu_.IMG.platform.fw * p.sx, menu_.IMG.platform.fh * p.sy)
                     ifs {
                         ((p.x + (pw / 2)) >= common.W) && (b.vx > 0) => set b.vx = -120
                         ((p.x - (pw / 2)) <= 0) && (b.vx < 0) => set b.vx = 120
@@ -347,13 +349,13 @@ task Play () {
             ;; with a string, and no heart ever died: fixed, 6.patch)
             loop t in hearts {
                 val hs = t.b.spr
-                if hs.alive && ((hs.y - (IMG_HEART.fh * hs.sy)) > (world.Camera.y + common.H)) {
+                if hs.alive && ((hs.y - (IMG.heart.fh * hs.sy)) > (world.Camera.y + common.H)) {
                     physics.sprite_kill(hs)
                 }
             }
             loop t in spikes {
                 val sp = t.b.spr
-                if sp.alive && ((sp.y - (IMG_SPIKE.fh * sp.sy)) > (world.Camera.y + common.H)) {
+                if sp.alive && ((sp.y - (IMG.spike.fh * sp.sy)) > (world.Camera.y + common.H)) {
                     physics.sprite_kill(sp)
                 }
             }
@@ -367,7 +369,7 @@ task Play () {
             princess.x > (common.W - 20) => set princess.x = common.W - 20
         }
         if pb.touching.down && (princess.sy == 1) {
-            if common.G.sound { eng.play(menu_.SND_JUMP, 0.15) }
+            if common.G.sound { eng.play(menu_.SND.jump, 0.15) }
             spawn @tweens menu_.Squash(princess, pb, if princess.sx == 1 => 1.3 => -1.3, true)
         }
         set pb.vx = 0

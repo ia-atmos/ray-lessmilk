@@ -8,8 +8,12 @@ val game = import "../../lib/game.atm"
 val common = import "common.atm"
 val menu_ = import "menu.atm"
 
-pin IMG_ZOOM = eng.image(common.A ++ "images/princess_zoom.png")
-val SND_DEAD = eng.sound(common.A ++ "sounds/dead.wav")
+pin IMG = [
+    zoom = eng.image(common.A ++ "images/princess_zoom.png"),
+]
+pin SND = [
+    dead = eng.sound(common.A ++ "sounds/dead.wav"),
+]
 
 task Dead () {
     game.input_reset()
@@ -24,11 +28,11 @@ task Dead () {
     }
     set t3.angle = 0
     spawn menu_.Swing(t3, 300)
-    pin zoom = sprite.Sprite(IMG_ZOOM, common.W/2, common.H + common.H)
+    pin zoom = sprite.Sprite(IMG.zoom, common.W/2, common.H + common.H)
     set zoom.ax, zoom.ay = (0.5, 1)
     spawn motion.Motion(t4, &[y=300], 2000, motion.Ease.bounce_out)
-    spawn motion.Motion(zoom, [y=common.H], 2000, motion.Ease.bounce_out)
-    if common.G.sound { eng.play(SND_DEAD, 0.3) }
+    spawn motion.Motion(zoom, &[y=common.H], 2000, motion.Ease.bounce_out)
+    if common.G.sound { eng.play(SND.dead, 0.3) }
     spawn {
         loop on :draw {
             ray.clear(common.BG)

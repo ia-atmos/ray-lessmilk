@@ -6,7 +6,9 @@ val motion = import "../../lib/motion.atm"
 val game = import "../../lib/game.atm"
 val common = import "common.atm"
 
-pin IMG_BG = eng.image(common.A ++ "images/bg.png")
+pin IMG = [
+    bg = eng.image(common.A ++ "images/bg.png"),
+]
 
 task Menu () {
     pin keys = game.Cursor()
@@ -22,7 +24,7 @@ task Menu () {
     spawn {
         loop on :draw {
             ray.clear(common.BG)
-            eng.draw(IMG_BG, 0, 0, 0)
+            eng.draw(IMG.bg, 0, 0, 0)
             sprite.text_draw(label)
         }
     }

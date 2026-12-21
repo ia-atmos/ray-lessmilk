@@ -8,14 +8,18 @@ val motion = import "../../lib/motion.atm"
 val common = import "common.atm"
 val menu_ = import "menu.atm"
 
-pin IMG_TWEET = eng.image(common.A ++ "images/tweet.png")
-val SND_YEAH  = eng.sound(common.A ++ "sounds/yeah.mp3")
+pin IMG = [
+    tweet = eng.image(common.A ++ "images/tweet.png"),
+]
+pin SND = [
+    yeah = eng.sound(common.A ++ "sounds/yeah.mp3"),
+]
 
 task End () {
     if common.G.score > common.G.best_score {
         set common.G.best_score = common.G.score
     }
-    pin circle = sprite.Sprite(menu_.IMG_CIRCLE, common.W/2, common.H/2)
+    pin circle = sprite.Sprite(menu_.IMG.circle, common.W/2, common.H/2)
     set circle.ax, circle.ay = (0.5, 0.5)
     pin l1 = sprite.Text((common.W/2) + 0.5, 40, "you saved " ++ to.string(common.G.score) ++ " rabbits", 30, 0.5)
     pin l2 = sprite.Text((common.W/2) + 0.5, 70, "best score: " ++ to.string(common.G.best_score), 20, 0.5)
@@ -24,13 +28,13 @@ task End () {
     loop _, t in [l1, l2, l3, l4] {
         set t.ax, t.ay = (0.5, 0.5)
     }
-    pin tweet = sprite.Sprite(IMG_TWEET, (common.W/2) + 135, common.H - 50)
+    pin tweet = sprite.Sprite(IMG.tweet, (common.W/2) + 135, common.H - 50)
     set tweet.sx, tweet.sy = (0.8, 0.8)
     set tweet.ax, tweet.ay = (0.5, 0.5)
     spawn menu_.Pulse(tweet, 0.85, 0.8, 300)
     val time = eng.now() + 500
     if common.G.level == 9 {
-        eng.play(SND_YEAH, 0.5)
+        eng.play(SND.yeah, 0.5)
     }
     set world.World.alpha = 0
     spawn motion.Motion(world.World, &[alpha=1], 1000)

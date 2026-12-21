@@ -36,7 +36,7 @@ task End () {
     }
     val time = eng.now() + 500
     await :update until (game.key_down(:Arrow.Up) && (time < eng.now()))
-    eng.stop(play_.SND_DEATH)             ;; dead_s.stop()
+    eng.stop(play_.SND.death)             ;; dead_s.stop()
     await :state                    ;; state.start(:Play), in the next frame
 }
 

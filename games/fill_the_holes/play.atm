@@ -12,9 +12,11 @@ val common = import "common.atm"
 val levels_ = import "levels.atm"
 val menu_ = import "menu.atm"
 
-val SND_HIT  = eng.sound(common.A ++ "sounds/hit.wav")
-val SND_NEXT = eng.sound(common.A ++ "sounds/next.wav")
-val SND_MUSIC = eng.sound(common.A ++ "sounds/music.wav")
+pin SND = [
+    hit   = eng.sound(common.A ++ "sounds/hit.wav"),
+    next  = eng.sound(common.A ++ "sounds/next.wav"),
+    music = eng.sound(common.A ++ "sounds/music.wav"),
+]
 
 ;; remove_from_board: a tween of nothing (alpha to 1) then out to the left
 task Remove (o) {
@@ -26,9 +28,9 @@ task Play () {
     pin phys = spawn physics.Physics_screen()         ;; the bodies of the screen (Physics)
     set :out world.Physics.scr = phys
     game.input_reset()
-    pin holes = physics.Group(menu_.IMG_HOLE, 10, :hole)
-    pin boxes = physics.Group(menu_.IMG_BOX, 10, :box)
-    pin walls = physics.Group(menu_.IMG_WALL, 10, :wall)
+    pin holes = physics.Group(menu_.IMG.hole, 10, :hole)
+    pin boxes = physics.Group(menu_.IMG.box, 10, :box)
+    pin walls = physics.Group(menu_.IMG.wall, 10, :wall)
     loop _, x in boxes.slots {
         set x.s.oob_kill = true
         input.input_enable(x.s)
@@ -37,7 +39,7 @@ task Play () {
     loop _, x in walls.slots {
         set x.b.immovable = true
     }
-    val rbody = physics.Body(sprite.Sprite(menu_.IMG_WALL, common.W - 80, 0), :button)
+    val rbody = physics.Body(sprite.Sprite(menu_.IMG.wall, common.W - 80, 0), :button)
     val reset_button = rbody.spr
     set reset_button.alpha = 0
     set reset_button.sx, reset_button.sy = (1.5, 0.8)
@@ -49,7 +51,7 @@ task Play () {
     pin expl = sprite.Text(common.W/2, common.H - 35, "", 20)
     set expl.ax = 0.5
     set expl.sx, expl.sy = (1, 1)
-    eng.play(SND_MUSIC, 0.15)
+    eng.play(SND.music, 0.15)
     var holes_to_fill, level = (0, 0)
     pin tweens = tasks()
     pin ends = tasks()          ;; the end of a level while it lasts (timer_end_level)
@@ -90,13 +92,13 @@ task Play () {
         }
         set t.s.sx, t.s.sy = (1, 1)
         set t.s.ax, t.s.ay = (0.5, 0.5)
-        physics.sprite_reset(t.s, t.b, x + (menu_.IMG_BOX.fw / 2), y + (menu_.IMG_BOX.fh / 2))
+        physics.sprite_reset(t.s, t.b, x + (menu_.IMG.box.fw / 2), y + (menu_.IMG.box.fh / 2))
         set t.s.sx, t.s.sy = (0.1, 0.1)
         spawn @tweens motion.Motion(t.s, &[sx=1, sy=1], 1000, motion.Ease.bounce_out)
     }
 
     val func draw_level () {
-        eng.play(SND_NEXT, 0.1)
+        eng.play(SND.next, 0.1)
         loop i, row in levels_.MAP@level {
             loop j, k in row {
                 if k != 0 {
@@ -159,7 +161,7 @@ task Play () {
             }
         }
         if hit {
-            eng.play(SND_HIT, 0.3)
+            eng.play(SND.hit, 0.3)
         }
         ;; overlap(boxes, holes): collide_box_hole
         loop _, x in boxes.slots {
@@ -175,7 +177,7 @@ task Play () {
                         set holes_to_fill -= 1
                         set box.alive = false
                         set hole.alive = false
-                        eng.play(SND_HIT, 0.3)
+                        eng.play(SND.hit, 0.3)
                         spawn @tweens motion.Motion(box, &[sx=0.8, sy=0.8], 300)
                     }
                 }

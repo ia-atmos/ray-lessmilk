@@ -413,7 +413,7 @@ func body6_reset (b, x, y) {
 ;; says they overlap; f(other)
 func overlap6 (a, pool, f) {
     pin q = physics.qt_node(world.Physics.x, world.Physics.y, world.Physics.w, world.Physics.h, 0)
-    pin box = [ x=a.poly.x, y=a.poly.y, w=a.right - a.poly.x, h=a.bottom - a.poly.y ]
+    val box = &[ x=a.poly.x, y=a.poly.y, w=a.right - a.poly.x, h=a.bottom - a.poly.y ]
     loop t in pool {
         val b = t.b
         if (b.spr.alive != false) && !b.none {
@@ -520,7 +520,7 @@ func map6_tiles (m, x0, y0, w0, h0) {
 }
 
 ;; the faces of a tile that does not collide (Tile of Phaser: all false)
-val NO_FACES = [ top=false, bottom=false, left=false, right=false ]
+val NO_FACES = &[ top=false, bottom=false, left=false, right=false ]
 
 ;; separateTile and processTileSeparation: the callback of the index first
 ;; (it may move the body); then the body, moving toward a face of the tile

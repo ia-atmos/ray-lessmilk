@@ -9,10 +9,14 @@ val physics = import "../../lib/physics.atm"
 val game = import "../../lib/game.atm"
 val common = import "common.atm"
 
-pin IMG_PRINCESS = eng.image(common.A ++ "images/princess.png", 52, 72)
-pin IMG_PLATFORM = eng.image(common.A ++ "images/platform.png")
-pin IMG_MUTE     = eng.image(common.A ++ "images/mute.png", 28, 18)
-val SND_JUMP     = eng.sound(common.A ++ "sounds/jump.wav")
+pin IMG = [
+    princess = eng.image(common.A ++ "images/princess.png", 52, 72),
+    platform = eng.image(common.A ++ "images/platform.png"),
+    mute     = eng.image(common.A ++ "images/mute.png", 28, 18),
+]
+pin SND = [
+    jump = eng.sound(common.A ++ "sounds/jump.wav"),
+]
 
 ;; a swing of an angle, for ever: .to(1).to(-1).loop()
 task Swing (t, ms) {
@@ -26,7 +30,7 @@ task Swing (t, ms) {
 ;; to (1, 1) in the menu; in Play to (-1, 1) when scale.x is not 1, which it
 ;; never is after the tween (1.3 or -1.3): she always ends facing left
 task Squash (p, b, sx, flip) {
-    await motion.Motion(p, [sy=0.7, sx=sx], 150)
+    await motion.Motion(p, &[sy=0.7, sx=sx], 150)
     if flip && (p.sx != 1) {
         set p.sx, p.sy = (-1, 1)
     } else {
@@ -48,16 +52,16 @@ task Menu () {
     }
     set t3.angle = 0
     spawn Swing(t3, 300)
-    val pb = physics.Body(sprite.Sprite(IMG_PRINCESS, common.W/2, (common.H/2) - 50), :princess)
+    val pb = physics.Body(sprite.Sprite(IMG.princess, common.W/2, (common.H/2) - 50), :princess)
     val princess = pb.spr
     set pb.gy = 12
     set princess.ax, princess.ay = (0.5, 1)
     set princess.frame = 1
-    val lb = physics.Body(sprite.Sprite(IMG_PLATFORM, common.W/2, (common.H/2) + 150), :platform)
+    val lb = physics.Body(sprite.Sprite(IMG.platform, common.W/2, (common.H/2) + 150), :platform)
     val platform = lb.spr
     set platform.ax, platform.ay = (0.5, 0.5)
     set lb.immovable = true
-    pin mute_btn = sprite.Sprite(IMG_MUTE, common.W - 70, 42)
+    pin mute_btn = sprite.Sprite(IMG.mute, common.W - 70, 42)
     pin tweens = tasks()
     spawn {
         loop on :draw {
@@ -80,4 +84,4 @@ task Menu () {
 }
 
 ;; what the other files of the game use of this one
-[IMG_PRINCESS=IMG_PRINCESS, IMG_PLATFORM=IMG_PLATFORM, SND_JUMP=SND_JUMP, Swing=Swing, Squash=Squash, Menu=Menu]
+[IMG=IMG, SND=SND, Swing=Swing, Squash=Squash, Menu=Menu]

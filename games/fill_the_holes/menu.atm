@@ -10,10 +10,12 @@ val input = import "../../lib/input.atm"
 val game = import "../../lib/game.atm"
 val common = import "common.atm"
 
-pin IMG_WALL   = eng.image(common.A ++ "images/wall.png")
-pin IMG_BOX    = eng.image(common.A ++ "images/box.png")
-pin IMG_HOLE   = eng.image(common.A ++ "images/hole.png")
-pin IMG_ARROWS = eng.image(common.A ++ "images/arrows.png")
+pin IMG = [
+    wall   = eng.image(common.A ++ "images/wall.png"),
+    box    = eng.image(common.A ++ "images/box.png"),
+    hole   = eng.image(common.A ++ "images/hole.png"),
+    arrows = eng.image(common.A ++ "images/arrows.png"),
+]
 
 ;; in_triangle and sign of the original
 func sign (p, a, b) {
@@ -44,7 +46,7 @@ func push_box (s, b, px, py) {
 ;; a pulse of a scale, for ever: .to(big).to(1).loop()
 task Pulse (o, big, ms) {
     loop {
-        await motion.Motion(o, [sx=big, sy=big], ms)
+        await motion.Motion(o, &[sx=big, sy=big], ms)
         await motion.Motion(o, &[sx=1, sy=1], ms)
     }
 }
@@ -58,10 +60,10 @@ task Menu () {
     loop _, t in [title, expl] {
         set t.ax, t.ay = (0.5, 0.5)
     }
-    pin arrows = sprite.Sprite(IMG_ARROWS, common.W/2, common.H/2)
+    pin arrows = sprite.Sprite(IMG.arrows, common.W/2, common.H/2)
     set arrows.ax, arrows.ay = (0.5, 0.5)
     spawn Pulse(arrows, 1.2, 1000)
-    val body = physics.Body(sprite.Sprite(IMG_BOX, common.W/2, common.H/2), :box)
+    val body = physics.Body(sprite.Sprite(IMG.box, common.W/2, common.H/2), :box)
     val box = body.spr
     input.input_enable(box)
     set box.ax, box.ay = (0.5, 0.5)
@@ -88,4 +90,4 @@ task Menu () {
 }
 
 ;; what the other files of the game use of this one
-[IMG_WALL=IMG_WALL, IMG_BOX=IMG_BOX, IMG_HOLE=IMG_HOLE, push_box=push_box, Pulse=Pulse, Menu=Menu]
+[IMG=IMG, push_box=push_box, Pulse=Pulse, Menu=Menu]

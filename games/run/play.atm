@@ -11,14 +11,18 @@ val game = import "../../lib/game.atm"
 val common = import "common.atm"
 val enemy = import "enemy.atm"
 
-pin IMG_PLAYER = eng.image(common.A ++ "images/player.png", 20, 24)
-val SND_HIT = eng.sound(common.A ++ "sounds/hit.wav")
+pin IMG = [
+    player = eng.image(common.A ++ "images/player.png", 20, 24),
+]
+pin SND = [
+    hit = eng.sound(common.A ++ "sounds/hit.wav"),
+]
 
 task Play () {
     pin phys = spawn physics.Physics_screen()         ;; the bodies of the screen (Physics)
     set :out world.Physics.scr = phys
     pin keys = game.Cursor()
-    val body = physics.Body(sprite.Sprite(IMG_PLAYER, common.W/2, common.H/2), :player)
+    val body = physics.Body(sprite.Sprite(IMG.player, common.W/2, common.H/2), :player)
     val player = body.spr
     set body.world = true
     sprite.sprite_add(player, :bottom, &[0, 1], 10, true)

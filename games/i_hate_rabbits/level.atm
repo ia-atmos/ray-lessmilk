@@ -2,7 +2,7 @@
 ;; at each of 15 places of the circle, a tenth of a half turn apart.
 
 
-pin MAP = [
+val MAP = &[
     [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0],
     [0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0],
     [0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0],

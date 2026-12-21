@@ -5,23 +5,25 @@ val sprite = import "../../lib/sprite.atm"
 val motion = import "../../lib/motion.atm"
 val common = import "common.atm"
 
-pin IMG_BAD    = eng.image(common.A ++ "images/bad.png", 36, 40)
-pin IMG_CIRCLE = eng.image(common.A ++ "images/circle.png")
+pin IMG = [
+    bad    = eng.image(common.A ++ "images/bad.png", 36, 40),
+    circle = eng.image(common.A ++ "images/circle.png"),
+]
 
 ;; a pulse of a scale, for ever: .to(big).to(1).loop()
 task Pulse (o, big, small, ms) {
     loop {
-        await motion.Motion(o, [sx=big, sy=big], ms)
-        await motion.Motion(o, [sx=small, sy=small], ms)
+        await motion.Motion(o, &[sx=big, sy=big], ms)
+        await motion.Motion(o, &[sx=small, sy=small], ms)
     }
 }
 
 task Menu () {
-    pin bad = sprite.Sprite(IMG_BAD, common.W/2, (common.H/2) - 120)
+    pin bad = sprite.Sprite(IMG.bad, common.W/2, (common.H/2) - 120)
     set bad.ax, bad.ay = (0.5, 1)
     sprite.sprite_add(bad, :walk, &[0, 1], 5, true)
     sprite.sprite_play(bad, :walk)
-    pin circle = sprite.Sprite(IMG_CIRCLE, common.W/2, common.H/2)
+    pin circle = sprite.Sprite(IMG.circle, common.W/2, common.H/2)
     set circle.ax, circle.ay = (0.5, 0.5)
     pin start = sprite.Text((common.W/2) + 0.5, (common.H/2) + 0.5, "press space to\nstart the game", 20, 0.5)
     pin help  = sprite.Text((common.W/2) + 0.5, common.H - 30, "try to save the rabbits by pressing space", 20, 0.5)
@@ -50,4 +52,4 @@ task Menu () {
 }
 
 ;; what the other files of the game use of this one
-[IMG_BAD=IMG_BAD, IMG_CIRCLE=IMG_CIRCLE, Pulse=Pulse, Menu=Menu]
+[IMG=IMG, Pulse=Pulse, Menu=Menu]

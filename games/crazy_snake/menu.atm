@@ -6,7 +6,9 @@ val motion = import "../../lib/motion.atm"
 val game = import "../../lib/game.atm"
 val common = import "common.atm"
 
-pin IMG_SOUND = eng.image(common.A ++ "images/sound.png", 28, 22)
+pin IMG = [
+    sound = eng.image(common.A ++ "images/sound.png", 28, 22),
+]
 
 ;; a button: pressed and released over it (the box of its frame)
 func over (s, x, y) {
@@ -27,8 +29,8 @@ task Button (s) {
 ;; a text that goes down and up, for ever: .to(a).to(b).loop()
 task Swing (t, a, b) {
     loop {
-        await motion.Motion(t, [y=a], 500)
-        await motion.Motion(t, [y=b], 500)
+        await motion.Motion(t, &[y=a], 500)
+        await motion.Motion(t, &[y=b], 500)
     }
 }
 
@@ -44,7 +46,7 @@ task Menu () {
     set start.alpha = 0
     spawn motion.Motion(start, &[alpha=1], 500, nil, 500)
     spawn Swing(start, common.H - 150, common.H - 125)
-    pin snd_btn = sprite.Sprite(IMG_SOUND, common.W - 50, 50)
+    pin snd_btn = sprite.Sprite(IMG.sound, common.W - 50, 50)
     set snd_btn.ax, snd_btn.ay = (1, 0)
     set snd_btn.alpha = 0
     spawn motion.Motion(snd_btn, &[alpha=1], 500, nil, 500)

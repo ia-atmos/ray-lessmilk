@@ -14,16 +14,20 @@ val game = import "../../lib/game.atm"
 val common = import "common.atm"
 val map_ = import "map.atm"
 
-pin IMG_PLAYER = eng.image(common.A ++ "images/player.png")
-pin IMG_LINE   = eng.image(common.A ++ "images/line.png")
-pin IMG_CUBE   = eng.image(common.A ++ "images/cube.png")
-pin IMG_PIXEL  = eng.image(common.A ++ "images/pixel.png")
-val SND_HIT    = eng.sound(common.A ++ "sounds/hit.wav")
-val SND_JUMP   = eng.sound(common.A ++ "sounds/jump.wav")
-val SND_MUSIC  = eng.sound(common.A ++ "sounds/music.wav")
+pin IMG = [
+    player = eng.image(common.A ++ "images/player.png"),
+    line   = eng.image(common.A ++ "images/line.png"),
+    cube   = eng.image(common.A ++ "images/cube.png"),
+    pixel  = eng.image(common.A ++ "images/pixel.png"),
+]
+pin SND = [
+    hit   = eng.sound(common.A ++ "sounds/hit.wav"),
+    jump  = eng.sound(common.A ++ "sounds/jump.wav"),
+    music = eng.sound(common.A ++ "sounds/music.wav"),
+]
 
 ;; the heights of the kinds of cubes, and if they stand on the line
-pin CUBES = [
+val CUBES = &[
     @1 = [ h=0.3, air=false ],
     @2 = [ h=1,   air=false ],
     @3 = [ h=1.5, air=false ],
@@ -35,7 +39,7 @@ pin CUBES = [
 task Cube (x, kind) {
     val c = CUBES@kind
     val b = physics.Body(do {
-        val sp = sprite.Sprite(IMG_CUBE, x, if c.air => ((common.H * 2) / 3) - 22 => (common.H * 2) / 3)
+        val sp = sprite.Sprite(IMG.cube, x, if c.air => ((common.H * 2) / 3) - 22 => (common.H * 2) / 3)
         set sp.ax, sp.ay = (0, 1)
         set sp.sy = 0
         sp
@@ -45,7 +49,7 @@ task Cube (x, kind) {
     defer {
         physics.body_remove(b)
     }
-    await motion.Motion(s, [sy=c.h], 300 * c.h)
+    await motion.Motion(s, &[sy=c.h], 300 * c.h)
     await false
 }
 
@@ -55,7 +59,7 @@ task Play () {
     pin keys = game.Cursor()
 
     val body = physics.Body(do {
-        val sp = sprite.Sprite(IMG_PLAYER, 80, ((common.H * 2) / 3) - 20)
+        val sp = sprite.Sprite(IMG.player, 80, ((common.H * 2) / 3) - 20)
         set sp.ax, sp.ay = (0.5, 0.5)
         set sp.alive = true
         sp
@@ -65,7 +69,7 @@ task Play () {
     pin cubes = tasks(20)
 
     val lbody = physics.Body(do {
-        val sp = sprite.Sprite(IMG_LINE, common.W/2, math.floor((common.H * 2) / 3))
+        val sp = sprite.Sprite(IMG.line, common.W/2, math.floor((common.H * 2) / 3))
         set sp.ax, sp.ay = (0.5, 0.5)
         sp
     }, :line)
@@ -79,7 +83,7 @@ task Play () {
         set l.ax, l.ay = (0.5, 0.5)
     }
 
-    pin emitter = particles.Emitter(IMG_PIXEL, 200)
+    pin emitter = particles.Emitter(IMG.pixel, 200)
     set emitter.gravity = 0
     set emitter.min_vx, emitter.min_vy = (-200, -200)
     set emitter.max_vx, emitter.max_vy = (200, 200)
@@ -92,8 +96,8 @@ task Play () {
 
     val func jump () {
         set body.vy = -250
-        eng.play(SND_JUMP, 0.1)
-        set rotation = spawn @rotations motion.Motion(player, [angle=sprite.angle_get(player) + 180], 700)
+        eng.play(SND.jump, 0.1)
+        set rotation = spawn @rotations motion.Motion(player, &[angle=sprite.angle_get(player) + 180], 700)
     }
 
     ;; initPlayer
@@ -117,7 +121,7 @@ task Play () {
         abort cubes
         loop i, k in map_.MAP@(common.Box.level) {
             if k != 0 {
-                spawn @cubes Cube(100 + (i * IMG_CUBE.fw), k)
+                spawn @cubes Cube(100 + (i * IMG.cube.fw), k)
             }
         }
         set common.Box.level += 1
@@ -158,7 +162,7 @@ task Play () {
             set emitter.x = player.x + ((player.img.fw * player.sx) / 2)
             set emitter.y = player.y + ((player.img.fh * player.sy) / 2)
             particles.emitter_start(emitter, true, 300, nil, 8)
-            eng.play(SND_HIT, 0.2)
+            eng.play(SND.hit, 0.2)
             set common.G.death += 1
             set label_death.s = to.string(common.G.death)
             init_player()
@@ -197,7 +201,7 @@ task Play () {
             if jumped {
                 jump()
                 set body.vx = 170
-                eng.play(SND_MUSIC, 0.1)
+                eng.play(SND.music, 0.1)
             }
             if rest(jumped) == :end {
                 escape :play

@@ -9,15 +9,19 @@ val physics = import "../../lib/physics.atm"
 val game = import "../../lib/game.atm"
 val common = import "common.atm"
 
-pin IMG_BOMB      = eng.image(common.A ++ "images/bomb.png")
-pin IMG_CITY      = eng.image(common.A ++ "images/city.png", 400, 48)
-pin IMG_EXPLOSION = eng.image(common.A ++ "images/explosion.png")
-pin IMG_RESTART   = eng.image(common.A ++ "images/restart.png")
-val SND_FIRE = eng.sound(common.A ++ "sounds/fire.wav")
-val SND_EXP  = eng.sound(common.A ++ "sounds/exp.wav")
-val SND_HIT  = eng.sound(common.A ++ "sounds/hit.wav")
+pin IMG = [
+    bomb      = eng.image(common.A ++ "images/bomb.png"),
+    city      = eng.image(common.A ++ "images/city.png", 400, 48),
+    explosion = eng.image(common.A ++ "images/explosion.png"),
+    restart   = eng.image(common.A ++ "images/restart.png"),
+]
+pin SND = [
+    fire = eng.sound(common.A ++ "sounds/fire.wav"),
+    exp  = eng.sound(common.A ++ "sounds/exp.wav"),
+    hit  = eng.sound(common.A ++ "sounds/hit.wav"),
+]
 
-pin SENTENCES = [
+val SENTENCES = &[
     "type this sentence to start",
     "great now keep typing",
     "save the city from the bomb",
@@ -42,12 +46,12 @@ task Letter (t, i, bomb) {
     set pub.text = t
     spawn motion.Motion(t, &[alpha=1], 200, nil, i * 20)
     await :fire until it.i == i
-    eng.play(SND_FIRE, 0.2)
-    spawn motion.Motion(t, [y=bomb.y - 20, x=common.W/2], (common.H - bomb.y) * 3)
+    eng.play(SND.fire, 0.2)
+    spawn motion.Motion(t, &[y=bomb.y - 20, x=common.W/2], (common.H - bomb.y) * 3)
     await :update until (((t.y + 20) < 0) || ((t.alpha > 0) && ((t.y + 20) < common.Save.bomb_bottom)))
     if (t.y + 20) >= 0 {
         ;; it reached the bomb, which goes up
-        eng.play(SND_HIT, 0.2)
+        eng.play(SND.hit, 0.2)
         emit @:global :hit                  ;; Play pushes the bomb up
     }
     set t.alpha = 0
@@ -67,10 +71,10 @@ task Play () {
     pin phys = spawn physics.Physics_screen()         ;; the bodies of the screen (Physics)
     set :out world.Physics.scr = phys
     game.input_reset()
-    pin city = sprite.Sprite(IMG_CITY, common.W/2, common.H - 55)
+    pin city = sprite.Sprite(IMG.city, common.W/2, common.H - 55)
     set city.ax, city.ay = (0.5, 1)
     val body = physics.Body(do {
-        val sp = sprite.Sprite(IMG_BOMB, common.W/2, -40)
+        val sp = sprite.Sprite(IMG.bomb, common.W/2, -40)
         set sp.ax, sp.ay = (0.5, 0.5)
         sp
     }, :bomb)
@@ -185,11 +189,11 @@ task Play () {
     }
 
     ;; end: the city is gone
-    eng.play(SND_EXP, 0.3)
+    eng.play(SND.exp, 0.3)
     set common.Save.dead = true
     physics.body_remove(body)
     abort letters           ;; the pool lives in Play, where the trace reads it
-    pin exp = sprite.Sprite(IMG_EXPLOSION, common.W/2, common.H - 55)
+    pin exp = sprite.Sprite(IMG.explosion, common.W/2, common.H - 55)
     set exp.ax, exp.ay = (0.5, 1)
     set exp.sx, exp.sy = (0.3, 0.3)
     pin grp = [ y=0 ]                       ;; the group of the city and the explosion
@@ -218,7 +222,7 @@ task Play () {
     pin gone = sprite.Text(common.W/2, 100, "the city is gone. you saved " ++ to.string(common.Save.score) ++ " lives", 18, 0, eng.FONT_MONO)
     set gone.ax, gone.ay = (0.5, 0)
     set gone.alpha = 0
-    pin button = sprite.Sprite(IMG_RESTART, common.W/2, 200)
+    pin button = sprite.Sprite(IMG.restart, common.W/2, 200)
     set button.ax, button.ay = (0.5, 0.5)
     set button.alpha = 0
     spawn {

@@ -4,14 +4,16 @@ val eng = import "../../lib/engine.atm"
 val game = import "../../lib/game.atm"
 val common = import "common.atm"
 
-pin IMG_BG = eng.image(common.A ++ "images/bg.png")
+pin IMG = [
+    bg = eng.image(common.A ++ "images/bg.png"),
+]
 
 task Intro () {
     pin keys = game.Cursor()
     spawn {
         loop on :draw {
             ray.clear(common.BG)
-            eng.draw(IMG_BG, 0, 0, 0)
+            eng.draw(IMG.bg, 0, 0, 0)
         }
     }
     await :update until game.cursor_down(keys, :Arrow.Up)
