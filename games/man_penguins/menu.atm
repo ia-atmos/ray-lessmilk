@@ -12,20 +12,19 @@ pin IMG = [
 ]
 
 task Menu () {
-    pin label = sprite.text_new(common.W/2, common.H - 50, "press the UP arrow key to start", 25)
+    spawn {
+        loop on :draw {
+            ray.clear(common.BG)
+        }
+    }
+    spawn sprite.Sprite(IMG.bg, 0, 0)
+    pin label = spawn sprite.Text(common.W/2, common.H - 50, "press the UP arrow key to start", 25)
     set label.ax, label.ay = (0.5, 0.5)
     set label.angle = 0
     spawn {
         loop {
             await motion.Motion(label, &[angle=1], 1000)
             await motion.Motion(label, &[angle=-2], 1000)
-        }
-    }
-    spawn {
-        loop on :draw {
-            ray.clear(common.BG)
-            eng.draw(IMG.bg, 0, 0, 0)
-            sprite.text_draw(label)
         }
     }
     await :key.dn &[key=:Arrow.Up]
