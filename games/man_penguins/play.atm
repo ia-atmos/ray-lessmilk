@@ -221,38 +221,29 @@ task Play () {
     }
     val new_enemy = \{ emit :penguin }
 
-    ;; the jump, at its place in the update (:jump): it starts on the
-    ;; ground, and goes higher while UP is held, up to 20 updates; a jump on
-    ;; a penguin (:stomp, before :jump in the update) goes on from 5.
-    ;; jump_count is the count of the original, for the trace; the game
-    ;; starts in a jump (1). doc/man_penguins-labels.md
-    val func step () {          ;; a step of the jump: false at its end
-        val up = cursor_down(keys, :Arrow.Up)
-        if up && pbody.touching.down {
-            eng.play(SND_JUMP, 0.08)
-            set jump_count = 1
-        } else {
-            if !up || (jump_count >= 20) {
-                return false
-            }
-            set jump_count += 1
-        }
-        set pbody.vy = -200
-        true
-    }
+    ;; the jump, at its place in the update (:jump): a boost while UP is
+    ;; held, up to 20 updates, then free (rising or falling) until it
+    ;; touches the ground with UP; a jump on a penguin (:stomp, before :jump
+    ;; in the update) boosts again from 5. jump_count is the count of the
+    ;; original, for the trace; the game starts in a boost (1).
+    ;; doc/man_penguins-labels.md
     spawn {
         loop {
             ::air::
             watching :stomp {
                 loop {
-                    ::jumping::
+                    ::boost::
                     loop on :jump {
-                        until !step()
+                        until (!cursor_down(keys, :Arrow.Up) || (jump_count >= 20))
+                        set jump_count += 1
+                        set pbody.vy = -200
                     }
                     set jump_count = 0
-                    ::ground::
+                    ::free::
                     await :jump until (cursor_down(keys, :Arrow.Up) && pbody.touching.down)
-                    step()
+                    eng.play(SND_JUMP, 0.08)        ;; a new jump
+                    set jump_count = 1
+                    set pbody.vy = -200
                 }
             }
             set jump_count = 5
