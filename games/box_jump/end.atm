@@ -7,15 +7,16 @@ val sprite = import "../../lib/sprite.atm"
 val common = import "common.atm"
 
 task End () {
-    pin l1 = sprite.text_new(common.W/2, (common.H/2) - 20, "you finished the game! :-D", 30)
-    pin l2 = sprite.text_new(common.W/2, (common.H/2) + 20, "and died " ++ to.string(common.G.death) ++ " times\ncan you do better?", 20)
+    spawn {
+        loop on :draw {
+            ray.clear(common.BG)
+        }
+    }
+    pin l1 = spawn sprite.Text(common.W/2, (common.H/2) - 20, "you finished the game! :-D", 30)
+    pin l2 = spawn sprite.Text(common.W/2, (common.H/2) + 20, "and died " ++ to.string(common.G.death) ++ " times\ncan you do better?", 20)
     set l1.ax, l1.ay = (0.5, 0.5)
     set l2.ax, l2.ay = (0.5, 0.5)
-    loop on :draw {
-        ray.clear(common.BG)
-        sprite.text_draw(l1)
-        sprite.text_draw(l2)
-    }
+    await false
 }
 
 ;; what the other files of the game use of this one

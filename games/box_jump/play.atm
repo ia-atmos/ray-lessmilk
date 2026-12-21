@@ -40,14 +40,10 @@ val CUBES = &[
 ;; a cube: it grows from the line to its height, until the level ends
 task Cube (x, kind) {
     val c = CUBES[kind]
-    val b = physics.Body(do {
-        val sp = sprite.sprite_new(IMG.cube, x, if c.air => ((common.H * 2) / 3) - 22 => (common.H * 2) / 3)
-        set sp.ax, sp.ay = (0, 1)
-        set sp.sy = 0
-        sp
-    }, :cube)
-    val s = b.spr
-    set pub.s = s
+    pin s = spawn sprite.Sprite(IMG.cube, x, if c.air => ((common.H * 2) / 3) - 22 => (common.H * 2) / 3)
+    set s.ax, s.ay = (0, 1)
+    set s.sy = 0
+    val b = physics.Body(s, :cube)
     defer {
         physics.body_remove(b)
     }
@@ -56,32 +52,31 @@ task Cube (x, kind) {
 }
 
 task Play () {
+    spawn {
+        loop on :draw {
+            ray.clear(common.BG)            ;; first: under all that draws
+        }
+    }
     pin phys = spawn physics.Physics_screen()         ;; the bodies of the screen (Physics)
     set :out world.Physics.scr = phys
     pin keys = game.Cursor()
 
-    val body = physics.Body(do {
-        val sp = sprite.sprite_new(IMG.player, 80, ((common.H * 2) / 3) - 20)
-        set sp.ax, sp.ay = (0.5, 0.5)
-        set sp.alive = true
-        sp
-    }, :player)
-    val player = body.spr
+    pin player = spawn sprite.Sprite(IMG.player, 80, ((common.H * 2) / 3) - 20)
+    set player.ax, player.ay = (0.5, 0.5)
+    set player.alive = true
+    val body = physics.Body(player, :player)
 
     pin cubes = tasks(20)
 
-    val lbody = physics.Body(do {
-        val sp = sprite.sprite_new(IMG.line, common.W/2, math.floor((common.H * 2) / 3))
-        set sp.ax, sp.ay = (0.5, 0.5)
-        sp
-    }, :line)
-    val line = lbody.spr
+    pin line = spawn sprite.Sprite(IMG.line, common.W/2, math.floor((common.H * 2) / 3))
+    set line.ax, line.ay = (0.5, 0.5)
+    val lbody = physics.Body(line, :line)
     set lbody.immovable = true
 
     pin label = [
-        death = sprite.text_new(100, common.H - 35, "0", 18, 0.5),
-        level = sprite.text_new((common.W - 100) + 0.5, common.H - 35, "1/" ++ to.string(#map.MAP), 18, 0.5),
-        tuto  = sprite.text_new(math.floor(common.W/2) + 0.5, (common.H - 35) + 0.5, "press space to jump", 18, 0.5),
+        death = spawn sprite.Text(100, common.H - 35, "0", 18, 0.5),
+        level = spawn sprite.Text((common.W - 100) + 0.5, common.H - 35, "1/" ++ to.string(#map.MAP), 18, 0.5),
+        tuto  = spawn sprite.Text(math.floor(common.W/2) + 0.5, (common.H - 35) + 0.5, "press space to jump", 18, 0.5),
     ]
     loop _, l in label {
         set l.ax, l.ay = (0.5, 0.5)
@@ -92,6 +87,11 @@ task Play () {
     set emitter.min_vx, emitter.min_vy = (-200, -200)
     set emitter.max_vx, emitter.max_vy = (200, 200)
     spawn particles.Emitter_run(emitter)
+    spawn {
+        loop on :draw {
+            particles.emitter_draw(emitter)
+        }
+    }
 
     ;; the rotations of the jumps: the last one is paused when the player
     ;; starts again; an earlier one, if still running, is not
@@ -141,21 +141,6 @@ task Play () {
     pin trace_q = spawn game.Traced([ player=player, body=body, emitter=emitter ])
     set :out game.Trace.q = trace_q              ;; Tracer reads it while the screen lasts
     ;; [/trace]
-
-    spawn {
-        loop on :draw {
-            ray.clear(common.BG)
-            sprite.sprite_draw(player)
-            loop c in cubes {
-                sprite.sprite_draw(c.s)
-            }
-            sprite.sprite_draw(line)
-            sprite.text_draw(label.death)
-            sprite.text_draw(label.level)
-            sprite.text_draw(label.tuto)
-            particles.emitter_draw(emitter)
-        }
-    }
 
     ;; the hits: the player dies until it lands again (:land, from the
     ;; update); `alive` is written for the physics and the trace
