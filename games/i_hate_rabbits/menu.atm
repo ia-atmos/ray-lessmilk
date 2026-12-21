@@ -20,35 +20,25 @@ task Pulse (o, big, small, ms) {
 }
 
 task Menu () {
-    pin bad = sprite.sprite_new(IMG.bad, common.W/2, (common.H/2) - 120)
+    spawn {
+        loop on :draw {
+            ray.clear(common.BG)            ;; first: under all that draws
+        }
+    }
+    pin bad = spawn sprite.Sprite(IMG.bad, common.W/2, (common.H/2) - 120)
     set bad.ax, bad.ay = (0.5, 1)
     sprite.sprite_add(bad, :walk, &[0, 1], 5, true)
     sprite.sprite_play(bad, :walk)
-    pin circle = sprite.sprite_new(IMG.circle, common.W/2, common.H/2)
+    pin circle = spawn sprite.Sprite(IMG.circle, common.W/2, common.H/2)
     set circle.ax, circle.ay = (0.5, 0.5)
-    pin start = sprite.text_new((common.W/2) + 0.5, (common.H/2) + 0.5, "press space to\nstart the game", 20, 0.5)
-    pin help  = sprite.text_new((common.W/2) + 0.5, common.H - 30, "try to save the rabbits by pressing space", 20, 0.5)
-    pin title = sprite.text_new((common.W/2) + 0.5, 30, "I Hate Rabbits!", 30, 0.5)
+    pin start = spawn sprite.Text((common.W/2) + 0.5, (common.H/2) + 0.5, "press space to\nstart the game", 20, 0.5)
+    pin help  = spawn sprite.Text((common.W/2) + 0.5, common.H - 30, "try to save the rabbits by pressing space", 20, 0.5)
+    pin title = spawn sprite.Text((common.W/2) + 0.5, 30, "I Hate Rabbits!", 30, 0.5)
     loop _, t in [start, help, title] {
         set t.ax, t.ay = (0.5, 0.5)
     }
     set start.sx, start.sy = (1, 1)
     spawn Pulse(start, 1.1, 1, 300)
-    spawn {
-        loop on :pre {
-            sprite.sprite_update(bad)
-        }
-    }
-    spawn {
-        loop on :draw {
-            ray.clear(common.BG)
-            sprite.sprite_draw(bad)
-            sprite.sprite_draw(circle)
-            sprite.text_draw(start)
-            sprite.text_draw(help)
-            sprite.text_draw(title)
-        }
-    }
     await :key.dn &[key=:Space]          ;; space_key.onDown
 }
 

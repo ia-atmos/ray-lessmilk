@@ -18,19 +18,24 @@ pin SND = [
 ]
 
 task End () {
+    spawn {
+        loop on :draw {
+            ray.clear(common.BG)            ;; first: under all that draws
+        }
+    }
     if common.G.score > common.G.best_score {
         set common.G.best_score = common.G.score
     }
-    pin circle = sprite.sprite_new(menu.IMG.circle, common.W/2, common.H/2)
+    pin circle = spawn sprite.Sprite(menu.IMG.circle, common.W/2, common.H/2)
     set circle.ax, circle.ay = (0.5, 0.5)
-    pin l1 = sprite.text_new((common.W/2) + 0.5, 40, "you saved " ++ to.string(common.G.score) ++ " rabbits", 30, 0.5)
-    pin l2 = sprite.text_new((common.W/2) + 0.5, 70, "best score: " ++ to.string(common.G.best_score), 20, 0.5)
-    pin l3 = sprite.text_new((common.W/2) + 0.5, (common.H/2) + 0.5, "press space to\nrestart the game", 20, 0.5)
-    pin l4 = sprite.text_new(((common.W/2) - 70) + 0.5, common.H - 50, "share your score on Twitter:", 20, 0.5)
+    pin l1 = spawn sprite.Text((common.W/2) + 0.5, 40, "you saved " ++ to.string(common.G.score) ++ " rabbits", 30, 0.5)
+    pin l2 = spawn sprite.Text((common.W/2) + 0.5, 70, "best score: " ++ to.string(common.G.best_score), 20, 0.5)
+    pin l3 = spawn sprite.Text((common.W/2) + 0.5, (common.H/2) + 0.5, "press space to\nrestart the game", 20, 0.5)
+    pin l4 = spawn sprite.Text(((common.W/2) - 70) + 0.5, common.H - 50, "share your score on Twitter:", 20, 0.5)
     loop _, t in [l1, l2, l3, l4] {
         set t.ax, t.ay = (0.5, 0.5)
     }
-    pin tweet = sprite.sprite_new(IMG.tweet, (common.W/2) + 135, common.H - 50)
+    pin tweet = spawn sprite.Sprite(IMG.tweet, (common.W/2) + 135, common.H - 50)
     set tweet.sx, tweet.sy = (0.8, 0.8)
     set tweet.ax, tweet.ay = (0.5, 0.5)
     spawn menu.Pulse(tweet, 0.85, 0.8, 300)
@@ -40,17 +45,6 @@ task End () {
     }
     set world.World.alpha = 0
     spawn motion.Motion(world.World, &[alpha=1], 1000)
-    spawn {
-        loop on :draw {
-            ray.clear(common.BG)
-            sprite.sprite_draw(circle)
-            sprite.text_draw(l1)
-            sprite.text_draw(l2)
-            sprite.text_draw(l3)
-            sprite.text_draw(l4)
-            sprite.sprite_draw(tweet)
-        }
-    }
     ;; space_key.onDown, which starts only after 500 ms
     await :key.dn &[key=:Space] until time < eng.now()
     set world.World.alpha = 1

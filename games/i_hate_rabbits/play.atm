@@ -31,10 +31,10 @@ pin SND = [
 ;; lives until it dies (the bad one hits it, or it has faded). Its tweens are
 ;; in its own pool, so they end with it. Its fields: the sprite, and the pool.
 task Rabbit (angle, i, cw) {
-    val b = physics.Body(sprite.sprite_new(IMG.rabbit, 0, 0), :rabbit)
-    val r = b.spr
+    pin r = spawn sprite.Sprite(IMG.rabbit, 0, 0)
+    val b = physics.Body(r, :rabbit)
     pin tw = tasks()
-    set pub.s = r
+    set :out pub.s = r
     set :out pub.tw = tw               ;; the task refers to the pool of the rabbit
     defer {
         physics.body_remove(b)
@@ -79,22 +79,24 @@ task Fade (r) {
 }
 
 task Play () {
+    spawn {
+        loop on :draw {
+            ray.clear(common.BG)            ;; first: under all that draws
+        }
+    }
     pin phys = spawn physics.Physics_screen()         ;; the bodies of the screen (Physics)
     set :out world.Physics.scr = phys
     pin rabbits = tasks(30)
-    val bbody = physics.Body(do {
-        val sp = sprite.sprite_new(menu.IMG.bad, common.W/2, common.H/2)
-        set sp.ax, sp.ay = (0.5, 1)
-        sprite.sprite_add(sp, :walk, &[0, 1], 5, true)
-        sprite.sprite_play(sp, :walk)
-        sp
-    }, :bad)
-    val bad = bbody.spr
-    pin circle = sprite.sprite_new(menu.IMG.circle, common.W/2, common.H/2)
+    pin bad = spawn sprite.Sprite(menu.IMG.bad, common.W/2, common.H/2)
+    set bad.ax, bad.ay = (0.5, 1)
+    sprite.sprite_add(bad, :walk, &[0, 1], 5, true)
+    sprite.sprite_play(bad, :walk)
+    val bbody = physics.Body(bad, :bad)
+    pin circle = spawn sprite.Sprite(menu.IMG.circle, common.W/2, common.H/2)
     set circle.ax, circle.ay = (0.5, 0.5)
-    pin start = sprite.text_new((common.W/2) + 0.5, 30, "try to save the rabbits by pressing space", 20, 0.5)
+    pin start = spawn sprite.Text((common.W/2) + 0.5, 30, "try to save the rabbits by pressing space", 20, 0.5)
     set start.ax, start.ay = (0.5, 0.5)
-    pin level_text = sprite.text_new(common.W/2, common.H/2, "10", 80, 0.5)
+    pin level_text = spawn sprite.Text(common.W/2, common.H/2, "10", 80, 0.5)
     set level_text.ax, level_text.ay = (0.5, 0.5)
     set common.G.score, common.G.level = (65, 0)
     eng.play(SND.music, 0.4)
@@ -106,23 +108,6 @@ task Play () {
     set :out game.Trace.q = trace_q              ;; Tracer reads it while the screen lasts
     ;; [/trace]
 
-    spawn {
-        loop on :draw {
-            ray.clear(common.BG)
-            loop t in rabbits {
-                sprite.sprite_draw(t.s)
-            }
-            sprite.sprite_draw(bad)
-            sprite.sprite_draw(circle)
-            sprite.text_draw(start)
-            sprite.text_draw(level_text)
-        }
-    }
-    spawn {
-        loop on :pre {
-            sprite.sprite_update(bad)
-        }
-    }
 
     ;; draw_level: the rabbits left fade; :end after the last level
     val func draw_level () {
