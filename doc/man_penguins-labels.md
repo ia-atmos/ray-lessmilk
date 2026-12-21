@@ -61,103 +61,199 @@ count 1, but the man starts in the air (at the middle of the screen,
 falling), so it does not touch the ground either. No fix was needed: the
 traces are the same, plain and ASAN.
 
-## The task Player (atmos-review, the author, 2026-12-21, "3A")
+## Player, Penguin and Sprite as tasks (the author, 2026-12-21)
 
-"A task Player holds everything about the man: body and sprite, moves,
-the jump (::boost::/::free::), death and respawn. Play keeps the world
-(penguins, coin, labels, update) and sends Player orders as events."
-Proposal, for review before the code (rule 3A).
+Decisions: 3A (a task Player), and on top of it, through atmos-review,
+"2. Fall becomes the dying phase of Player [...] player.alive goes",
+"3. the same for Flatten: flattening is the last phase of Penguin [...]
+e.alive, the pool e.tw and enemy_die's spawn of Flatten go; the death of
+all penguins becomes an order (event) at them"; here, "sprites: pq nao
+tasks?" (pingus gui.atm) and "8A": all together, Man vs Penguins first.
+For review before the code (rule 3A).
 
-Events between them, in the order of the update of the original:
+### Sprite and Text (lib/sprite.atm)
+
+A sprite is a task whose `pub` is the record of today: the body, Play and
+the trace read `t.x`, `t.frame`... as now. It draws itself and animates
+itself; it lasts while its task lasts.
+
+```
+task Sprite (img, x, y) {
+    set pub = :Sprite [ ... ]           ;; the record of today
+    par {
+        loop on :pre  { sprite_update(pub) }
+    } with {
+        loop on :draw { sprite_draw(pub) }  ;; if visible
+    }
+}
+task Text (x, y, s, size, align, font)  ;; the same, with text_draw
+```
+
+The order of drawing is the order of the tasks in the tree: in Play, the
+order of creation, which is the display list of Phaser (player, penguins,
+coin, labels, platforms, walls). The clear of the screen is the first
+task of Play.
+
+### Events
 
 | who | event | when |
 |---|---|---|
-| Play -> Player | `:stomp` | a jump on a penguin (overlap) |
-| Play -> Player | `:die` | a penguin hits the man, or he leaves the world |
-| Play -> Player | `:move` | the arrows, at their place in the update |
-| Play -> Player | `:jump` | the jump, after the arrows (as today) |
-| Player -> Play | `:died` (`emit @pub`) | the man died: Play updates the best score, kills the penguins, shakes |
+| Play -> man | `:stomp` | a jump on a penguin |
+| Play -> man | `:die` | a penguin hits him, or he leaves the world |
+| Play -> man | `:move`, `:jump` | the arrows, the jump, at their places in the update (as today) |
+| man -> Play | `:died` (`emit @pub`) | Play: best score, score 0, the penguins die, shake |
+| Play -> a penguin | `:die` (`emit @t`) | a stomp on it |
+| Play -> the penguins | `:die` (`emit @enemies`) | the man died |
+| Play -> a penguin | `:lost` (`emit @t`) | it fell below the screen (a new one comes) |
 
-Transitions of the life (new); the jump keeps the table above:
+### Player
 
 | from | event | to |
 |---|---|---|
-| `::alive::` | `:move` | `::alive::` (LEFT, RIGHT or stop, by the keys) |
+| `::alive::` | `:move` | `::alive::` (LEFT, RIGHT or stop) |
 | `::alive::` | `:stomp` | `::alive::` (vy -150; the jump boosts from 5) |
-| `::alive::` | `:die` | `::dead::` (sound, `alive` false, the fall and the spin, then `:died`) |
-| `::dead::` | `:move` | `::dead::` (stop, frame 0) |
-| `::dead::` | `:die` | `::dead::` (ignored: `if player.alive` of today) |
-| `::dead::` | the fall ends (500 ms) | `::alive::` (at the middle, `alive` true) |
+| `::alive::` | `:die` | `::dying::` (sound, the fall and the spin, `:died`) |
+| `::dying::` | `:move` | `::dying::` (stop, frame 0) |
+| `::dying::` | `:die` | `::dying::` (ignored) |
+| `::dying::` | the fall ends (500 ms) | `::alive::` (at the middle) |
 
-`player.alive` stays a field of the sprite, written by Player: the
-physics, the overlaps of Play and the trace read it.
-
-Skeleton:
+The jump keeps its table (`::air::`, `::boost::`, `::free::`), in a task
+of its own inside Player, with `st.jump`.
 
 ```
-task Player (st) {                      ;; st: the table of the trace
-    ...                                 ;; the body, the sprite, the walk
-    set pub = [ s=player, b=pbody ]
-
-    ;; the jump: as today, jump_count is st.jump
-    spawn {
+task Player (st) {
+    pin spr = spawn sprite.Sprite(IMG.player, W/2, H/2)
+    val b = physics.Body(spr, :player, pub)     ;; (*) the body knows its task
+    set pub = [ s=spr, b=b ]
+    spawn {                                     ;; the jump, as today
         loop {
             ::air::
             watching :stomp {
                 loop {
                     ::boost::
-                    loop on :jump { ... }
+                    ...
                     ::free::
-                    await :jump until ...
                     ...
                 }
             }
             set st.jump = 5
         }
     }
-    spawn {
-        loop on :stomp { set pbody.vy = -150 }
-    }
-
-    ;; the life
     loop {
         ::alive::
         watching :die {
-            loop on :move { ... }       ;; LEFT, RIGHT, else stop
+            par {
+                loop on :move { ... }           ;; LEFT, RIGHT, else stop
+            } with {
+                loop on :stomp { set b.vy = -150 }
+            }
         }
-        ::dead::
+        ::dying::
         eng.play(SND.dead, 0.1)
-        set player.alive = false
-        pin fall = spawn Fall(player)   ;; the same tweens, in the same order
-        spawn motion.Motion(player, &[angle=360], 500)
-        emit @pub :died
+        pin fall = spawn motion.Motion(spr, &[y=H+10], 500)
+        spawn motion.Motion(spr, &[angle=360], 500)
+        emit @pub :died                         ;; after the tweens, as today
         watching fall {
-            loop on :move { ... }       ;; stop, frame 0
+            loop on :move { ... }               ;; stop, frame 0
         }
-    }
-}
-
-task Play () {
-    pin st = [ score=0, best=0, jump=1 ]
-    pin man = spawn Player(st)
-    ...                                 ;; the world, as today
-    spawn {
-        loop on @man :died { ... }      ;; best, score 0, the penguins, shake
-    }
-    loop on :update {
-        ...                             ;; collisions, overlaps:
-        emit @man :stomp                ;;  a jump on a penguin
-        emit @man :die                  ;;  a hit
-        ...
-        emit :move
-        emit :jump
-        emit :enemy_time
-        if <out of the world> { emit @man :die }
+        set spr.x, spr.y = (W/2, H/2)
     }
 }
 ```
 
-Points to check in the code: the order of the tweens (the fall and the
-spin before the label of the best score and the shake, as today); `:died`
-is emitted after the spawns of the tweens, and Play reacts in the same
-reaction, before the update goes on.
+### Penguin
+
+| from | event | to |
+|---|---|---|
+| `::alive::` | `:update`, it no longer exists (out of the world) | (end) |
+| `::alive::` | `:die` | `::flat::` (the tween of sy, 150 ms) |
+| `::alive::` | `:lost` | `::lost::` |
+| `::lost::` | it no longer exists | (end) |
+| `::flat::` | the tween ends | (end: the death) |
+
+```
+task Penguin (sx) {
+    pin spr = spawn sprite.Sprite(IMG.enemy, W/2, 0)
+    val b = physics.Body(spr, :enemy, pub)
+    set pub = [ s=spr, b=b ]
+    defer { physics.body_remove(b) }
+    ...                                         ;; anchor, gravity, walk
+    ::alive::
+    val ended, e = watching <:die || :lost> {
+        await :update while spr.exists          ;; out of the world: the end
+    }
+    if !ended {
+        match e {
+            :die => {
+                ::flat::
+                await motion.Motion(spr, &[sy=0], 150)
+            }
+            :lost => {
+                ::lost::
+                await :update while spr.exists
+            }
+        }
+    }
+}
+```
+
+### Play
+
+```
+task Play () {
+    spawn { loop on :draw { ray.clear(BG) } }  ;; first: under all
+    pin st = [ score=0, best=0, jump=1 ]
+    pin man = spawn Player(st)
+    pin enemies = tasks(40)
+    pin coin = spawn sprite.Sprite(IMG.coin, 150, H/2)
+    pin label = [ score = spawn sprite.Text(...), best = ..., tuto = ... ]
+    pin platforms = Bricks(PLATFORMS, :platform)   ;; a pool of Sprite tasks
+    pin walls     = Bricks(WALLS, :wall)
+    spawn {
+        loop on @man :died {
+            ...                                 ;; best, score 0, shake
+            emit @enemies :die
+        }
+    }
+    loop on :update {
+        ...                                     ;; collisions
+        ;; a jump on a penguin: t is the task of the body
+        if <from above> && (t ?? ::alive::) && (man ?? ::alive::) {
+            emit @t :die ; eng.play(SND.kill) ; shake(2, 80) ; emit @:global :kill
+            emit @man :stomp
+        } else {
+            emit @man :die
+        }
+        ...
+        emit :move
+        emit :jump
+        ...
+    }
+}
+```
+
+### (*) The physics and the life of a body
+
+Today the physics reads `sprite.alive` (lib/physics.atm:329: a dead body
+does not collide: the man falls through the floor, a flat penguin does
+not hit him). With the field gone, the body asks its task:
+
+- A. `Body(spr, group, task)`, and a body is live while
+  `task ?? ::alive::` (a body with no task, a brick or the coin, is always
+  live): a convention of the label, read by lib/physics.atm (recommended).
+- B. keep a field of the body, written at the transitions (`set b.dead =
+  true` at `::dying::`): the flag that the decision takes away.
+
+The trace reads `man ?? ::alive::` and, for each penguin,
+`t ?? ::alive::`.
+
+### Points to check in the code
+
+1. The order of the tweens: the fall, the spin, the label of the best
+   score, the penguins (`emit @enemies :die`, in the order of the pool),
+   the shake, as today.
+2. The end of a flat penguin: today its task ends at the next `:update`
+   after the tween; as a phase, at the end of the tween; `#enemies` may
+   change earlier (the trace tells).
+3. The draw: the suite compares traces, not the images of the games: the
+   screenshots (RL_SHOT) before and after, compared by hand.
