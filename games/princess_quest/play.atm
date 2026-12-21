@@ -115,7 +115,8 @@ task Play () {
     set ground.oob_kill = true
     pin score_label = sprite.Text(10, 10, "0", 20)
     eng.play(SND.music, 0.2)
-    var next_platform, next_cloud = (10, 50)
+    var next_cloud = 50
+    pin st = [ next=10 ]                      ;; what the trace reads
     pin tweens = tasks()
 
     spawn {
@@ -182,11 +183,11 @@ task Play () {
     add_cloud(common.H - 500)
 
     val func generate_level () {
-        if next_platform < -world.Camera.y {
+        if st.next < -world.Camera.y {
             val lv = level_of(common.G.score)
             val kind = lv[eng.rand(#lv)]
             val y = world.Camera.y - 30
-            set next_platform += eng.rand(80) + 70
+            set st.next += eng.rand(80) + 70
             ifs {
                 kind == 1 => add_double(y)
                 kind == 2 => add_platform(y)
@@ -202,7 +203,7 @@ task Play () {
                     if p {
                         add_spike(p.spr.x, p.spr.y + 18)
                     }
-                    set next_platform += 150
+                    set st.next += 150
                 }
                 kind == 5 => {
                     ;; add_platform_heart
@@ -314,7 +315,7 @@ task Play () {
     ;; [trace]
     pin trace_q = spawn game.Traced([ princess=princess, pb=pb, platforms=platforms, hearts=hearts,
                 spikes=spikes, clouds=clouds, emitter=emitter, living=living,
-                next=\{ next_platform }, took=\{ life ?? ::flight:: } ])
+                st=st, life=life ])
     set :out game.Trace.q = trace_q              ;; Tracer reads it while the screen lasts
     ;; [/trace]
 
@@ -413,7 +414,7 @@ func trace (p) {
             eng.fixed(sx, 2) ++ " " ++ eng.fixed(sy, 2) ++ " " ++ to.string(#p.living(p.hearts)) ++ " " ++
             to.string(#p.living(p.spikes)) ++ " " ++ to.string(#p.living(p.clouds)) ++ " " ++
             to.string(#p.emitter.sprites) ++ " " ++ (if p.emitter.on => "1" => "0") ++ " " ++
-            eng.tostring(p.next()) ++ " " ++ (if p.took() => "1" => "0")
+            eng.tostring(p.st.next) ++ " " ++ (if p.life ?? ::flight:: => "1" => "0")
     }
     r
 }

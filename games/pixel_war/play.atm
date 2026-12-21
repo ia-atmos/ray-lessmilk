@@ -39,7 +39,7 @@ task Play () {
     set :out world.Physics.scr = phys
     pin keys = game.Cursor()
     val player_y = common.H - 70
-    var lives, evolution = (3, 1)
+    pin st = [ lives=3, evolution=1 ]         ;; what the trace reads
     set common.G.score = 0
 
     pin enemies = physics.Group(IMG.enemy, 25, :enemy)
@@ -64,7 +64,7 @@ task Play () {
     pin tweens = tasks()
 
     ;; [trace]
-    pin trace_q = spawn game.Traced([ lives=\{ lives }, evolution=\{ evolution }, player=player,
+    pin trace_q = spawn game.Traced([ st=st, player=player,
                  enemies=enemies, fires=fires, bonuses=bonuses, bullets=bullets,
                  emitter=emitter ])
     set :out game.Trace.q = trace_q              ;; Tracer reads it while the screen lasts
@@ -112,8 +112,8 @@ task Play () {
         eng.play(SND.fire, 0.1)
         val pw = IMG.player.fw
         ifs {
-            evolution == 1 => one_fire(player.x + (pw / 2), player.y)
-            evolution == 2 => {
+            st.evolution == 1 => one_fire(player.x + (pw / 2), player.y)
+            st.evolution == 2 => {
                 one_fire(player.x + ((pw * 1) / 4), player.y)
                 one_fire(player.x + ((pw * 3) / 4), player.y)
             }
@@ -204,16 +204,16 @@ task Play () {
     ;; still runs: Play ends after it, and gives Over the first such score
     ;; of the pass (`ends`).
     val func player_hit (other, ends) {
-        set lives -= 1
-        if lives == 0 {
-            set lives, evolution = (3, 1)       ;; clear
+        set st.lives -= 1
+        if st.lives == 0 {
+            set st.lives, st.evolution = (3, 1)       ;; clear
             set ends[+] = common.G.score
         }
         physics.sprite_kill(other.spr)
         eng.play(SND.hit, 0.2)
         spawn @tweens Bump(player, player_y, 20, 100)
-        set evolution = 1
-        set lives_text.s = to.string(lives)
+        set st.evolution = 1
+        set lives_text.s = to.string(st.lives)
     }
     loop on :overlap {
         val ends = []
@@ -236,7 +236,7 @@ task Play () {
         loop _, b in physics.overlap_list(pbody, :bonus) {
             eng.play(SND.bonus, 0.1)
             physics.sprite_kill(b.spr)
-            set evolution += 1
+            set st.evolution += 1
             update_score(100)
         }
         loop _, b in physics.overlap_list(pbody, :bullet) {
@@ -259,8 +259,8 @@ func trace (p) {
         set sx += x.s.x
         set sy += x.s.y
     }
-    to.string(f) ++ " Play " ++ to.string(common.G.score) ++ " " ++ to.string(p.lives()) ++ " " ++
-        to.string(p.evolution()) ++ " " ++ eng.fixed(p.player.x, 2) ++ " " ++
+    to.string(f) ++ " Play " ++ to.string(common.G.score) ++ " " ++ to.string(p.st.lives) ++ " " ++
+        to.string(p.st.evolution) ++ " " ++ eng.fixed(p.player.x, 2) ++ " " ++
         eng.fixed(p.player.y, 2) ++ " " ++ to.string(n) ++ " " ++ eng.fixed(sx, 2) ++ " " ++
         eng.fixed(sy, 2) ++ " " ++ to.string(#physics.group_living(p.fires)) ++ " " ++
         to.string(#physics.group_living(p.bullets)) ++ " " ++ to.string(#physics.group_living(p.bonuses)) ++ " " ++

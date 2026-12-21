@@ -87,7 +87,6 @@ task Play () {
     set player.ax, player.ay = (0.5, 0.5)
     set player.alive = true
     sprite.sprite_add(player, :walk, &[1, 2], 6, true)
-    var jump_count = 1
 
     pin corners = [[0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0]]  ;; of the player and of a penguin
     pin enemies = tasks(40)             ;; as many as the group of the original
@@ -103,7 +102,7 @@ task Play () {
     pin label_tuto  = sprite.Text((common.W/2) + 0.5, ((common.H/2) - 20) + 0.5,
         "1- arrow keys to move\n2- take coins for score\n3- jump on penguins to kill", 18)
     set label_tuto.ax, label_tuto.ay = (0.5, 0.5)
-    var score, best = (0, 0)
+    pin st = [ score=0, best=0, jump=1 ]       ;; what the trace reads
     var coin_x = 0
     eng.play(SND.music, 0.3)
     pin platforms = Bricks(PLATFORMS, :platform)
@@ -112,7 +111,7 @@ task Play () {
 
     ;; [trace]
     pin trace_q = spawn game.Traced([ player=player, pbody=pbody, enemies=enemies, coin=coin,
-                 score=\{ score }, best=\{ best }, jump=\{ jump_count } ])
+                 st=st ])
     set :out game.Trace.q = trace_q              ;; Tracer reads it while the screen lasts
     ;; [/trace]
 
@@ -166,13 +165,13 @@ task Play () {
             spawn @tweens Fall(player)
             spawn @tweens motion.Motion(player, &[angle=360], 500)
             ;; updateBestScore
-            if best < score {
-                set best = score
-                set label_best.s = "best: " ++ to.string(best)
+            if st.best < st.score {
+                set st.best = st.score
+                set label_best.s = "best: " ++ to.string(st.best)
                 set label_best.sx, label_best.sy = (2, 2)
                 spawn @tweens motion.Motion(label_best, &[sx=1, sy=1], 300)
             }
-            set score = 0
+            set st.score = 0
             set label_score.s = "score: 0"
             loop t in enemies {
                 if t.s.alive {
@@ -220,7 +219,7 @@ task Play () {
     ;; the jump, at its place in the update (:jump): a boost while UP is
     ;; held, up to 20 updates, then free (rising or falling) until it
     ;; touches the ground with UP; a jump on a penguin (:stomp, before :jump
-    ;; in the update) boosts again from 5. jump_count is the count of the
+    ;; in the update) boosts again from 5. st.jump is the count of the
     ;; original, for the trace; the game starts in a boost (1).
     ;; doc/man_penguins-labels.md
     spawn {
@@ -230,19 +229,19 @@ task Play () {
                 loop {
                     ::boost::
                     loop on :jump {
-                        until (!game.cursor_down(keys, :Arrow.Up) || (jump_count >= 20))
-                        set jump_count += 1
+                        until (!game.cursor_down(keys, :Arrow.Up) || (st.jump >= 20))
+                        set st.jump += 1
                         set pbody.vy = -200
                     }
-                    set jump_count = 0
+                    set st.jump = 0
                     ::free::
                     await :jump until (game.cursor_down(keys, :Arrow.Up) && pbody.touching.down)
                     eng.play(SND.jump, 0.08)        ;; a new jump
-                    set jump_count = 1
+                    set st.jump = 1
                     set pbody.vy = -200
                 }
             }
-            set jump_count = 5
+            set st.jump = 5
         }
     }
 
@@ -252,7 +251,7 @@ task Play () {
     spawn {
         await :enemy_time
         loop {
-            val t = ((eng.now() + 2000) + eng.rand(500)) - math.min(score * 20, 1000)
+            val t = ((eng.now() + 2000) + eng.rand(500)) - math.min(st.score * 20, 1000)
             emit :penguin
             await :enemy_time until eng.now() > t
         }
@@ -311,11 +310,11 @@ task Play () {
 
         ;; overlap(player, coin): the coin goes elsewhere
         if physics.overlap(pbody, cbody) {
-            set score += 1
-            set label_score.s = "score: " ++ to.string(score)
+            set st.score += 1
+            set label_score.s = "score: " ++ to.string(st.score)
             val n = ifs {
-                score <= 5  => 4
-                score <= 10 => 6
+                st.score <= 5  => 4
+                st.score <= 10 => 6
                 else => 10
             }
             eng.play(SND.coin, 0.15)
@@ -396,10 +395,10 @@ func trace (p) {
             }
         }
     }
-    to.string(f) ++ " Play " ++ to.string(p.score()) ++ " " ++ to.string(p.best()) ++ " " ++
+    to.string(f) ++ " Play " ++ to.string(p.st.score) ++ " " ++ to.string(p.st.best) ++ " " ++
         eng.fixed(p.player.x, 2) ++ " " ++ eng.fixed(p.player.y, 2) ++ " " ++
         eng.fixed(p.pbody.vx, 2) ++ " " ++ eng.fixed(p.pbody.vy, 2) ++ " " ++
-        (if p.player.alive => "1" => "0") ++ " " ++ to.string(p.jump()) ++ " " ++
+        (if p.player.alive => "1" => "0") ++ " " ++ to.string(p.st.jump) ++ " " ++
         to.string(n) ++ " " ++ to.string(a) ++ " " ++ eng.fixed(sx, 2) ++ " " ++ eng.fixed(sy, 2) ++ " " ++
         eng.fixed(p.coin.x, 2) ++ " " ++ eng.fixed(p.coin.y, 2) ++ " " ++
         to.string(world.Camera.x) ++ " " ++ to.string(world.Camera.y)

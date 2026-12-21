@@ -54,13 +54,13 @@ task Play () {
     set expl.ax = 0.5
     set expl.sx, expl.sy = (1, 1)
     eng.play(SND.music, 0.15)
-    var holes_to_fill, level = (0, 0)
+    pin st = [ holes_to_fill=0, level=0 ]     ;; what the trace reads
     pin tweens = tasks()
     pin ends = tasks()          ;; the end of a level while it lasts (timer_end_level)
 
     ;; [trace]
     pin trace_q = spawn game.Traced([ boxes=boxes, walls=walls, holes=holes, expl=expl,
-                  level=\{ level }, holes_to_fill=\{ holes_to_fill }, ending=\{ #ends > 0 } ])
+                  st=st, ends=ends ])
     set :out game.Trace.q = trace_q              ;; Tracer reads it while the screen lasts
     ;; [/trace]
 
@@ -81,7 +81,7 @@ task Play () {
     val func add_tile (x, y, kind) {
         val t = ifs {
             kind == 1 => {
-                set holes_to_fill += 1
+                set st.holes_to_fill += 1
                 physics.group_first_dead(holes)
             }
             kind == 2 => {
@@ -101,7 +101,7 @@ task Play () {
 
     val func draw_level () {
         eng.play(SND.next, 0.1)
-        loop i, row in levels_.MAP[level] {
+        loop i, row in levels_.MAP[st.level] {
             loop j, k in row {
                 if k != 0 {
                     add_tile((j * common.TILE) + common.OX, (i * common.TILE) + common.OY, k)
@@ -109,7 +109,7 @@ task Play () {
             }
         }
         set expl.x, expl.y = (common.W/2, common.H - 35)
-        set expl.s = levels_.TEXT[level]
+        set expl.s = levels_.TEXT[st.level]
         set expl.sx, expl.sy = (0.1, 0.1)
         spawn @tweens motion.Motion(expl, &[sx=1, sy=1], 1000, motion.Ease.bounce_out)
     }
@@ -120,7 +120,7 @@ task Play () {
                 physics.sprite_kill(x.s)
             }
         }
-        set holes_to_fill = 0
+        set st.holes_to_fill = 0
     }
 
     ;; box_clicked, once per listener added to the box
@@ -176,7 +176,7 @@ task Play () {
                     {
                         set x.b.vx, x.b.vy = (0, 0)
                         physics.sprite_reset(box, x.b, hole.x, hole.y)
-                        set holes_to_fill -= 1
+                        set st.holes_to_fill -= 1
                         set box.alive = false
                         set hole.alive = false
                         eng.play(SND.hit, 0.3)
@@ -185,8 +185,8 @@ task Play () {
                 }
             }
         }
-        if holes_to_fill == 0 {
-            set holes_to_fill = 42
+        if st.holes_to_fill == 0 {
+            set st.holes_to_fill = 42
             ;; clear_level2
             loop _, g in [boxes, walls, holes] {
                 loop _, x in g.slots {
@@ -226,9 +226,9 @@ task Play () {
         await e
         ;; next_level
         clear_level()
-        set level += 1
-        until level == #levels_.MAP
-        set level_label.s = to.string(level + 1) ++ "/" ++ to.string(#levels_.MAP)
+        set st.level += 1
+        until st.level == #levels_.MAP
+        set level_label.s = to.string(st.level + 1) ++ "/" ++ to.string(#levels_.MAP)
         draw_level()
     }
 }
@@ -250,8 +250,8 @@ func trace (p) {
             if x.s.alive { set a += 1 }
         }
     }
-    to.string(f) ++ " Play " ++ to.string(common.G.user_clicks) ++ " " ++ to.string(p.level()) ++ " " ++
-        to.string(p.holes_to_fill()) ++ " " ++ (if p.ending() => "1" => "0") ++ " " ++
+    to.string(f) ++ " Play " ++ to.string(common.G.user_clicks) ++ " " ++ to.string(p.st.level) ++ " " ++
+        to.string(p.st.holes_to_fill) ++ " " ++ (if #p.ends > 0 => "1" => "0") ++ " " ++
         to.string(n) ++ " " ++ to.string(a) ++ " " ++ eng.fixed(sx, 2) ++ " " ++ eng.fixed(sy, 2) ++ " " ++
         eng.tostring(sv) ++ " " ++ to.string(#physics.group_living(p.walls)) ++ " " ++
         to.string(#physics.group_living(p.holes)) ++ " " ++ eng.fixed(p.expl.x, 2)

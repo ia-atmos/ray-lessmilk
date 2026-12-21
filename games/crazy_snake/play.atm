@@ -64,8 +64,8 @@ task Play () {
         eng.play_music(SND.music, 0.4)
     }
     set common.G.score = 0
-    var direction, current = (1, nil)
-    var effect = 0
+    var current = nil
+    pin st = [ dir=1, effect=0 ]              ;; what the trace reads
     val max = 175
 
     spawn {
@@ -93,10 +93,10 @@ task Play () {
         val head = snake_array[0]
         var hx, hy = (head.x, head.y)
         ifs {
-            direction == 1 => set hy -= 20
-            direction == 2 => set hy += 20
-            direction == 3 => set hx += 20
-            direction == 4 => set hx -= 20
+            st.dir == 1 => set hy -= 20
+            st.dir == 2 => set hy += 20
+            st.dir == 3 => set hx += 20
+            st.dir == 4 => set hx -= 20
         }
         var hit = false
         loop _, e in snake.kids {
@@ -104,7 +104,7 @@ task Play () {
                 set hit = true
             }
         }
-        set current = direction
+        set current = st.dir
         val tail = vector.remove(snake_array, #snake_array - 1)
         set tail.x, tail.y = (hx, hy)
         vector.insert(snake_array, 0, tail)
@@ -166,7 +166,7 @@ task Play () {
     }
 
     ;; [trace]
-    pin trace_q = spawn game.Traced([ dir=\{ direction }, effect=\{ effect }, dead=\{ death ?? ::over:: },
+    pin trace_q = spawn game.Traced([ st=st, death=death,
                              snake=snake_array, coin=coin, level=level ])
     set :out game.Trace.q = trace_q              ;; Tracer reads it while the screen lasts
     ;; [/trace]
@@ -209,10 +209,10 @@ task Play () {
 
             ;; player_movements
             ifs {
-                game.key_down(:Arrow.Left) && (current != 3) => set direction = 4
-                game.key_down(:Arrow.Right) && (current != 4) => set direction = 3
-                game.key_down(:Arrow.Up) && (current != 2) => set direction = 1
-                game.key_down(:Arrow.Down) && (current != 1) => set direction = 2
+                game.key_down(:Arrow.Left) && (current != 3) => set st.dir = 4
+                game.key_down(:Arrow.Right) && (current != 4) => set st.dir = 3
+                game.key_down(:Arrow.Up) && (current != 2) => set st.dir = 1
+                game.key_down(:Arrow.Down) && (current != 1) => set st.dir = 2
             }
 
             if !scene.in_camera(snake_array[0]) {
@@ -225,7 +225,7 @@ task Play () {
         ;; turns in each update
         loop i, e in effects {
             await :update until common.G.score == e[0]
-            set effect = i + 1
+            set st.effect = i + 1
             e[1]()
         }
         await :update until common.G.score >= 50
@@ -244,8 +244,8 @@ func trace (p) {
     if p {
         val a = p.snake
         val h, t, L = (a[0], a[#a - 1], p.level)
-        set r = r ++ " " ++ to.string(p.dir()) ++ " " ++ to.string(p.effect()) ++ " " ++
-            (if p.dead() => "1" => "0") ++ " " ++
+        set r = r ++ " " ++ to.string(p.st.dir) ++ " " ++ to.string(p.st.effect) ++ " " ++
+            (if p.death ?? ::over:: => "1" => "0") ++ " " ++
             eng.tostring(h.x) ++ " " ++ eng.tostring(h.y) ++ " " ++
             eng.tostring(t.x) ++ " " ++ eng.tostring(t.y) ++ " " ++ to.string(#a) ++ " " ++
             eng.tostring(p.coin.x) ++ " " ++ eng.tostring(p.coin.y) ++ " " ++
