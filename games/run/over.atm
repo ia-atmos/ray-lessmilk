@@ -1,32 +1,28 @@
 ;; Over: the score, and UP to play again, but only after 800 ms.
 
 import to
-val lib_engine = import "../../lib/engine.atm"
-val eng = (lib_engine.eng)
-val lib_sprite = import "../../lib/sprite.atm"
-val Text, text_draw = (lib_sprite.Text, lib_sprite.text_draw)
-val lib_game = import "../../lib/game.atm"
-val Cursor, Wait, cursor_down = (lib_game.Cursor, lib_game.Wait, lib_game.cursor_down)
+val eng = import "../../lib/engine.atm"
+val sprite = import "../../lib/sprite.atm"
+val game = import "../../lib/game.atm"
 val common = import "common.atm"
-val W, H, BG, A = (common.W, common.H, common.BG, common.A)
 
-val SND_HIT = eng.sound(A ++ "sounds/hit.wav")     ;; the same sound as Play (by path)
+val SND_HIT = eng.sound(common.A ++ "sounds/hit.wav")     ;; the same sound as Play (by path)
 
 task Over (score) {
-    pin keys = Cursor()
-    pin label = Text(W/2, H/2, "game over\n\nscore: " ++ to.string(score) ++
+    pin keys = game.Cursor()
+    pin label = sprite.Text(common.W/2, common.H/2, "game over\n\nscore: " ++ to.string(score) ++
                      "\n\npress the UP arrow key\nto restart", 30, 0.5)
     set label.ax, label.ay = (0.5, 0.5)
     eng.play(SND_HIT, 0.1)
     spawn {
         loop on :draw {
-            ray.clear(BG)
-            text_draw(label)
+            ray.clear(common.BG)
+            sprite.text_draw(label)
         }
     }
-    await Wait(800)
-    if !cursor_down(keys, :Arrow.Up) {
-        await :update until cursor_down(keys, :Arrow.Up)
+    await game.Wait(800)
+    if !game.cursor_down(keys, :Arrow.Up) {
+        await :update until game.cursor_down(keys, :Arrow.Up)
     }
 }
 

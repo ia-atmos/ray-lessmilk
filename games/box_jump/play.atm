@@ -4,33 +4,23 @@
 ;; At the right end, the next level; after the last one, Play ends.
 
 import math, to
-val lib_engine = import "../../lib/engine.atm"
-val eng = (lib_engine.eng)
-val lib_world = import "../../lib/world.atm"
-val Physics = (lib_world.Physics)
-val lib_sprite = import "../../lib/sprite.atm"
-val Sprite, Text, angle_get, angle_set, sprite_draw, text_draw = (lib_sprite.Sprite, lib_sprite.Text, lib_sprite.angle_get, lib_sprite.angle_set, lib_sprite.sprite_draw, lib_sprite.text_draw)
-val lib_motion = import "../../lib/motion.atm"
-val Motion = (lib_motion.Motion)
-val lib_physics = import "../../lib/physics.atm"
-val Body, Physics_screen, body_remove, collide, overlap_any = (lib_physics.Body, lib_physics.Physics_screen, lib_physics.body_remove, lib_physics.collide, lib_physics.overlap_any)
-val lib_particles = import "../../lib/particles.atm"
-val Emitter, Emitter_run, emitter_draw, emitter_start = (lib_particles.Emitter, lib_particles.Emitter_run, lib_particles.emitter_draw, lib_particles.emitter_start)
-val lib_game = import "../../lib/game.atm"
-val Cursor, Trace, Traced, cursor_down = (lib_game.Cursor, lib_game.Trace, lib_game.Traced, lib_game.cursor_down)
+val eng = import "../../lib/engine.atm"
+val world = import "../../lib/world.atm"
+val sprite = import "../../lib/sprite.atm"
+val motion = import "../../lib/motion.atm"
+val physics = import "../../lib/physics.atm"
+val particles = import "../../lib/particles.atm"
+val game = import "../../lib/game.atm"
 val common = import "common.atm"
-val W, H, BG, A, Box, G = (common.W, common.H, common.BG, common.A, common.Box, common.G)
-val screen = common.screen
 val map_ = import "map.atm"
-val MAP = (map_.MAP)
 
-pin IMG_PLAYER = eng.image(A ++ "images/player.png")
-pin IMG_LINE   = eng.image(A ++ "images/line.png")
-pin IMG_CUBE   = eng.image(A ++ "images/cube.png")
-pin IMG_PIXEL  = eng.image(A ++ "images/pixel.png")
-val SND_HIT    = eng.sound(A ++ "sounds/hit.wav")
-val SND_JUMP   = eng.sound(A ++ "sounds/jump.wav")
-val SND_MUSIC  = eng.sound(A ++ "sounds/music.wav")
+pin IMG_PLAYER = eng.image(common.A ++ "images/player.png")
+pin IMG_LINE   = eng.image(common.A ++ "images/line.png")
+pin IMG_CUBE   = eng.image(common.A ++ "images/cube.png")
+pin IMG_PIXEL  = eng.image(common.A ++ "images/pixel.png")
+val SND_HIT    = eng.sound(common.A ++ "sounds/hit.wav")
+val SND_JUMP   = eng.sound(common.A ++ "sounds/jump.wav")
+val SND_MUSIC  = eng.sound(common.A ++ "sounds/music.wav")
 
 ;; the heights of the kinds of cubes, and if they stand on the line
 pin CUBES = [
@@ -44,8 +34,8 @@ pin CUBES = [
 ;; a cube: it grows from the line to its height, until the level ends
 task Cube (x, kind) {
     val c = CUBES@kind
-    val b = Body(do {
-        val sp = Sprite(IMG_CUBE, x, if c.air => ((H * 2) / 3) - 22 => (H * 2) / 3)
+    val b = physics.Body(do {
+        val sp = sprite.Sprite(IMG_CUBE, x, if c.air => ((common.H * 2) / 3) - 22 => (common.H * 2) / 3)
         set sp.ax, sp.ay = (0, 1)
         set sp.sy = 0
         sp
@@ -53,19 +43,19 @@ task Cube (x, kind) {
     val s = b.spr
     set pub.s = s
     defer {
-        body_remove(b)
+        physics.body_remove(b)
     }
-    await Motion(s, [sy=c.h], 300 * c.h)
+    await motion.Motion(s, [sy=c.h], 300 * c.h)
     await false
 }
 
 task Play () {
-    pin phys = spawn Physics_screen()         ;; the bodies of the screen (Physics)
-    set :out Physics.scr = phys
-    pin keys = Cursor()
+    pin phys = spawn physics.Physics_screen()         ;; the bodies of the screen (Physics)
+    set :out world.Physics.scr = phys
+    pin keys = game.Cursor()
 
-    val body = Body(do {
-        val sp = Sprite(IMG_PLAYER, 80, ((H * 2) / 3) - 20)
+    val body = physics.Body(do {
+        val sp = sprite.Sprite(IMG_PLAYER, 80, ((common.H * 2) / 3) - 20)
         set sp.ax, sp.ay = (0.5, 0.5)
         set sp.alive = true
         sp
@@ -74,26 +64,26 @@ task Play () {
 
     pin cubes = tasks(20)
 
-    val lbody = Body(do {
-        val sp = Sprite(IMG_LINE, W/2, math.floor((H * 2) / 3))
+    val lbody = physics.Body(do {
+        val sp = sprite.Sprite(IMG_LINE, common.W/2, math.floor((common.H * 2) / 3))
         set sp.ax, sp.ay = (0.5, 0.5)
         sp
     }, :line)
     val line = lbody.spr
     set lbody.immovable = true
 
-    pin label_death = Text(100, H - 35, "0", 18, 0.5)
-    pin label_level = Text((W - 100) + 0.5, H - 35, "1/" ++ to.string(#MAP), 18, 0.5)
-    pin label_tuto  = Text(math.floor(W/2) + 0.5, (H - 35) + 0.5, "press space to jump", 18, 0.5)
+    pin label_death = sprite.Text(100, common.H - 35, "0", 18, 0.5)
+    pin label_level = sprite.Text((common.W - 100) + 0.5, common.H - 35, "1/" ++ to.string(#map_.MAP), 18, 0.5)
+    pin label_tuto  = sprite.Text(math.floor(common.W/2) + 0.5, (common.H - 35) + 0.5, "press space to jump", 18, 0.5)
     loop _, l in [label_death, label_level, label_tuto] {
         set l.ax, l.ay = (0.5, 0.5)
     }
 
-    pin emitter = Emitter(IMG_PIXEL, 200)
+    pin emitter = particles.Emitter(IMG_PIXEL, 200)
     set emitter.gravity = 0
     set emitter.min_vx, emitter.min_vy = (-200, -200)
     set emitter.max_vx, emitter.max_vy = (200, 200)
-    spawn Emitter_run(emitter)
+    spawn particles.Emitter_run(emitter)
 
     ;; the rotations of the jumps: the last one is paused when the player
     ;; starts again; an earlier one, if still running, is not
@@ -103,16 +93,16 @@ task Play () {
     val func jump () {
         set body.vy = -250
         eng.play(SND_JUMP, 0.1)
-        set rotation = spawn @rotations Motion(player, [angle=angle_get(player) + 180], 700)
+        set rotation = spawn @rotations motion.Motion(player, [angle=sprite.angle_get(player) + 180], 700)
     }
 
     ;; initPlayer
     val func init_player () {
         set body.gy = 0
         set player.x = 60
-        set player.y = (((H * 2) / 3) - ((player.img.fh * player.sy) / 2)) - 30
+        set player.y = (((common.H * 2) / 3) - ((player.img.fh * player.sy) / 2)) - 30
         set body.vx, body.vy = (0, 0)
-        angle_set(player, 0)
+        sprite.angle_set(player, 0)
         if rotation {
             mute rotation(true)                     ;; this.rotation.pause()
             set rotation = nil                      ;; paused once
@@ -121,41 +111,41 @@ task Play () {
 
     ;; loadLevel: the cubes of the next level, or :end after the last
     val func load_level () {
-        if #MAP == Box.level {
+        if #map_.MAP == common.Box.level {
             return :end
         }
         abort cubes
-        loop i, k in MAP@(Box.level) {
+        loop i, k in map_.MAP@(common.Box.level) {
             if k != 0 {
                 spawn @cubes Cube(100 + (i * IMG_CUBE.fw), k)
             }
         }
-        set Box.level += 1
-        set label_level.s = to.string(Box.level) ++ "/" ++ to.string(#MAP)
+        set common.Box.level += 1
+        set label_level.s = to.string(common.Box.level) ++ "/" ++ to.string(#map_.MAP)
         init_player()
-        if Box.level == 2 {
+        if common.Box.level == 2 {
             set label_tuto.s = ""
         }
         nil
     }
 
     ;; [trace]
-    pin trace_q = spawn Traced([ player=player, body=body, emitter=emitter ])
-    set :out Trace.q = trace_q              ;; Tracer reads it while the screen lasts
+    pin trace_q = spawn game.Traced([ player=player, body=body, emitter=emitter ])
+    set :out game.Trace.q = trace_q              ;; Tracer reads it while the screen lasts
     ;; [/trace]
 
     spawn {
         loop on :draw {
-            ray.clear(BG)
-            sprite_draw(player)
+            ray.clear(common.BG)
+            sprite.sprite_draw(player)
             loop c in cubes {
-                sprite_draw(c.s)
+                sprite.sprite_draw(c.s)
             }
-            sprite_draw(line)
-            text_draw(label_death)
-            text_draw(label_level)
-            text_draw(label_tuto)
-            emitter_draw(emitter)
+            sprite.sprite_draw(line)
+            sprite.text_draw(label_death)
+            sprite.text_draw(label_level)
+            sprite.text_draw(label_tuto)
+            particles.emitter_draw(emitter)
         }
     }
 
@@ -163,21 +153,21 @@ task Play () {
     ;; update); `alive` is written for the physics and the trace
     spawn {
         loop {
-            await :overlap until overlap_any(body, :cube)
+            await :overlap until physics.overlap_any(body, :cube)
             set player.alive = false
             set emitter.x = player.x + ((player.img.fw * player.sx) / 2)
             set emitter.y = player.y + ((player.img.fh * player.sy) / 2)
-            emitter_start(emitter, true, 300, nil, 8)
+            particles.emitter_start(emitter, true, 300, nil, 8)
             eng.play(SND_HIT, 0.2)
-            set G.death += 1
-            set label_death.s = to.string(G.death)
+            set common.G.death += 1
+            set label_death.s = to.string(common.G.death)
             init_player()
             await :land
             set player.alive = true
         }
     }
 
-    set Box.level = 0
+    set common.Box.level = 0
     load_level()
 
     ;; the rest of the update of the original, after the jump; :end after
@@ -187,7 +177,7 @@ task Play () {
             emit :land
             set body.vx = 170
         }
-        val r = if player.x >= (W - 60) => load_level() => nil
+        val r = if player.x >= (common.W - 60) => load_level() => nil
         loop _, p in emitter.sprites {
             set p.alpha = math.max(0, math.min(1, p.lifespan / 100))
         }
@@ -202,8 +192,8 @@ task Play () {
     ;; after it, which starts the run (the flag `start`)
     do :play {
         loop on :update {
-            collide(body, lbody)
-            val jumped = cursor_down(keys, :Space) && body.touching.down
+            physics.collide(body, lbody)
+            val jumped = game.cursor_down(keys, :Space) && body.touching.down
             if jumped {
                 jump()
                 set body.vx = 170
@@ -215,8 +205,8 @@ task Play () {
             until jumped
         }
         loop on :update {
-            collide(body, lbody)
-            if cursor_down(keys, :Space) && body.touching.down {
+            physics.collide(body, lbody)
+            if game.cursor_down(keys, :Space) && body.touching.down {
                 jump()
             }
             if rest(true) == :end {
@@ -230,20 +220,20 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/3.js
 func trace (q) {
     val f = ray.frame()
-    if screen() == :Play {
+    if common.screen() == :Play {
         val p, b = (q.player, q.body)
         var nc, np = (0, 0)
-        loop _, x in Physics.scr.bodies {
+        loop _, x in world.Physics.scr.bodies {
             if (x.group == :cube) && (x.spr.alive != false) { set nc += 1 }
         }
         set np = #q.emitter.sprites
-        to.string(f) ++ " Play " ++ to.string(Box.level) ++ " " ++ to.string(G.death) ++ " " ++
-            eng.fixed(p.x, 2) ++ " " ++ eng.fixed(p.y, 2) ++ " " ++ eng.fixed(angle_get(p), 2) ++ " " ++
+        to.string(f) ++ " Play " ++ to.string(common.Box.level) ++ " " ++ to.string(common.G.death) ++ " " ++
+            eng.fixed(p.x, 2) ++ " " ++ eng.fixed(p.y, 2) ++ " " ++ eng.fixed(sprite.angle_get(p), 2) ++ " " ++
             eng.fixed(b.vx, 2) ++ " " ++ eng.fixed(b.vy, 2) ++ " " ++
             (if b.touching.down => "1" => "0") ++ " " ++ (if p.alive => "1" => "0") ++ " " ++
             to.string(nc) ++ " " ++ to.string(np)
     } else {
-        to.string(f) ++ " " ++ to.string(screen(), true) ++ " " ++ to.string(G.death)
+        to.string(f) ++ " " ++ to.string(common.screen(), true) ++ " " ++ to.string(common.G.death)
     }
 }
 ;; [/trace]

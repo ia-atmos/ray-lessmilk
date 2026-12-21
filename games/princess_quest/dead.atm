@@ -1,51 +1,45 @@
 ;; Dead: the score, the best; UP (or a press) plays again.
 
 import math, to
-val lib_engine = import "../../lib/engine.atm"
-val eng = (lib_engine.eng)
-val lib_sprite = import "../../lib/sprite.atm"
-val Sprite, Text, sprite_draw, text_draw = (lib_sprite.Sprite, lib_sprite.Text, lib_sprite.sprite_draw, lib_sprite.text_draw)
-val lib_motion = import "../../lib/motion.atm"
-val Ease, Motion = (lib_motion.Ease, lib_motion.Motion)
-val lib_game = import "../../lib/game.atm"
-val Cursor, cursor_down, input_reset, pointer_down = (lib_game.Cursor, lib_game.cursor_down, lib_game.input_reset, lib_game.pointer_down)
+val eng = import "../../lib/engine.atm"
+val sprite = import "../../lib/sprite.atm"
+val motion = import "../../lib/motion.atm"
+val game = import "../../lib/game.atm"
 val common = import "common.atm"
-val W, H, BG, A, G = (common.W, common.H, common.BG, common.A, common.G)
 val menu_ = import "menu.atm"
-val Swing = (menu_.Swing)
 
-pin IMG_ZOOM = eng.image(A ++ "images/princess_zoom.png")
-val SND_DEAD = eng.sound(A ++ "sounds/dead.wav")
+pin IMG_ZOOM = eng.image(common.A ++ "images/princess_zoom.png")
+val SND_DEAD = eng.sound(common.A ++ "sounds/dead.wav")
 
 task Dead () {
-    input_reset()
-    pin keys = Cursor()
-    pin t1 = Text(math.floor(W/2) + 0.5, 50, "oh no, you died", 40)
-    pin t2 = Text(math.floor(W/2) + 0.5, 130, "your score: " ++ to.string(G.score) ++
-                  "\nbest score: " ++ to.string(G.best_score), 30, 0.5)
-    pin t3 = Text(math.floor(W/2) + 0.5, 200, "press the UP arrow key to restart", 25)
-    pin t4 = Text(math.floor(W/2) + 0.5, H + 300, "I'm sure you can do better!", 25)
+    game.input_reset()
+    pin keys = game.Cursor()
+    pin t1 = sprite.Text(math.floor(common.W/2) + 0.5, 50, "oh no, you died", 40)
+    pin t2 = sprite.Text(math.floor(common.W/2) + 0.5, 130, "your score: " ++ to.string(common.G.score) ++
+                  "\nbest score: " ++ to.string(common.G.best_score), 30, 0.5)
+    pin t3 = sprite.Text(math.floor(common.W/2) + 0.5, 200, "press the UP arrow key to restart", 25)
+    pin t4 = sprite.Text(math.floor(common.W/2) + 0.5, common.H + 300, "I'm sure you can do better!", 25)
     loop _, t in [t1, t2, t3, t4] {
         set t.ax, t.ay = (0.5, 0.5)
     }
     set t3.angle = 0
-    spawn Swing(t3, 300)
-    pin zoom = Sprite(IMG_ZOOM, W/2, H + H)
+    spawn menu_.Swing(t3, 300)
+    pin zoom = sprite.Sprite(IMG_ZOOM, common.W/2, common.H + common.H)
     set zoom.ax, zoom.ay = (0.5, 1)
-    spawn Motion(t4, &[y=300], 2000, Ease.bounce_out)
-    spawn Motion(zoom, [y=H], 2000, Ease.bounce_out)
-    if G.sound { eng.play(SND_DEAD, 0.3) }
+    spawn motion.Motion(t4, &[y=300], 2000, motion.Ease.bounce_out)
+    spawn motion.Motion(zoom, [y=common.H], 2000, motion.Ease.bounce_out)
+    if common.G.sound { eng.play(SND_DEAD, 0.3) }
     spawn {
         loop on :draw {
-            ray.clear(BG)
-            text_draw(t1)
-            text_draw(t2)
-            text_draw(t3)
-            text_draw(t4)
-            sprite_draw(zoom)
+            ray.clear(common.BG)
+            sprite.text_draw(t1)
+            sprite.text_draw(t2)
+            sprite.text_draw(t3)
+            sprite.text_draw(t4)
+            sprite.sprite_draw(zoom)
         }
     }
-    await :update until (cursor_down(keys, :Arrow.Up) || pointer_down())
+    await :update until (game.cursor_down(keys, :Arrow.Up) || game.pointer_down())
 }
 
 ;; what the other files of the game use of this one

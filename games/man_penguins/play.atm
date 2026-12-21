@@ -1,55 +1,46 @@
 ;; Play: the man, the penguins (each a task, 40 at most), the coin, the level.
 
 import math, to
-val lib_engine = import "../../lib/engine.atm"
-val eng = (lib_engine.eng)
-val lib_world = import "../../lib/world.atm"
-val Camera, Physics = (lib_world.Camera, lib_world.Physics)
-val lib_sprite = import "../../lib/sprite.atm"
-val Sprite, Text, sprite_add, sprite_draw, sprite_play, sprite_stop, sprite_update, text_draw = (lib_sprite.Sprite, lib_sprite.Text, lib_sprite.sprite_add, lib_sprite.sprite_draw, lib_sprite.sprite_play, lib_sprite.sprite_stop, lib_sprite.sprite_update, lib_sprite.text_draw)
-val lib_motion = import "../../lib/motion.atm"
-val Motion = (lib_motion.Motion)
-val lib_physics = import "../../lib/physics.atm"
-val Body, Physics_screen, body_remove, collide_group, group_draw, overlap, overlap_list, sprite_corners, sprite_kill, sprite_reset = (lib_physics.Body, lib_physics.Physics_screen, lib_physics.body_remove, lib_physics.collide_group, lib_physics.group_draw, lib_physics.overlap, lib_physics.overlap_list, lib_physics.sprite_corners, lib_physics.sprite_kill, lib_physics.sprite_reset)
-val lib_game = import "../../lib/game.atm"
-val Cursor, Trace, Traced, cursor_down = (lib_game.Cursor, lib_game.Trace, lib_game.Traced, lib_game.cursor_down)
+val eng = import "../../lib/engine.atm"
+val world = import "../../lib/world.atm"
+val sprite = import "../../lib/sprite.atm"
+val motion = import "../../lib/motion.atm"
+val physics = import "../../lib/physics.atm"
+val game = import "../../lib/game.atm"
 val common = import "common.atm"
-val W, H, BG, A, G = (common.W, common.H, common.BG, common.A, common.G)
-val screen = common.screen
 
-pin IMG_BRICK  = eng.image(A ++ "images/brick.png")
-pin IMG_PLAYER = eng.image(A ++ "images/player.png", 27, 33)
-pin IMG_ENEMY  = eng.image(A ++ "images/enemy.png", 18, 27)
-pin IMG_COIN   = eng.image(A ++ "images/coin.png")
-val SND_KILL  = eng.sound(A ++ "sounds/kill.wav")
-val SND_JUMP  = eng.sound(A ++ "sounds/jump.wav")
-val SND_COIN  = eng.sound(A ++ "sounds/coin.wav")
-val SND_DEAD  = eng.sound(A ++ "sounds/dead.wav")
-val SND_MUSIC = eng.sound(A ++ "sounds/music.wav")
+pin IMG_BRICK  = eng.image(common.A ++ "images/brick.png")
+pin IMG_PLAYER = eng.image(common.A ++ "images/player.png", 27, 33)
+pin IMG_ENEMY  = eng.image(common.A ++ "images/enemy.png", 18, 27)
+pin IMG_COIN   = eng.image(common.A ++ "images/coin.png")
+val SND_KILL  = eng.sound(common.A ++ "sounds/kill.wav")
+val SND_JUMP  = eng.sound(common.A ++ "sounds/jump.wav")
+val SND_COIN  = eng.sound(common.A ++ "sounds/coin.wav")
+val SND_DEAD  = eng.sound(common.A ++ "sounds/dead.wav")
+val SND_MUSIC = eng.sound(common.A ++ "sounds/music.wav")
 
 ;; the coins, by score
-pin COINS0 = [[150, H/2], [W-150, H/2], [50, H-100], [W-50, H-100]]
-pin COINS1 = COINS0 ++ [[60, 100], [W-60, 100]]
-pin COINS2 = COINS1 ++ [[130, 50], [W-130, 50], [200, H-60], [W-200, H-60]]
+pin COINS0 = [[150, common.H/2], [common.W-150, common.H/2], [50, common.H-100], [common.W-50, common.H-100]]
+pin COINS1 = COINS0 ++ [[60, 100], [common.W-60, 100]]
+pin COINS2 = COINS1 ++ [[130, 50], [common.W-130, 50], [200, common.H-60], [common.W-200, common.H-60]]
 
 ;; rand(num) of the original
-val rand = eng.rand
 
 ;; the level: the bricks, scaled, of two groups (x, y, ax, ay, sx, sy)
 pin PLATFORMS = [
-    [0, H, 0, 1, 11, 1], [0, H-20, 0, 1, 4, 1],
-    [(W/2)+30, H, 0, 1, 11, 1], [(W/2)+170, H-20, 0, 1, 4, 1],
-    [0, 0, 0, 0, 9, 1], [(W/2)+60, 0, 0, 0, 9, 1],
-    [W/2, ((H*1)/4)+10, 0.5, 0.5, 14, 1], [W/2, ((H*3)/4)-10, 0.5, 0.5, 14, 1],
-    [0, H/2, 0, 0.5, 5, 1], [(W/2)+150, H/2, 0, 0.5, 5, 1],
+    [0, common.H, 0, 1, 11, 1], [0, common.H-20, 0, 1, 4, 1],
+    [(common.W/2)+30, common.H, 0, 1, 11, 1], [(common.W/2)+170, common.H-20, 0, 1, 4, 1],
+    [0, 0, 0, 0, 9, 1], [(common.W/2)+60, 0, 0, 0, 9, 1],
+    [common.W/2, ((common.H*1)/4)+10, 0.5, 0.5, 14, 1], [common.W/2, ((common.H*3)/4)-10, 0.5, 0.5, 14, 1],
+    [0, common.H/2, 0, 0.5, 5, 1], [(common.W/2)+150, common.H/2, 0, 0.5, 5, 1],
 ]
-pin WALLS = [ [0, 0, 0, 0, 1, 17.5], [W, 0, 1, 0, 1, 17.5] ]
+pin WALLS = [ [0, 0, 0, 0, 1, 17.5], [common.W, 0, 1, 0, 1, 17.5] ]
 
 ;; a group made with group.create, of sprites that exist
 func Bricks (list, grp) {
     val slots = []
     loop _, d in list {
-        val b = Body(Sprite(IMG_BRICK, d@0, d@1), grp)
+        val b = physics.Body(sprite.Sprite(IMG_BRICK, d@0, d@1), grp)
         val s = b.spr
         set s.ax, s.ay, s.sx, s.sy = (d@2, d@3, d@4, d@5)
         set b.immovable = true
@@ -61,49 +52,49 @@ func Bricks (list, grp) {
 
 ;; shakeScreen: the camera, in y and in x, three tweens each, chained
 task Shake (k, i, t) {
-    await Motion(Camera, [@(k)=i], t)
-    await Motion(Camera, [@(k)=-i], t)
-    await Motion(Camera, [@(k)=0], t)
+    await motion.Motion(world.Camera, [@(k)=i], t)
+    await motion.Motion(world.Camera, [@(k)=-i], t)
+    await motion.Motion(world.Camera, [@(k)=0], t)
 }
 
 ;; playerDie: the man falls; then (onComplete) playerInit
 task Fall (p) {
-    await Motion(p, [y=H+10], 500)
-    set p.x, p.y = (W/2, H/2)
+    await motion.Motion(p, [y=common.H+10], 500)
+    set p.x, p.y = (common.W/2, common.H/2)
     set p.alive = true
 }
 
 ;; enemyDie: the penguin flattens, then dies
 task Flatten (e) {
-    await Motion(e, &[sy=0], 150)
-    sprite_kill(e)
+    await motion.Motion(e, &[sy=0], 150)
+    physics.sprite_kill(e)
 }
 
 task Play () {
-    pin phys = spawn Physics_screen()         ;; the bodies of the screen (Physics)
-    set :out Physics.scr = phys
-    set Physics.x, Physics.y, Physics.w, Physics.h = (-50, -50, 800, 800)     ;; world.setBounds
-    pin keys = Cursor()
-    val pbody = Body(Sprite(IMG_PLAYER, W/2, H/2), :player)
+    pin phys = spawn physics.Physics_screen()         ;; the bodies of the screen (Physics)
+    set :out world.Physics.scr = phys
+    set world.Physics.x, world.Physics.y, world.Physics.w, world.Physics.h = (-50, -50, 800, 800)     ;; world.setBounds
+    pin keys = game.Cursor()
+    val pbody = physics.Body(sprite.Sprite(IMG_PLAYER, common.W/2, common.H/2), :player)
     val player = pbody.spr
     set pbody.gy = 12
     set player.ax, player.ay = (0.5, 0.5)
     set player.alive = true
-    sprite_add(player, :walk, &[1, 2], 6, true)
+    sprite.sprite_add(player, :walk, &[1, 2], 6, true)
     var jump_count = 1
 
     pin corners = [[0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0]]  ;; of the player and of a penguin
     pin enemies = tasks(40)             ;; as many as the group of the original
 
-    val cbody = Body(Sprite(IMG_COIN, 150, H/2), :coin)
+    val cbody = physics.Body(sprite.Sprite(IMG_COIN, 150, common.H/2), :coin)
     val coin = cbody.spr
     set cbody.gy, cbody.by = (10, 0.3)
     set coin.ax, coin.ay = (0.5, 0.5)
 
-    pin label_score = Text(30, 30, "score: 0", 16)
-    pin label_best  = Text(30, 50, "best: 0", 16)
+    pin label_score = sprite.Text(30, 30, "score: 0", 16)
+    pin label_best  = sprite.Text(30, 50, "best: 0", 16)
     set label_best.sx, label_best.sy = (1, 1)
-    pin label_tuto  = Text((W/2) + 0.5, ((H/2) - 20) + 0.5,
+    pin label_tuto  = sprite.Text((common.W/2) + 0.5, ((common.H/2) - 20) + 0.5,
         "1- arrow keys to move\n2- take coins for score\n3- jump on penguins to kill", 18)
     set label_tuto.ax, label_tuto.ay = (0.5, 0.5)
     var score, best = (0, 0)
@@ -114,34 +105,34 @@ task Play () {
     pin tweens = tasks()
 
     ;; [trace]
-    pin trace_q = spawn Traced([ player=player, pbody=pbody, enemies=enemies, coin=coin,
+    pin trace_q = spawn game.Traced([ player=player, pbody=pbody, enemies=enemies, coin=coin,
                  score=\{ score }, best=\{ best }, jump=\{ jump_count } ])
-    set :out Trace.q = trace_q              ;; Tracer reads it while the screen lasts
+    set :out game.Trace.q = trace_q              ;; Tracer reads it while the screen lasts
     ;; [/trace]
 
     spawn {
         loop on :draw {
-            ray.clear(BG)
-            sprite_draw(player)
+            ray.clear(common.BG)
+            sprite.sprite_draw(player)
             loop t in enemies {
                 if t.s.visible {
-                    sprite_draw(t.s)
+                    sprite.sprite_draw(t.s)
                 }
             }
-            sprite_draw(coin)
-            text_draw(label_score)
-            text_draw(label_best)
-            text_draw(label_tuto)
-            group_draw(platforms)
-            group_draw(walls)
+            sprite.sprite_draw(coin)
+            sprite.text_draw(label_score)
+            sprite.text_draw(label_best)
+            sprite.text_draw(label_tuto)
+            physics.group_draw(platforms)
+            physics.group_draw(walls)
         }
     }
     spawn {
         loop on :pre {
-            sprite_update(player)
+            sprite.sprite_update(player)
             loop t in enemies {
                 if t.s.exists {
-                    sprite_update(t.s)
+                    sprite.sprite_update(t.s)
                 }
             }
         }
@@ -167,13 +158,13 @@ task Play () {
             eng.play(SND_DEAD, 0.1)
             set player.alive = false
             spawn @tweens Fall(player)
-            spawn @tweens Motion(player, &[angle=360], 500)
+            spawn @tweens motion.Motion(player, &[angle=360], 500)
             ;; updateBestScore
             if best < score {
                 set best = score
                 set label_best.s = "best: " ++ to.string(best)
                 set label_best.sx, label_best.sy = (2, 2)
-                spawn @tweens Motion(label_best, &[sx=1, sy=1], 300)
+                spawn @tweens motion.Motion(label_best, &[sx=1, sy=1], 300)
             }
             set score = 0
             set label_score.s = "score: 0"
@@ -191,21 +182,21 @@ task Play () {
     ;; fell out of the world). Its fields: its sprite and body; its sprite refers to
     ;; its pool of tweens (e.tw).
     val task Penguin (sx) {
-        val b = Body(Sprite(IMG_ENEMY, 0, 0), :enemy)
+        val b = physics.Body(sprite.Sprite(IMG_ENEMY, 0, 0), :enemy)
         val e = b.spr
         pin tw = tasks()
         set pub = [ s=e, b=b ]
         set :out e.tw = tw
         defer {
-            body_remove(b)
+            physics.body_remove(b)
         }
         set e.oob_kill = true
-        sprite_reset(e, b, W/2, 0)
+        physics.sprite_reset(e, b, common.W/2, 0)
         set e.sx, e.sy = (1, 1)
         set e.ax, e.ay = (0.5, 1)
         set b.gy = 5
         set b.vx = 0
-        sprite_add(e, :walk, &[0, 1], 3, true)
+        sprite.sprite_add(e, :walk, &[0, 1], 3, true)
         set e.sx, e.sy = (sx, 1)
         await :update while e.exists
     }
@@ -234,13 +225,13 @@ task Play () {
                 loop {
                     ::boost::
                     loop on :jump {
-                        until (!cursor_down(keys, :Arrow.Up) || (jump_count >= 20))
+                        until (!game.cursor_down(keys, :Arrow.Up) || (jump_count >= 20))
                         set jump_count += 1
                         set pbody.vy = -200
                     }
                     set jump_count = 0
                     ::free::
-                    await :jump until (cursor_down(keys, :Arrow.Up) && pbody.touching.down)
+                    await :jump until (game.cursor_down(keys, :Arrow.Up) && pbody.touching.down)
                     eng.play(SND_JUMP, 0.08)        ;; a new jump
                     set jump_count = 1
                     set pbody.vy = -200
@@ -256,7 +247,7 @@ task Play () {
     spawn {
         await :enemy_time
         loop {
-            val t = ((eng.now() + 2000) + rand(500)) - math.min(score * 20, 1000)
+            val t = ((eng.now() + 2000) + eng.rand(500)) - math.min(score * 20, 1000)
             new_enemy()
             await :enemy_time until eng.now() > t
         }
@@ -266,43 +257,43 @@ task Play () {
     ;; flags oneCoin and oneKill, and the label's alive, of the original)
     spawn {
         await <:coin && :kill>
-        spawn @tweens Motion(label_tuto, &[alpha=0], 1000)
+        spawn @tweens motion.Motion(label_tuto, &[alpha=0], 1000)
     }
 
     ;; the update, in the order of the original
     loop on :update {
-        collide_group(pbody, :platform)
-        collide_group(pbody, :wall)
+        physics.collide_group(pbody, :platform)
+        physics.collide_group(pbody, :wall)
         loop t in enemies {
             if t.s.exists {
-                collide_group(t.b, :platform)
+                physics.collide_group(t.b, :platform)
             }
         }
-        collide_group(cbody, :platform)
+        physics.collide_group(cbody, :platform)
 
         ;; overlap(enemies, walls): the penguin turns at a wall
         loop t in enemies {
             val x = t
             if x.s.exists {
-                loop _, wb in overlap_list(x.b, :wall) {
+                loop _, wb in physics.overlap_list(x.b, :wall) {
                     val e = x.s
                     set x.b.vx *= -1
-                    if e.x < (H/2) {
+                    if e.x < (common.H/2) {
                         set e.sx, e.sy = (-1, 1)
                         set e.x = (50 + ((e.sx * IMG_ENEMY.fw) / 2)) + 1
                     } else {
                         set e.sx, e.sy = (1, 1)
-                        set e.x = ((W - 20) - ((e.sx * IMG_ENEMY.fw) / 2)) - 1
+                        set e.x = ((common.W - 20) - ((e.sx * IMG_ENEMY.fw) / 2)) - 1
                     }
                 }
             }
         }
 
         ;; overlap(player, enemies): a jump on a penguin, or a death
-        loop _, eb in overlap_list(pbody, :enemy) {
+        loop _, eb in physics.overlap_list(pbody, :enemy) {
             val e = eb.spr
-            val pc = sprite_corners(player, corners@0)
-            val ec = sprite_corners(e, corners@1)
+            val pc = physics.sprite_corners(player, corners@0)
+            val ec = physics.sprite_corners(e, corners@1)
             ;; player.bottomRight.y < enemy.topRight.y + 10
             if !pbody.touching.down && (pc@7 < (ec@3 + 10)) && e.alive && player.alive {
                 set pbody.vy = -150
@@ -314,7 +305,7 @@ task Play () {
         }
 
         ;; overlap(player, coin): the coin goes elsewhere
-        if overlap(pbody, cbody) {
+        if physics.overlap(pbody, cbody) {
             set score += 1
             set label_score.s = "score: " ++ to.string(score)
             val tab = ifs {
@@ -323,12 +314,12 @@ task Play () {
                 else => COINS2
             }
             eng.play(SND_COIN, 0.15)
-            var ra = rand(#tab)
+            var ra = eng.rand(#tab)
             if ra == coin_x {
                 set ra = (ra + 1) % #tab
             }
             set coin_x = ra
-            sprite_reset(coin, cbody, tab@ra@0, tab@ra@1)
+            physics.sprite_reset(coin, cbody, tab@ra@0, tab@ra@1)
             emit @:global :coin
         }
 
@@ -341,12 +332,12 @@ task Play () {
             if e.alive {
                 if (x.b.vx == 0) && x.b.touching.down {
                     set x.b.vx = -70
-                    sprite_play(e, :walk)
+                    sprite.sprite_play(e, :walk)
                     if e.sx == -1 {
                         set x.b.vx *= -1
                     }
                 }
-                if e.alive && (e.y >= (H + ((e.sy * IMG_ENEMY.fh) / 2))) {
+                if e.alive && (e.y >= (common.H + ((e.sy * IMG_ENEMY.fh) / 2))) {
                     set e.alive = false
                     new_enemy()
                 }
@@ -354,18 +345,18 @@ task Play () {
         }
 
         ifs {
-            cursor_down(keys, :Arrow.Left) && player.alive => {
+            game.cursor_down(keys, :Arrow.Left) && player.alive => {
                 set pbody.vx = if pbody.touching.down => -200 => -150
-                sprite_play(player, :walk)
+                sprite.sprite_play(player, :walk)
                 set player.sx, player.sy = (-1, 1)
             }
-            cursor_down(keys, :Arrow.Right) && player.alive => {
+            game.cursor_down(keys, :Arrow.Right) && player.alive => {
                 set pbody.vx = if pbody.touching.down => 200 => 150
-                sprite_play(player, :walk)
+                sprite.sprite_play(player, :walk)
                 set player.sx, player.sy = (1, 1)
             }
             else => {
-                sprite_stop(player)
+                sprite.sprite_stop(player)
                 set player.frame = 0
             }
         }
@@ -374,7 +365,7 @@ task Play () {
 
         emit :enemy_time
 
-        if (player.y > (H + (player.sy * IMG_PLAYER.fh))) || (player.y < (0 - ((player.sy * IMG_PLAYER.fh) / 2))) {
+        if (player.y > (common.H + (player.sy * IMG_PLAYER.fh))) || (player.y < (0 - ((player.sy * IMG_PLAYER.fh) / 2))) {
             player_die()
         }
 
@@ -385,8 +376,8 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/4.js
 func trace (p) {
     val f = ray.frame()
-    if screen() != :Play {
-        return to.string(f) ++ " " ++ to.string(screen(), true)
+    if common.screen() != :Play {
+        return to.string(f) ++ " " ++ to.string(common.screen(), true)
     }
     var n, a, sx, sy = (0, 0, 0, 0)
     loop t in p.enemies {
@@ -406,7 +397,7 @@ func trace (p) {
         (if p.player.alive => "1" => "0") ++ " " ++ to.string(p.jump()) ++ " " ++
         to.string(n) ++ " " ++ to.string(a) ++ " " ++ eng.fixed(sx, 2) ++ " " ++ eng.fixed(sy, 2) ++ " " ++
         eng.fixed(p.coin.x, 2) ++ " " ++ eng.fixed(p.coin.y, 2) ++ " " ++
-        to.string(Camera.x) ++ " " ++ to.string(Camera.y)
+        to.string(world.Camera.x) ++ " " ++ to.string(world.Camera.y)
 }
 ;; [/trace]
 

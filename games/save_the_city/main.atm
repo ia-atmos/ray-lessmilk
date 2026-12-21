@@ -6,22 +6,19 @@
 ;; the second sentence on, the bomb falls; when it reaches the city, the
 ;; city is gone, and a button plays again.
 
-val lib_game = import "../../lib/game.atm"
-val Game, Tracer = (lib_game.Game, lib_game.Tracer)
+val game = import "../../lib/game.atm"
 val common = import "common.atm"
-val W, H = (common.W, common.H)
 
-ray.window [title="Save the City", width=W, height=H]
+ray.window [title="Save the City", width=common.W, height=common.H]
 
 val play_ = import "play.atm"
-val Play, trace = (play_.Play, play_.trace)
 
-spawn Game(W, H)
+spawn game.Game(common.W, common.H)
 
 ;; [trace]
-spawn Tracer(trace)
+spawn game.Tracer(play_.trace)
 ;; [/trace]
 
 loop {
-    await Play()
+    await play_.Play()
 }

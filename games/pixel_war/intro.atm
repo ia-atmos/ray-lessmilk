@@ -1,23 +1,20 @@
 ;; Intro: the picture, until UP.
 
-val lib_engine = import "../../lib/engine.atm"
-val eng = (lib_engine.eng)
-val lib_game = import "../../lib/game.atm"
-val Cursor, cursor_down = (lib_game.Cursor, lib_game.cursor_down)
+val eng = import "../../lib/engine.atm"
+val game = import "../../lib/game.atm"
 val common = import "common.atm"
-val BG, A = (common.BG, common.A)
 
-pin IMG_BG = eng.image(A ++ "images/bg.png")
+pin IMG_BG = eng.image(common.A ++ "images/bg.png")
 
 task Intro () {
-    pin keys = Cursor()
+    pin keys = game.Cursor()
     spawn {
         loop on :draw {
-            ray.clear(BG)
+            ray.clear(common.BG)
             eng.draw(IMG_BG, 0, 0, 0)
         }
     }
-    await :update until cursor_down(keys, :Arrow.Up)
+    await :update until game.cursor_down(keys, :Arrow.Up)
 }
 
 ;; what the other files of the game use of this one

@@ -4,77 +4,67 @@
 ;; start; three hearts open the last door.
 
 import math, to
-val lib_engine = import "../../lib/engine.atm"
-val eng = (lib_engine.eng)
-val lib_world = import "../../lib/world.atm"
-val Camera, Physics, camera_set = (lib_world.Camera, lib_world.Physics, lib_world.camera_set)
-val lib_sprite = import "../../lib/sprite.atm"
-val Sprite, Text, sprite_add, sprite_play, sprite_stop, text_draw = (lib_sprite.Sprite, lib_sprite.Text, lib_sprite.sprite_add, lib_sprite.sprite_play, lib_sprite.sprite_stop, lib_sprite.text_draw)
-val lib_motion = import "../../lib/motion.atm"
-val Ease, Motion = (lib_motion.Ease, lib_motion.Motion)
-val lib_scene = import "../../lib/scene.atm"
-val Group2, node_add, scene_draw, scene_transform = (lib_scene.Group2, lib_scene.node_add, lib_scene.scene_draw, lib_scene.scene_transform)
-val lib_arcade201 = import "../../lib/arcade201.atm"
-val Tilemap201, body201, collide201, map201_at, map201_collision, overlap201, scene_post201, scene_pre201, sprite_reset201, tiles201_collide = (lib_arcade201.Tilemap201, lib_arcade201.body201, lib_arcade201.collide201, lib_arcade201.map201_at, lib_arcade201.map201_collision, lib_arcade201.overlap201, lib_arcade201.scene_post201, lib_arcade201.scene_pre201, lib_arcade201.sprite_reset201, lib_arcade201.tiles201_collide)
-val lib_game = import "../../lib/game.atm"
-val Trace, Traced, input_reset, key_down = (lib_game.Trace, lib_game.Traced, lib_game.input_reset, lib_game.key_down)
+val eng = import "../../lib/engine.atm"
+val world = import "../../lib/world.atm"
+val sprite = import "../../lib/sprite.atm"
+val motion = import "../../lib/motion.atm"
+val scene = import "../../lib/scene.atm"
+val arcade201 = import "../../lib/arcade201.atm"
+val game = import "../../lib/game.atm"
 val common = import "common.atm"
-val W, H, BG, A, G = (common.W, common.H, common.BG, common.A, common.G)
-val screen = common.screen
 val map_ = import "map.atm"
-val MAP = (map_.MAP)
 
-pin IMG_TILES  = eng.image(A ++ "images/tiles4.png", 40, 40)
-pin IMG_DEAD   = eng.image(A ++ "images/dead.png")
-pin IMG_PLAYER = eng.image(A ++ "images/player.png", 40, 40)
-pin IMG_ENEMY  = eng.image(A ++ "images/enemy.png")
-pin IMG_KEY    = eng.image(A ++ "images/key.png")
-pin IMG_DOOR   = eng.image(A ++ "images/door.png")
-pin IMG_HEART  = eng.image(A ++ "images/heart.png")
+pin IMG_TILES  = eng.image(common.A ++ "images/tiles4.png", 40, 40)
+pin IMG_DEAD   = eng.image(common.A ++ "images/dead.png")
+pin IMG_PLAYER = eng.image(common.A ++ "images/player.png", 40, 40)
+pin IMG_ENEMY  = eng.image(common.A ++ "images/enemy.png")
+pin IMG_KEY    = eng.image(common.A ++ "images/key.png")
+pin IMG_DOOR   = eng.image(common.A ++ "images/door.png")
+pin IMG_HEART  = eng.image(common.A ++ "images/heart.png")
 ;; the image of a sprite with no key, as the walls: 32 x 32, with no texture.
 ;; The walls are visible (`exists`, set after `visible` in createFromObjects,
 ;; makes them so), so Pixi keeps their transforms; nothing of them shows in
 ;; the screens of the original, and the port draws nothing
 pin IMG_NONE   = [ w=32, h=32, fw=32, fh=32 ]
-val SND_MUSIC  = eng.sound(A ++ "sounds/music.wav")
-val SND_KEY    = eng.sound(A ++ "sounds/key.wav")
-val SND_HEART  = eng.sound(A ++ "sounds/heart.wav")
-val SND_DEAD   = eng.sound(A ++ "sounds/dead.wav")
+val SND_MUSIC  = eng.sound(common.A ++ "sounds/music.wav")
+val SND_KEY    = eng.sound(common.A ++ "sounds/key.wav")
+val SND_HEART  = eng.sound(common.A ++ "sounds/heart.wav")
+val SND_DEAD   = eng.sound(common.A ++ "sounds/dead.wav")
 
 ;; a door that opens: it shrinks, then is killed
 task Open (d) {
-    await Motion(d, &[sx=0, sy=0], 300)
+    await motion.Motion(d, &[sx=0, sy=0], 300)
     set d.alive, d.exists, d.visible = (false, false, false)
 }
 
 task Play () {
-    input_reset()
+    game.input_reset()
 
     ;; load_map: the tiles; the world of 48 x 40 tiles
     pin data = []
-    loop _, row in MAP.rows {
+    loop _, row in map_.MAP.rows {
         loop _, t in row {
             set data@+ = t
         }
     }
-    pin map = Tilemap201(data, 48, 40, 40, 40)
-    map201_collision(map, 1, 6)
-    set Physics.x, Physics.y, Physics.w, Physics.h = (0, 0, 48 * 40, 40 * 40)
-    set Camera.v2 = true
+    pin map = arcade201.Tilemap201(data, 48, 40, 40, 40)
+    arcade201.map201_collision(map, 1, 6)
+    set world.Physics.x, world.Physics.y, world.Physics.w, world.Physics.h = (0, 0, 48 * 40, 40 * 40)
+    set world.Camera.v2 = true
 
     ;; the world: the groups, then the player and the screen of death
-    pin world = Group2(0, 0)
-    val enemies = node_add(world, Group2(0, 0))
-    val keys    = node_add(world, Group2(0, 0))
-    val doors   = node_add(world, Group2(0, 0))
-    val hearts  = node_add(world, Group2(0, 0))
-    val walls   = node_add(world, Group2(0, 0))
+    pin tree = scene.Group2(0, 0)
+    val enemies = scene.node_add(tree, scene.Group2(0, 0))
+    val keys    = scene.node_add(tree, scene.Group2(0, 0))
+    val doors   = scene.node_add(tree, scene.Group2(0, 0))
+    val hearts  = scene.node_add(tree, scene.Group2(0, 0))
+    val walls   = scene.node_add(tree, scene.Group2(0, 0))
 
     ;; createFromObjects: a sprite at the object, moved up by its height
     val func create (gid, img, g) {
-        loop _, o in MAP.objects {
+        loop _, o in map_.MAP.objects {
             if o@0 == gid {
-                val s = node_add(g, Sprite(img, o@1, o@2))
+                val s = scene.node_add(g, sprite.Sprite(img, o@1, o@2))
                 set s.y -= img.fh
                 set s.visible = o@3
                 set s.move, s.key_id = (o@4, o@5)
@@ -87,10 +77,10 @@ task Play () {
     create(22, IMG_NONE, walls)
     create(23, IMG_HEART, hearts)
     loop _, k in keys.kids {
-        body201(k)
+        arcade201.body201(k)
     }
     loop _, e in enemies.kids {
-        body201(e)
+        arcade201.body201(e)
         if e.move == 1 {
             set e.body.vx = 200
         } else {
@@ -98,38 +88,38 @@ task Play () {
         }
     }
     loop _, w in walls.kids {
-        body201(w)
+        arcade201.body201(w)
     }
     loop _, h in hearts.kids {
-        body201(h)
+        arcade201.body201(h)
         set h.ax, h.ay = (0.5, 0.5)
         set h.x += IMG_HEART.fw / 2
         set h.y += IMG_HEART.fh / 2
     }
     loop _, d in doors.kids {
-        body201(d)
+        arcade201.body201(d)
         set d.body.immovable = true
         set d.ax, d.ay = (0.5, 0.5)
         set d.x += IMG_DOOR.fw / 2
         set d.y += IMG_DOOR.fh / 2
     }
 
-    val player = node_add(world, Sprite(IMG_PLAYER, W/2, 80))
+    val player = scene.node_add(tree, sprite.Sprite(IMG_PLAYER, common.W/2, 80))
     set player.ax, player.ay = (0.5, 0.5)
     set player.direction = 2
     set player.fidx = 0             ;; animations.frame, as the game sets it
-    sprite_add(player, :down, &[1, 2], 6, true)
-    sprite_add(player, :up, &[4, 5], 6, true)
-    sprite_add(player, :right, &[7, 8], 6, true)
-    sprite_add(player, :left, &[10, 11], 6, true)
+    sprite.sprite_add(player, :down, &[1, 2], 6, true)
+    sprite.sprite_add(player, :up, &[4, 5], 6, true)
+    sprite.sprite_add(player, :right, &[7, 8], 6, true)
+    sprite.sprite_add(player, :left, &[10, 11], 6, true)
     set player.alive = true
-    body201(player)
+    arcade201.body201(player)
 
-    if G.sound {
+    if common.G.sound {
         eng.play(SND_MUSIC, 0.4)
     }
     pin st = [ cx = 0, cy = 0, hearts = 0 ]
-    val dead = node_add(world, Sprite(IMG_DEAD, 0, 0))
+    val dead = scene.node_add(tree, sprite.Sprite(IMG_DEAD, 0, 0))
     set dead.alpha = 0
     pin tweens = tasks()
     pin labels = []
@@ -144,11 +134,11 @@ task Play () {
 
     ;; the death: the screen goes dark, then the player is back at the start
     val task Death () {
-        await Motion(dead, &[alpha=1], 100)
-        sprite_reset201(player, W/2, 80)
-        set Camera.x, Camera.y = (0, 0)         ;; camera.reset()
+        await motion.Motion(dead, &[alpha=1], 100)
+        arcade201.sprite_reset201(player, common.W/2, 80)
+        set world.Camera.x, world.Camera.y = (0, 0)         ;; camera.reset()
         set st.cx, st.cy = (0, 0)
-        spawn @tweens Motion(dead, &[alpha=0], 1200)
+        spawn @tweens motion.Motion(dead, &[alpha=0], 1200)
     }
 
     val func touched_door () {
@@ -163,7 +153,7 @@ task Play () {
 
     val func take_key (k) {
         open_door(k.key_id)
-        if G.sound {
+        if common.G.sound {
             eng.play(SND_KEY, 0.3)
         }
         set k.alive, k.exists, k.visible = (false, false, false)
@@ -171,11 +161,11 @@ task Play () {
 
     val func game_finished () {
         open_door(4)
-        set labels@+ = Text((st.cx * W) + (W/2), (st.cy * H) + (H/2), "congratulation!\nnow go to the South-East", 25, 0.5)
+        set labels@+ = sprite.Text((st.cx * common.W) + (common.W/2), (st.cy * common.H) + (common.H/2), "congratulation!\nnow go to the South-East", 25, 0.5)
         val l = labels@(#labels - 1)
         set l.ax, l.ay = (0.5, 0.5)
         set l.sx, l.sy = (0, 0)
-        spawn @tweens Motion(l, &[sx=1, sy=1], 1500, Ease.bounce_out)
+        spawn @tweens motion.Motion(l, &[sx=1, sy=1], 1500, motion.Ease.bounce_out)
         ;; the emitter of hearts is not ported (no run reaches it)
     }
 
@@ -183,9 +173,9 @@ task Play () {
     ;; overlap with the player, which take_heart emits
     val task Heart (h) {
         await :heart until it.h == h
-        spawn @tweens Motion(h, &[sx=2, sy=2], 200)
-        spawn @tweens Motion(h, &[alpha=0], 300)
-        if G.sound {
+        spawn @tweens motion.Motion(h, &[sx=2, sy=2], 200)
+        spawn @tweens motion.Motion(h, &[alpha=0], 300)
+        if common.G.sound {
             eng.play(SND_HEART, 0.3)
         }
         set st.hearts += 1
@@ -212,10 +202,10 @@ task Play () {
     ;; the room the player left, if any: the camera goes to the next one
     val func room_left () {
         ifs {
-            player.y > (Camera.y + H) => { set st.cy += 1 ; true }
-            player.y < Camera.y => { set st.cy -= 1 ; true }
-            player.x > (Camera.x + W) => { set st.cx += 1 ; true }
-            player.x < Camera.x => { set st.cx -= 1 ; true }
+            player.y > (world.Camera.y + common.H) => { set st.cy += 1 ; true }
+            player.y < world.Camera.y => { set st.cy -= 1 ; true }
+            player.x > (world.Camera.x + common.W) => { set st.cx += 1 ; true }
+            player.x < world.Camera.x => { set st.cx -= 1 ; true }
             else => false
         }
     }
@@ -227,25 +217,25 @@ task Play () {
             val speed = e.speed
             val b = player.body
             ifs {
-                key_down(:Arrow.Left) => {
+                game.key_down(:Arrow.Left) => {
                     set b.vx = -speed
                     set player.direction = 4
-                    sprite_play(player, :left)
+                    sprite.sprite_play(player, :left)
                 }
-                key_down(:Arrow.Right) => {
+                game.key_down(:Arrow.Right) => {
                     set b.vx = speed
                     set player.direction = 3
-                    sprite_play(player, :right)
+                    sprite.sprite_play(player, :right)
                 }
-                key_down(:Arrow.Up) => {
+                game.key_down(:Arrow.Up) => {
                     set b.vy = -speed
                     set player.direction = 1
-                    sprite_play(player, :up)
+                    sprite.sprite_play(player, :up)
                 }
-                key_down(:Arrow.Down) => {
+                game.key_down(:Arrow.Down) => {
                     set b.vy = speed
                     set player.direction = 2
-                    sprite_play(player, :down)
+                    sprite.sprite_play(player, :down)
                 }
                 else => {
                     ifs {
@@ -255,7 +245,7 @@ task Play () {
                         player.direction == 4 => set player.fidx = 9
                     }
                     set player.frame = player.fidx
-                    sprite_stop(player)
+                    sprite.sprite_stop(player)
                 }
             }
         }
@@ -266,7 +256,7 @@ task Play () {
     spawn {
         loop {
             await :die
-            if G.sound {
+            if common.G.sound {
                 eng.play(SND_DEAD, 0.2)         ;; dead_s (fixed: 11.patch)
             }
             set player.alive = false
@@ -279,61 +269,61 @@ task Play () {
     }
     val player_dead = \{ emit :die }
 
-    ;; the frame: the bodies (stage.preUpdate), the camera and the bodies
-    ;; again (stage.postUpdate), the transforms drawn
+    ;; the frame: the bodies (world.preUpdate), the camera and the bodies
+    ;; again (world.postUpdate), the transforms drawn
     spawn {
         loop on :pre {
-            scene_pre201(world)
+            arcade201.scene_pre201(tree)
         }
     }
     spawn {
         loop on :post {
-            camera_set(:x, Camera.x)           ;; camera.update: its bounds
-            scene_post201(world)
+            world.camera_set(:x, world.Camera.x)           ;; camera.update: its bounds
+            arcade201.scene_post201(tree)
         }
     }
     spawn {
         loop on :render {
-            scene_transform(world)
+            scene.scene_transform(tree)
         }
     }
     spawn {
         loop on :draw {
-            ray.clear(BG)
+            ray.clear(common.BG)
             ;; the layer of tiles, under the sprites
-            val c0, r0 = (math.floor(Camera.x / 40), math.floor(Camera.y / 40))
-            loop j in (H / 40) + 1 {
-                loop i in (W / 40) + 1 {
-                    val t = map201_at(map, c0 + i, r0 + j)
+            val c0, r0 = (math.floor(world.Camera.x / 40), math.floor(world.Camera.y / 40))
+            loop j in (common.H / 40) + 1 {
+                loop i in (common.W / 40) + 1 {
+                    val t = arcade201.map201_at(map, c0 + i, r0 + j)
                     if t != 0 {
-                        eng.draw(IMG_TILES, t - 1, ((c0 + i) * 40) - Camera.x, ((r0 + j) * 40) - Camera.y)
+                        eng.draw(IMG_TILES, t - 1, ((c0 + i) * 40) - world.Camera.x, ((r0 + j) * 40) - world.Camera.y)
                     }
                 }
             }
-            scene_draw(world)
+            scene.scene_draw(tree)
             loop _, l in labels {
-                text_draw(l)
+                sprite.text_draw(l)
             }
         }
     }
 
     ;; [trace]
     pin slides = tasks()                    ;; the slide of the camera, while it runs
-    pin trace_q = spawn Traced([ st=st, player=player, enemies=enemies, keys=keys,
+    pin trace_q = spawn game.Traced([ st=st, player=player, enemies=enemies, keys=keys,
                              doors=doors, hearts=hearts, dead=dead, slides=slides ])
-    set :out Trace.q = trace_q              ;; Tracer reads it while the screen lasts
+    set :out game.Trace.q = trace_q              ;; Tracer reads it while the screen lasts
     ;; [/trace]
 
     ;; the update, in the order of the original, with the speed of the player
     val func update (speed) {
-        tiles201_collide(map, player)
-        collide201(player, doors, touched_door)
-        overlap201(player, keys, take_key)
-        overlap201(player, hearts, take_heart)
-        overlap201(player, enemies, player_dead)
+        arcade201.tiles201_collide(map, player)
+        arcade201.collide201(player, doors, touched_door)
+        arcade201.overlap201(player, keys, take_key)
+        arcade201.overlap201(player, hearts, take_heart)
+        arcade201.overlap201(player, enemies, player_dead)
         loop _, e in enemies.kids {
             if e.exists != false {
-                overlap201(e, walls, enemy_wall)
+                arcade201.overlap201(e, walls, enemy_wall)
             }
         }
         set player.body.vx, player.body.vy = (0, 0)
@@ -346,7 +336,7 @@ task Play () {
             update(230)
             until room_left()
         }
-        val slide = spawn @slides Motion(Camera, [x=st.cx * W, y=st.cy * H], 600)
+        val slide = spawn @slides motion.Motion(world.Camera, [x=st.cx * common.W, y=st.cy * common.H], 600)
         par :any {
             await slide
         } with {
@@ -361,7 +351,7 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/11.js
 func trace (q) {
     val f = ray.frame()
-    var r = to.string(f) ++ " " ++ to.string(screen(), true)
+    var r = to.string(f) ++ " " ++ to.string(common.screen(), true)
     if q {
         val st, p, b = (q.st, q.player, q.player.body)
         var ex, ey, nk, nd, ds, nh, ha = (0, 0, 0, 0, 0, 0, 0)
@@ -387,7 +377,7 @@ func trace (q) {
         set r = r ++ " " ++ to.string(st.hearts) ++ " " ++
             eng.fixed(p.x, 2) ++ " " ++ eng.fixed(p.y, 2) ++ " " ++ eng.fixed(b.vx, 2) ++ " " ++ eng.fixed(b.vy, 2) ++ " " ++
             (if p.alive => "1" => "0") ++ " " ++ to.string(p.fidx) ++ " " ++ to.string(p.direction) ++ " " ++
-            eng.fixed(Camera.x, 2) ++ " " ++ eng.fixed(Camera.y, 2) ++ " " ++ to.string(st.cx) ++ " " ++ to.string(st.cy) ++ " " ++
+            eng.fixed(world.Camera.x, 2) ++ " " ++ eng.fixed(world.Camera.y, 2) ++ " " ++ to.string(st.cx) ++ " " ++ to.string(st.cy) ++ " " ++
             (if #q.slides > 0 => "1" => "0") ++ " " ++ eng.fixed(q.dead.alpha, 3) ++ " " ++
             eng.fixed(ex, 2) ++ " " ++ eng.fixed(ey, 2) ++ " " ++ to.string(nk) ++ " " ++ to.string(nd) ++ " " ++
             eng.fixed(ds, 3) ++ " " ++ to.string(nh) ++ " " ++ eng.fixed(ha, 3)

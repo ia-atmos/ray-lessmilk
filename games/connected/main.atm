@@ -5,35 +5,32 @@
 ;; Connect dots of the same color with the mouse; twenty moves; the more
 ;; dots in a move, the more each is worth.
 
-val lib_game = import "../../lib/game.atm"
-val Game, Tracer = (lib_game.Game, lib_game.Tracer)
+val game = import "../../lib/game.atm"
 val common = import "common.atm"
-val W, H, G = (common.W, common.H, common.G)
 
-ray.window [title="Connected", width=W, height=H]
+ray.window [title="Connected", width=common.W, height=common.H]
 
 val menu_ = import "menu.atm"
 val play_ = import "play.atm"
 val end_ = import "end.atm"
-val End, Menu, Play, trace = (end_.End, menu_.Menu, play_.Play, play_.trace)
 
-spawn Game(W, H)
+spawn game.Game(common.W, common.H)
 
 ;; [trace]
-spawn Tracer(trace)
+spawn game.Tracer(play_.trace)
 
 ;; the screens, each at its label (the trace reads where it is,
 ;; doc/screens-labels.md)
 task Screens () {
     ::menu::
-    await Menu()
+    await menu_.Menu()
     loop {
         ::play::
-        await Play()
+        await play_.Play()
         ::end::
-        await End()
+        await end_.End()
     }
 }
 pin screens = spawn Screens()
-set :out G.screens = screens
+set :out common.G.screens = screens
 await screens

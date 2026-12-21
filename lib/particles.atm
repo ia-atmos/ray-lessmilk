@@ -20,14 +20,10 @@
 ;; Phaser does; a particle takes the first slot that is free, and its image.
 
 import math, vector
-val lib_engine = import "engine.atm"
-val eng = (lib_engine.eng)
-val lib_world = import "world.atm"
-val Physics = (lib_world.Physics)
-val lib_sprite = import "sprite.atm"
-val Sprite, sprite_draw = (lib_sprite.Sprite, lib_sprite.sprite_draw)
-val lib_physics = import "physics.atm"
-val Body, body_remove, body_reset = (lib_physics.Body, lib_physics.body_remove, lib_physics.body_reset)
+val eng = import "engine.atm"
+val world = import "world.atm"
+val sprite = import "sprite.atm"
+val physics = import "physics.atm"
 
 func Emitter (img, max) {
     val many = (img ?? :table) && !(img ?? :Image)
@@ -81,14 +77,14 @@ task Particle (e) {
     defer {
         set e.busy@slot = false
     }
-    val b = Body(Sprite(if e.keys => e.keys@slot => e.img, e.x, e.y), :particle)
+    val b = physics.Body(sprite.Sprite(if e.keys => e.keys@slot => e.img, e.x, e.y), :particle)
     val s = b.spr
     set s.ax, s.ay = (0.5, 0.5)
     set pub.s = s
     set e.sprites@+ = s
     set b.none = true                       ;; allowCollision.none
     defer {
-        body_remove(b)
+        physics.body_remove(b)
         loop i, v in e.sprites {
             if v == s {
                 vector.remove(e.sprites, i)
@@ -101,9 +97,9 @@ task Particle (e) {
     if (e.w > 1) || (e.h > 1) {
         val px = eng.rnd_integer_in_range(math.floor(e.x - (e.w / 2)), math.floor(e.x + (e.w / 2)))
         val py = eng.rnd_integer_in_range(math.floor(e.y - (e.h / 2)), math.floor(e.y + (e.h / 2)))
-        body_reset(b, px, py)
+        physics.body_reset(b, px, py)
     } else {
-        body_reset(b, e.x, e.y)
+        physics.body_reset(b, e.x, e.y)
     }
     set s.lifespan = e.lifespan
     set b.vx = if e.min_vx != e.max_vx => eng.rnd_integer_in_range(e.min_vx, e.max_vx) => e.min_vx
@@ -113,7 +109,7 @@ task Particle (e) {
     ;; Sprite.preUpdate: it ages, and dies when its lifespan is over
     loop on :pre {
         if s.lifespan > 0 {
-            set s.lifespan -= Physics.elapsed
+            set s.lifespan -= world.Physics.elapsed
             until s.lifespan <= 0
         }
     }
@@ -149,7 +145,7 @@ task Emitter_run (e) {
 ;; the particles, drawn
 func emitter_draw (e) {
     loop _, s in e.sprites {
-        sprite_draw(s)
+        sprite.sprite_draw(s)
     }
 }
 

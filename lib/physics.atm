@@ -29,10 +29,8 @@
 ;; the last frame, rotated, against the world, as Sprite.updateBounds does.
 
 import math, vector
-val lib_world = import "world.atm"
-val Camera, Physics = (lib_world.Camera, lib_world.Physics)
-val lib_sprite = import "sprite.atm"
-val Sprite, angle_get, angle_set, sprite_draw = (lib_sprite.Sprite, lib_sprite.angle_get, lib_sprite.angle_set, lib_sprite.sprite_draw)
+val world = import "world.atm"
+val sprite = import "sprite.atm"
 
 ```:prelude.c
 // C left, class: numeric fidelity (float32; PORTS.md of lang, section 6).
@@ -51,7 +49,7 @@ static void phs_minmax (const double* o) {
         if (o[i+1] > phs_b[3]) phs_b[3] = o[i+1];
     }
 }
-// The scale of a sprite, as Sprite.updateCache computes it from the world
+// The scale of a sprite, as sprite.Sprite.updateCache computes it from the world
 // transform of Pixi (32-bit floats): not exactly the scale when rotated.
 // Body.updateBounds takes it as the scale of the body.
 static void phs_scale (double rot, double sx, double sy, double* out) {
@@ -64,7 +62,7 @@ static void phs_scale (double rot, double sx, double sy, double* out) {
 }
 
 // The four corners of a sprite (topLeft, topRight, bottomLeft, bottomRight,
-// as x y), as Sprite.updateBounds computes them with getLocalPosition.
+// as x y), as sprite.Sprite.updateBounds computes them with getLocalPosition.
 static void phs_corners (double x, double y, double rot, double sx, double sy,
                          double fw, double fh, double ax, double ay, double* out) {
     double sr = sin(rot), cr = cos(rot);
@@ -88,7 +86,7 @@ static void phs_corners (double x, double y, double rot, double sx, double sy,
     }
 }
 
-// Sprite.getLocalUnmodifiedPosition: the point (px,py) of the screen in
+// sprite.Sprite.getLocalUnmodifiedPosition: the point (px,py) of the screen in
 // the frame of the sprite, unscaled, as InputHandler.checkPointerOver uses
 // it, from the transform drawn (32-bit floats). Out: x y.
 static void phs_local (double x, double y, double rot, double sx, double sy,
@@ -119,7 +117,7 @@ val PHS_NONE = [ bodies=[], qt=nil, inputs=[] ]    ;; no screen: nothing
 ;; the task of the screen, or PHS_NONE when there is none (the
 ;; place keeps the task of the screen that ended: it is dead)
 func phs () {
-    val t = Physics.scr
+    val t = world.Physics.scr
     if t && !(t ?? ::void::) => t => PHS_NONE
 }
 
@@ -144,8 +142,8 @@ func drawn_scale (s) {
 ;; (worldTransform[2] of Pixi); the rotation; the scale. The position in the
 ;; world is camera.x + dx, with the camera of the time it is read.
 func sprite_drawn (s) {
-    set s.dx  = f32(s.x - Camera.x)
-    set s.dy  = f32(s.y - Camera.y)
+    set s.dx  = f32(s.x - world.Camera.x)
+    set s.dy  = f32(s.y - world.Camera.y)
     set s.drot = s.rot
     set s.dsx = s.sx
     set s.dsy = s.sy
@@ -156,7 +154,7 @@ func sprite_drawn (s) {
 ;; world only after its first preUpdate.
 func Body (spr, group) {
     ;; the list of the screen owns the body (and its sprite, if a new one)
-    set Physics.scr.bodies@+ = :Body [
+    set world.Physics.scr.bodies@+ = :Body [
         spr = spr,
         group = group,
         w = spr.img.fw * spr.sx, h = spr.img.fh * spr.sy,
@@ -182,7 +180,7 @@ func Body (spr, group) {
         allow = [ up=true, down=true, left=true, right=true ],  ;; allowCollision
         live = false,                   ;; in the quadtree of this frame
     ]
-    val b = Physics.scr.bodies@(#Physics.scr.bodies - 1)
+    val b = world.Physics.scr.bodies@(#world.Physics.scr.bodies - 1)
     sprite_drawn(b.spr)
     b
 }
@@ -190,7 +188,7 @@ func Body (spr, group) {
 func body_remove (b) {
     loop i, v in phs().bodies {
         if v == b {
-            vector.remove(Physics.scr.bodies, i)
+            vector.remove(world.Physics.scr.bodies, i)
             break
         }
     }
@@ -209,11 +207,11 @@ func body_reset (b, x, y) {
     set b.vx, b.vy = (0, 0)
     set b.accx, b.accy = (0, 0)
     set b.av, b.aacc = (0, 0)
-    set b.px = ((Camera.x + b.spr.dx) - (b.spr.ax * b.w)) + b.ox
-    set b.py = ((Camera.y + b.spr.dy) - (b.spr.ay * b.h)) + b.oy
+    set b.px = ((world.Camera.x + b.spr.dx) - (b.spr.ax * b.w)) + b.ox
+    set b.py = ((world.Camera.y + b.spr.dy) - (b.spr.ay * b.h)) + b.oy
     set b.x = b.px
     set b.y = b.py
-    set b.rot = angle_get(b.spr)
+    set b.rot = sprite.angle_get(b.spr)
     set b.prot = b.rot
 }
 
@@ -222,16 +220,16 @@ func compute_velocity (axis, b, v, acc, drag, max) {
     var vel = v
     val m = max || 10000
     if (axis == 1) && b.allow_gravity {
-        set vel += Physics.gx + b.gx
+        set vel += world.Physics.gx + b.gx
     } else {
         if (axis == 2) && b.allow_gravity {
-            set vel += Physics.gy + b.gy
+            set vel += world.Physics.gy + b.gy
         }
     }
     ifs {
-        acc != 0 => set vel += acc * Physics.dt
+        acc != 0 => set vel += acc * world.Physics.dt
         drag != 0 => {
-            val d = drag * Physics.dt
+            val d = drag * world.Physics.dt
             ifs {
                 (vel - d) > 0 => set vel -= d
                 (vel + d) < 0 => set vel += d
@@ -251,7 +249,7 @@ func compute_velocity (axis, b, v, acc, drag, max) {
 ;; minifier wrote `(cv - v) * dt * 0.5 * 60` of the source as
 ;; `60 * .5 * (cv - v) * dt`, which rounds differently: (30 * (cv - v)) * dt.
 func update_motion (b) {
-    val dt = Physics.dt
+    val dt = world.Physics.dt
     var d = (30 * (compute_velocity(0, b, b.av, b.aacc, b.adrag, b.amax) - b.av)) * dt
     set b.av += d
     set b.rot += b.av * dt
@@ -307,29 +305,29 @@ func physics_pre () {
             set b.h = b.sh * scy
             set b.touching.up, b.touching.down = (false, false)
             set b.touching.left, b.touching.right = (false, false)
-            set b.px = ((Camera.x + s.dx) - (s.ax * b.w)) + b.ox
-            set b.py = ((Camera.y + s.dy) - (s.ay * b.h)) + b.oy
+            set b.px = ((world.Camera.x + s.dx) - (s.ax * b.w)) + b.ox
+            set b.py = ((world.Camera.y + s.dy) - (s.ay * b.h)) + b.oy
             set b.x = b.px
             set b.y = b.py
-            set b.prot = angle_get(s)
+            set b.prot = sprite.angle_get(s)
             set b.rot = b.prot
             if b.moves {
                 update_motion(b)
                 if b.world {
-                    val rx, by_ = (Physics.x + Physics.w, Physics.y + Physics.h)
+                    val rx, by_ = (world.Physics.x + world.Physics.w, world.Physics.y + world.Physics.h)
                     ifs {
-                        b.x < Physics.x => { set b.x = Physics.x ; set b.vx *= -b.bx }
+                        b.x < world.Physics.x => { set b.x = world.Physics.x ; set b.vx *= -b.bx }
                         (b.x + b.w) > rx => { set b.x = rx - b.w ; set b.vx *= -b.bx }
                     }
                     ifs {
-                        b.y < Physics.y => { set b.y = Physics.y ; set b.vy *= -b.by }
+                        b.y < world.Physics.y => { set b.y = world.Physics.y ; set b.vy *= -b.by }
                         (b.y + b.h) > by_ => { set b.y = by_ - b.h ; set b.vy *= -b.by }
                     }
                 }
             }
             set b.live = !b.none && (s.visible != false) && (s.alive != false)
             if b.live {
-                qt_insert(Physics.scr.qt, b)
+                qt_insert(world.Physics.scr.qt, b)
             }
         } else {
             set b.live = false
@@ -348,7 +346,7 @@ func physics_post () {
                 set b.spr.y += dy
             }
             if b.allow_rotation {
-                angle_set(b.spr, angle_get(b.spr) + (b.rot - b.prot))
+                sprite.angle_set(b.spr, sprite.angle_get(b.spr) + (b.rot - b.prot))
             }
         }
     }
@@ -391,7 +389,7 @@ func qt_node (x, y, w, h, level) {
 }
 
 func qt_clear () {
-    set phs().qt = qt_node(Physics.x, Physics.y, Physics.w, Physics.h, 0)
+    set phs().qt = qt_node(world.Physics.x, world.Physics.y, world.Physics.w, world.Physics.h, 0)
 }
 
 func qt_index (q, r) {
@@ -480,7 +478,7 @@ func overlap (a, b) {
 func overlap_list (a, group) {
     val out = []
     pin found = []          ;; pinned: a fresh [] would not receive the bodies
-    loop _, b in qt_retrieve(Physics.scr.qt, a, found) {
+    loop _, b in qt_retrieve(world.Physics.scr.qt, a, found) {
         if (b.group == group) && (b != a) && overlap(a, b) {
             set out@+ = b
         }
@@ -626,7 +624,7 @@ func sprite_bounds (s) {
 ;; the world (Rectangle.intersects, strict)
 func in_world (s) {
     val l, t, r, b = sprite_bounds(s)
-    (l < (Physics.x + Physics.w)) && (Physics.x < r) && (t < (Physics.y + Physics.h)) && (Physics.y < b)
+    (l < (world.Physics.x + world.Physics.w)) && (world.Physics.x < r) && (t < (world.Physics.y + world.Physics.h)) && (world.Physics.y < b)
 }
 
 ;; collideSpriteVsGroup: the body against the bodies of a group (a tag) in
@@ -634,7 +632,7 @@ func in_world (s) {
 func collide_group (a, group) {
     var any = false
     pin found = []          ;; pinned: a fresh [] would not receive the bodies
-    loop _, b in qt_retrieve(Physics.scr.qt, a, found) {
+    loop _, b in qt_retrieve(world.Physics.scr.qt, a, found) {
         if (b.group == group) && (b != a) {
             if collide(a, b) {
                 set any = true
@@ -652,7 +650,7 @@ func Group (img, n, grp) {
     ;; the slots, held only by their name while they are filled
     val slots = []
     loop in n {
-        val b = Body(Sprite(img, 0, 0), grp)
+        val b = Body(sprite.Sprite(img, 0, 0), grp)
         val s = b.spr
         set s.alive, s.exists, s.visible = (false, false, false)
         set slots@+ = [ s=s, b=b ]
@@ -691,7 +689,7 @@ func group_living (g) {
 func group_draw (g) {
     loop _, x in g.slots {
         if x.s.visible {
-            sprite_draw(x.s)
+            sprite.sprite_draw(x.s)
         }
     }
 }

@@ -2,34 +2,24 @@
 ;; the screen goes up with the princess.
 
 import math, to
-val lib_engine = import "../../lib/engine.atm"
-val eng = (lib_engine.eng)
-val lib_world = import "../../lib/world.atm"
-val Camera, Physics, camera_set = (lib_world.Camera, lib_world.Physics, lib_world.camera_set)
-val lib_sprite = import "../../lib/sprite.atm"
-val Sprite, Text, sprite_draw, text_draw = (lib_sprite.Sprite, lib_sprite.Text, lib_sprite.sprite_draw, lib_sprite.text_draw)
-val lib_physics = import "../../lib/physics.atm"
-val Body, Physics_screen, body_remove, body_set_size, collide, collide_group, overlap_list, sprite_kill, sprite_reset = (lib_physics.Body, lib_physics.Physics_screen, lib_physics.body_remove, lib_physics.body_set_size, lib_physics.collide, lib_physics.collide_group, lib_physics.overlap_list, lib_physics.sprite_kill, lib_physics.sprite_reset)
-val lib_particles = import "../../lib/particles.atm"
-val Emitter, Emitter_run, emitter_draw, emitter_start = (lib_particles.Emitter, lib_particles.Emitter_run, lib_particles.emitter_draw, lib_particles.emitter_start)
-val lib_game = import "../../lib/game.atm"
-val Cursor, Trace, Traced, cursor_down, input_reset, pointer_down = (lib_game.Cursor, lib_game.Trace, lib_game.Traced, lib_game.cursor_down, lib_game.input_reset, lib_game.pointer_down)
+val eng = import "../../lib/engine.atm"
+val world = import "../../lib/world.atm"
+val sprite = import "../../lib/sprite.atm"
+val physics = import "../../lib/physics.atm"
+val particles = import "../../lib/particles.atm"
+val game = import "../../lib/game.atm"
 val common = import "common.atm"
-val W, H, BG, A, G = (common.W, common.H, common.BG, common.A, common.G)
-val screen = common.screen
 val menu_ = import "menu.atm"
-val IMG_PLATFORM, IMG_PRINCESS, SND_JUMP, Squash = (menu_.IMG_PLATFORM, menu_.IMG_PRINCESS, menu_.SND_JUMP, menu_.Squash)
 
-pin IMG_HEART  = eng.image(A ++ "images/heart.png")
-pin IMG_SPIKE  = eng.image(A ++ "images/spike.png")
-pin IMG_CLOUD  = eng.image(A ++ "images/cloud.png")
-pin IMG_GROUND = eng.image(A ++ "images/ground.png")
-val SND_HEART = eng.sound(A ++ "sounds/heart.wav")
-val SND_MUSIC = eng.sound(A ++ "sounds/music.wav")
-val SND_HIT   = eng.sound(A ++ "sounds/hit.wav")
+pin IMG_HEART  = eng.image(common.A ++ "images/heart.png")
+pin IMG_SPIKE  = eng.image(common.A ++ "images/spike.png")
+pin IMG_CLOUD  = eng.image(common.A ++ "images/cloud.png")
+pin IMG_GROUND = eng.image(common.A ++ "images/ground.png")
+val SND_HEART = eng.sound(common.A ++ "sounds/heart.wav")
+val SND_MUSIC = eng.sound(common.A ++ "sounds/music.wav")
+val SND_HIT   = eng.sound(common.A ++ "sounds/hit.wav")
 
 ;; rand(num) of the original
-val rand = eng.rand
 
 ;; the kinds of the next platform, by score: one constant table per level
 pin KINDS = [
@@ -52,17 +42,17 @@ func level_of (s) {
 }
 
 task Play () {
-    pin phys = spawn Physics_screen()         ;; the bodies of the screen (Physics)
-    set :out Physics.scr = phys
-    input_reset()
-    set Physics.x, Physics.y, Physics.w, Physics.h = (0, -100000, W, H + 100000)   ;; world.setBounds
-    pin keys = Cursor()
+    pin phys = spawn physics.Physics_screen()         ;; the bodies of the screen (Physics)
+    set :out world.Physics.scr = phys
+    game.input_reset()
+    set world.Physics.x, world.Physics.y, world.Physics.w, world.Physics.h = (0, -100000, common.W, common.H + 100000)   ;; world.setBounds
+    pin keys = game.Cursor()
     ;; as many of each as the groups of the original
     pin clouds = tasks(6)
-    if G.score > G.best_score {
-        set G.best_score = G.score
+    if common.G.score > common.G.best_score {
+        set common.G.best_score = common.G.score
     }
-    set G.score = 0
+    set common.G.score = 0
     pin platforms = tasks(15)
     pin hearts = tasks(3)
     pin spikes = tasks(5)
@@ -71,10 +61,10 @@ task Play () {
     ;; a thing of the level (a cloud, a platform, a heart, a spike): a sprite
     ;; with a body, set up by f, until it no longer exists. Its field b: its body.
     val task Thing (img, grp, f) {
-        val b = Body(Sprite(img, 0, 0), grp)
+        val b = physics.Body(sprite.Sprite(img, 0, 0), grp)
         set pub.b = b
         defer {
-            body_remove(b)
+            physics.body_remove(b)
         }
         f(b.spr, b)
         await :update while b.spr.exists
@@ -98,20 +88,20 @@ task Play () {
         }
         out
     }
-    pin emitter = Emitter(IMG_HEART, 100)
+    pin emitter = particles.Emitter(IMG_HEART, 100)
     set emitter.x = -100
     set emitter.on = false
     set emitter.gravity = 10
-    emitter_start(emitter, false, 1000, 15, 0)
+    particles.emitter_start(emitter, false, 1000, 15, 0)
     set emitter.w = 50
-    spawn Emitter_run(emitter)
-    val pb = Body(Sprite(IMG_PRINCESS, (W/2) + 100, H - 200), :princess)
+    spawn particles.Emitter_run(emitter)
+    val pb = physics.Body(sprite.Sprite(menu_.IMG_PRINCESS, (common.W/2) + 100, common.H - 200), :princess)
     val princess = pb.spr
     set pb.gy = 12
     set princess.ax, princess.ay = (0.5, 1)
     set princess.alive = true
-    val gb = Body(do {
-        val sp = Sprite(IMG_GROUND, 0, H - 56)
+    val gb = physics.Body(do {
+        val sp = sprite.Sprite(IMG_GROUND, 0, common.H - 56)
         set sp.sx, sp.sy = (15, 1)
         sp
     }, :ground)
@@ -119,59 +109,59 @@ task Play () {
     set gb.immovable = true
     set ground.alive = true
     set ground.oob_kill = true
-    pin score_label = Text(10, 10, "0", 20)
+    pin score_label = sprite.Text(10, 10, "0", 20)
     eng.play(SND_MUSIC, 0.2)
     var next_platform, next_cloud = (10, 50)
     pin tweens = tasks()
 
     spawn {
         loop on :draw {
-            ray.clear(BG)
+            ray.clear(common.BG)
             loop _, pool in layers {
                 loop t in pool {
                     if t.b.spr.visible {
-                        sprite_draw(t.b.spr)
+                        sprite.sprite_draw(t.b.spr)
                     }
                 }
             }
-            emitter_draw(emitter)
-            sprite_draw(princess)
+            particles.emitter_draw(emitter)
+            sprite.sprite_draw(princess)
             if ground.visible != false {
-                sprite_draw(ground)
+                sprite.sprite_draw(ground)
             }
-            text_draw(score_label)
+            sprite.text_draw(score_label)
         }
     }
 
     val func add_platform (y, x) {
-        thing(platforms, 15, IMG_PLATFORM, :platform, \(p, b) {
+        thing(platforms, 15, menu_.IMG_PLATFORM, :platform, \(p, b) {
             set b.immovable = true
             set b.allow.down, b.allow.right, b.allow.left = (false, false, false)
-            val pw = IMG_PLATFORM.fw * p.sx
-            val px = if x == nil => (rand((W - pw) - 10) + (pw / 2)) + 5 => x
-            sprite_reset(p, b, px, y)
+            val pw = menu_.IMG_PLATFORM.fw * p.sx
+            val px = if x == nil => (eng.rand((common.W - pw) - 10) + (pw / 2)) + 5 => x
+            physics.sprite_reset(p, b, px, y)
             set p.ax, p.ay = (0.5, 0.5)
             set b.vx = 0
         })
     }
     val func add_spike (x, y) {
         thing(spikes, 5, IMG_SPIKE, :spike, \(sp, b) {
-            body_set_size(b, (IMG_SPIKE.fw * sp.sx) - 6, (IMG_SPIKE.fh * sp.sy) - 6, 0, 0)
+            physics.body_set_size(b, (IMG_SPIKE.fw * sp.sx) - 6, (IMG_SPIKE.fh * sp.sy) - 6, 0, 0)
             set sp.ax, sp.ay = (0.5, 0.5)
-            sprite_reset(sp, b, x, y)
+            physics.sprite_reset(sp, b, x, y)
         })
     }
     val func add_cloud (y) {
         thing(clouds, 6, IMG_CLOUD, :cloud, \(c, b) {
             set c.oob_kill = true
-            sprite_reset(c, b, rand(W) - (IMG_CLOUD.fw * c.sx), y)
-            set b.vx = if rand(2) == 1 => 8 => -8
+            physics.sprite_reset(c, b, eng.rand(common.W) - (IMG_CLOUD.fw * c.sx), y)
+            set b.vx = if eng.rand(2) == 1 => 8 => -8
         })
     }
     val func add_moving (y) {
         val p = add_platform(y)
         if p {
-            set p.vx = if rand(2) == 0 => -120 => 120
+            set p.vx = if eng.rand(2) == 0 => -120 => 120
         }
     }
     val func add_double (y) {
@@ -180,25 +170,25 @@ task Play () {
     }
 
     ;; init_level
-    add_platform(H - 150, 100)
-    add_platform(H - 300, 200)
-    add_platform(H - 450, 300)
-    add_platform(H - 550, 300)
-    add_cloud(H - 300)
-    add_cloud(H - 500)
+    add_platform(common.H - 150, 100)
+    add_platform(common.H - 300, 200)
+    add_platform(common.H - 450, 300)
+    add_platform(common.H - 550, 300)
+    add_cloud(common.H - 300)
+    add_cloud(common.H - 500)
 
     val func generate_level () {
-        if next_platform < -Camera.y {
-            val lv = level_of(G.score)
-            val kind = lv@(rand(#lv))
-            val y = Camera.y - 30
-            set next_platform += rand(80) + 70
+        if next_platform < -world.Camera.y {
+            val lv = level_of(common.G.score)
+            val kind = lv@(eng.rand(#lv))
+            val y = world.Camera.y - 30
+            set next_platform += eng.rand(80) + 70
             ifs {
                 kind == 1 => add_double(y)
                 kind == 2 => add_platform(y)
                 kind == 3 => add_moving(y)
                 kind == 4 => {
-                    if rand(3) > 0 {
+                    if eng.rand(3) > 0 {
                         add_moving(y)
                     } else {
                         add_double(y)
@@ -216,15 +206,15 @@ task Play () {
                     if p {
                         thing(hearts, 3, IMG_HEART, :heart, \(hs, b) {
                             set hs.ax, hs.ay = (0.5, 0.5)
-                            sprite_reset(hs, b, p.spr.x, y - 29)
+                            physics.sprite_reset(hs, b, p.spr.x, y - 29)
                         })
                     }
                 }
             }
         }
-        if next_cloud < -Camera.y {
-            add_cloud(Camera.y - 70)
-            set next_cloud += 100 + rand(200)
+        if next_cloud < -world.Camera.y {
+            add_cloud(world.Camera.y - 70)
+            set next_cloud += 100 + eng.rand(200)
         }
     }
 
@@ -243,14 +233,14 @@ task Play () {
     ;; she took a heart, which throws her up
     val func collisions () {
         if ground.alive {
-            collide(pb, gb)
+            physics.collide(pb, gb)
         }
-        collide_group(pb, :platform)
-        val hs = overlap_list(pb, :heart)
+        physics.collide_group(pb, :platform)
+        val hs = physics.overlap_list(pb, :heart)
         loop _, hb in hs {
             ;; take_heart
-            sprite_kill(hb.spr)
-            if G.sound { eng.play(SND_HEART, 0.2) }
+            physics.sprite_kill(hb.spr)
+            if common.G.sound { eng.play(SND_HEART, 0.2) }
             set emitter.on = true
             set pb.vy = -1200
         }
@@ -265,10 +255,10 @@ task Play () {
                     if collisions() {
                         break true
                     }
-                    val hit = overlap_list(pb, :spike)
+                    val hit = physics.overlap_list(pb, :spike)
                     loop _, sb in hit {
                         ;; take_spike
-                        if G.sound { eng.play(SND_HIT, 0.4) }
+                        if common.G.sound { eng.play(SND_HIT, 0.4) }
                         set princess.alive = false
                         set pb.vy = -300
                     }
@@ -291,17 +281,17 @@ task Play () {
             }
         } with {
             loop on :move {
-                val touch_right = pointer_down() && (ray.mouse_x() > (W/2))
-                val touch_left  = pointer_down() && (ray.mouse_x() < (W/2))
+                val touch_right = game.pointer_down() && (ray.mouse_x() > (common.W/2))
+                val touch_left  = game.pointer_down() && (ray.mouse_x() < (common.W/2))
                 ifs {
-                    cursor_down(keys, :Arrow.Left) || touch_left => {
+                    game.cursor_down(keys, :Arrow.Left) || touch_left => {
                         set princess.frame = 0
                         set pb.vx = -300
                         if princess.sx == 1 {
                             set princess.sx, princess.sy = (-1, 1)
                         }
                     }
-                    cursor_down(keys, :Arrow.Right) || touch_right => {
+                    game.cursor_down(keys, :Arrow.Right) || touch_right => {
                         set princess.frame = 0
                         set pb.vx = 300
                         if princess.sx == -1 {
@@ -318,23 +308,23 @@ task Play () {
     }
 
     ;; [trace]
-    pin trace_q = spawn Traced([ princess=princess, pb=pb, platforms=platforms, hearts=hearts,
+    pin trace_q = spawn game.Traced([ princess=princess, pb=pb, platforms=platforms, hearts=hearts,
                 spikes=spikes, clouds=clouds, emitter=emitter, living=living,
                 next=\{ next_platform }, took=\{ life ?? ::flight:: } ])
-    set :out Trace.q = trace_q              ;; Tracer reads it while the screen lasts
+    set :out game.Trace.q = trace_q              ;; Tracer reads it while the screen lasts
     ;; [/trace]
 
     ;; the update, in the order of the original; `check` in one update of
     ;; 21 (count_update), which tests the platforms; true at the end
     val func update (check) {
         emit :collide
-        if pb.y < (Camera.y + (H/2)) {
+        if pb.y < (world.Camera.y + (common.H/2)) {
             ;; move_screen_up
-            val delta = (Camera.y + math.floor(H/2)) - pb.y
-            camera_set(:y, Camera.y - delta)
-            set score_label.y = Camera.y + 10
-            set G.score = -math.floor(Camera.y / 10)
-            set score_label.s = to.string(G.score)
+            val delta = (world.Camera.y + math.floor(common.H/2)) - pb.y
+            world.camera_set(:y, world.Camera.y - delta)
+            set score_label.y = world.Camera.y + 10
+            set common.G.score = -math.floor(world.Camera.y / 10)
+            set score_label.s = to.string(common.G.score)
             generate_level()
         }
         if check {
@@ -342,13 +332,13 @@ task Play () {
                 val b = t.b
                 val p = b.spr
                 if p.alive {
-                    val pw, ph = (IMG_PLATFORM.fw * p.sx, IMG_PLATFORM.fh * p.sy)
+                    val pw, ph = (menu_.IMG_PLATFORM.fw * p.sx, menu_.IMG_PLATFORM.fh * p.sy)
                     ifs {
-                        ((p.x + (pw / 2)) >= W) && (b.vx > 0) => set b.vx = -120
+                        ((p.x + (pw / 2)) >= common.W) && (b.vx > 0) => set b.vx = -120
                         ((p.x - (pw / 2)) <= 0) && (b.vx < 0) => set b.vx = 120
                     }
-                    if (p.y - ph) > (Camera.y + H) {
-                        sprite_kill(p)
+                    if (p.y - ph) > (world.Camera.y + common.H) {
+                        physics.sprite_kill(p)
                     }
                 }
             }
@@ -357,28 +347,28 @@ task Play () {
             ;; with a string, and no heart ever died: fixed, 6.patch)
             loop t in hearts {
                 val hs = t.b.spr
-                if hs.alive && ((hs.y - (IMG_HEART.fh * hs.sy)) > (Camera.y + H)) {
-                    sprite_kill(hs)
+                if hs.alive && ((hs.y - (IMG_HEART.fh * hs.sy)) > (world.Camera.y + common.H)) {
+                    physics.sprite_kill(hs)
                 }
             }
             loop t in spikes {
                 val sp = t.b.spr
-                if sp.alive && ((sp.y - (IMG_SPIKE.fh * sp.sy)) > (Camera.y + H)) {
-                    sprite_kill(sp)
+                if sp.alive && ((sp.y - (IMG_SPIKE.fh * sp.sy)) > (world.Camera.y + common.H)) {
+                    physics.sprite_kill(sp)
                 }
             }
         }
         ;; princess_move
-        if pb.y > ((Camera.y + H) + 200) {
+        if pb.y > ((world.Camera.y + common.H) + 200) {
             return true
         }
         ifs {
             princess.x < 20 => set princess.x = 20
-            princess.x > (W - 20) => set princess.x = W - 20
+            princess.x > (common.W - 20) => set princess.x = common.W - 20
         }
         if pb.touching.down && (princess.sy == 1) {
-            if G.sound { eng.play(SND_JUMP, 0.15) }
-            spawn @tweens Squash(princess, pb, if princess.sx == 1 => 1.3 => -1.3, true)
+            if common.G.sound { eng.play(menu_.SND_JUMP, 0.15) }
+            spawn @tweens menu_.Squash(princess, pb, if princess.sx == 1 => 1.3 => -1.3, true)
         }
         set pb.vx = 0
         emit :move
@@ -400,8 +390,8 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/6.js
 func trace (p) {
     val f = ray.frame()
-    var r = to.string(f) ++ " " ++ to.string(screen(), true) ++ " " ++ to.string(G.score) ++ " " ++ to.string(G.best_score)
-    if screen() == :Play {
+    var r = to.string(f) ++ " " ++ to.string(common.screen(), true) ++ " " ++ to.string(common.G.score) ++ " " ++ to.string(common.G.best_score)
+    if common.screen() == :Play {
         val pr = p.princess
         var n, sx, sy = (0, 0, 0)
         loop t in p.platforms {
@@ -415,7 +405,7 @@ func trace (p) {
         set r = r ++ " " ++ eng.fixed(pr.x, 2) ++ " " ++ eng.fixed(pr.y, 2) ++ " " ++
             eng.fixed(p.pb.vx, 2) ++ " " ++ eng.fixed(p.pb.vy, 2) ++ " " ++
             (if pr.alive => "1" => "0") ++ " " ++ eng.fixed(pr.sx, 3) ++ " " ++ eng.fixed(pr.sy, 3) ++ " " ++
-            to.string(pr.frame) ++ " " ++ eng.tostring(Camera.y) ++ " " ++ to.string(n) ++ " " ++
+            to.string(pr.frame) ++ " " ++ eng.tostring(world.Camera.y) ++ " " ++ to.string(n) ++ " " ++
             eng.fixed(sx, 2) ++ " " ++ eng.fixed(sy, 2) ++ " " ++ to.string(#p.living(p.hearts)) ++ " " ++
             to.string(#p.living(p.spikes)) ++ " " ++ to.string(#p.living(p.clouds)) ++ " " ++
             to.string(#p.emitter.sprites) ++ " " ++ (if p.emitter.on => "1" => "0") ++ " " ++

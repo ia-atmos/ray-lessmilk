@@ -3,20 +3,15 @@
 ;; recycled with getFirstExists, is a pool of tasks.
 
 import math
-val lib_engine = import "../../lib/engine.atm"
-val eng = (lib_engine.eng)
-val lib_sprite = import "../../lib/sprite.atm"
-val Sprite, angle_set, sprite_add, sprite_play, sprite_update = (lib_sprite.Sprite, lib_sprite.angle_set, lib_sprite.sprite_add, lib_sprite.sprite_play, lib_sprite.sprite_update)
-val lib_motion = import "../../lib/motion.atm"
-val Motion = (lib_motion.Motion)
-val lib_physics = import "../../lib/physics.atm"
-val Body, body_remove, in_world = (lib_physics.Body, lib_physics.body_remove, lib_physics.in_world)
+val eng = import "../../lib/engine.atm"
+val sprite = import "../../lib/sprite.atm"
+val motion = import "../../lib/motion.atm"
+val physics = import "../../lib/physics.atm"
 val common = import "common.atm"
-val W, H, A = (common.W, common.H, common.A)
 
 pin IMG_ENEMY = [
-    eng.image(A ++ "images/enemy1.png", 32, 36),
-    eng.image(A ++ "images/enemy2.png", 28, 40),
+    eng.image(common.A ++ "images/enemy1.png", 32, 36),
+    eng.image(common.A ++ "images/enemy2.png", 28, 40),
 ]
 
 ;; newEnemy: the kind, then the side, then where it starts and goes, with the
@@ -27,37 +22,37 @@ func new_enemy () {
     val ew, eh = (img.fw, img.fh)
     val side = eng.rand(4)
     val x, y, tox, toy = match side {
-        0 => (eng.rand(W), (-eh/2) + 2, eng.rand(W), H + eh)
-        1 => (eng.rand(W), (H + (eh/2)) - 2, eng.rand(W), -eh)
-        2 => ((-ew/2) + 2, eng.rand(H), W + ew, eng.rand(H))
-        3 => ((W + (ew/2)) - 2, eng.rand(H), -ew, eng.rand(H))
+        0 => (eng.rand(common.W), (-eh/2) + 2, eng.rand(common.W), common.H + eh)
+        1 => (eng.rand(common.W), (common.H + (eh/2)) - 2, eng.rand(common.W), -eh)
+        2 => ((-ew/2) + 2, eng.rand(common.H), common.W + ew, eng.rand(common.H))
+        3 => ((common.W + (ew/2)) - 2, eng.rand(common.H), -ew, eng.rand(common.H))
     }
     (kind, x, y, tox, toy)
 }
 
 task Enemy (kind, x, y, tox, toy) {
-    val body = Body(do {
-        val sp = Sprite(IMG_ENEMY@kind, x, y)
+    val body = physics.Body(do {
+        val sp = sprite.Sprite(IMG_ENEMY@kind, x, y)
         set sp.ax, sp.ay = (0.5, 0.5)
-        angle_set(sp, 90 + ((math.atan2(y - toy, x - tox) * 180) / math.pi))
+        sprite.angle_set(sp, 90 + ((math.atan2(y - toy, x - tox) * 180) / math.pi))
         sp
     }, :enemy)
     val spr = body.spr
     set pub.s = spr
     defer {
-        body_remove(body)
+        physics.body_remove(body)
     }
-    sprite_add(spr, :move)
-    sprite_play(spr, :move, 5, true)
+    sprite.sprite_add(spr, :move)
+    sprite.sprite_play(spr, :move, 5, true)
 
     par :any {
-        await Motion(spr, [x=tox, y=toy], 3000)
+        await motion.Motion(spr, [x=tox, y=toy], 3000)
         await false                         ;; stays where it stopped
     } with {
-        await :pre while in_world(spr)     ;; outOfBoundsKill
+        await :pre while physics.in_world(spr)     ;; outOfBoundsKill
     } with {
         loop on :pre {
-            sprite_update(spr)
+            sprite.sprite_update(spr)
         }
     }
 }

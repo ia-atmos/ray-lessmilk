@@ -1,63 +1,52 @@
 ;; Play: the levels: holes, boxes, and walls from groups of 10, recycled.
 
 import to
-val lib_engine = import "../../lib/engine.atm"
-val eng = (lib_engine.eng)
-val lib_world = import "../../lib/world.atm"
-val Physics = (lib_world.Physics)
-val lib_sprite = import "../../lib/sprite.atm"
-val Sprite, Text, sprite_draw, text_draw = (lib_sprite.Sprite, lib_sprite.Text, lib_sprite.sprite_draw, lib_sprite.text_draw)
-val lib_motion = import "../../lib/motion.atm"
-val Ease, Motion = (lib_motion.Ease, lib_motion.Motion)
-val lib_physics = import "../../lib/physics.atm"
-val Body, Group, Physics_screen, collide_group, group_draw, group_first_dead, group_living, overlap_list, sprite_kill, sprite_reset = (lib_physics.Body, lib_physics.Group, lib_physics.Physics_screen, lib_physics.collide_group, lib_physics.group_draw, lib_physics.group_first_dead, lib_physics.group_living, lib_physics.overlap_list, lib_physics.sprite_kill, lib_physics.sprite_reset)
-val lib_input = import "../../lib/input.atm"
-val input_enable, input_of = (lib_input.input_enable, lib_input.input_of)
-val lib_game = import "../../lib/game.atm"
-val Trace, Traced, input_reset = (lib_game.Trace, lib_game.Traced, lib_game.input_reset)
+val eng = import "../../lib/engine.atm"
+val world = import "../../lib/world.atm"
+val sprite = import "../../lib/sprite.atm"
+val motion = import "../../lib/motion.atm"
+val physics = import "../../lib/physics.atm"
+val input = import "../../lib/input.atm"
+val game = import "../../lib/game.atm"
 val common = import "common.atm"
-val W, H, BG, A, TILE, OX, OY, G = (common.W, common.H, common.BG, common.A, common.TILE, common.OX, common.OY, common.G)
-val screen = common.screen
 val levels_ = import "levels.atm"
-val MAP, TEXT = (levels_.MAP, levels_.TEXT)
 val menu_ = import "menu.atm"
-val IMG_BOX, IMG_HOLE, IMG_WALL, push_box = (menu_.IMG_BOX, menu_.IMG_HOLE, menu_.IMG_WALL, menu_.push_box)
 
-val SND_HIT  = eng.sound(A ++ "sounds/hit.wav")
-val SND_NEXT = eng.sound(A ++ "sounds/next.wav")
-val SND_MUSIC = eng.sound(A ++ "sounds/music.wav")
+val SND_HIT  = eng.sound(common.A ++ "sounds/hit.wav")
+val SND_NEXT = eng.sound(common.A ++ "sounds/next.wav")
+val SND_MUSIC = eng.sound(common.A ++ "sounds/music.wav")
 
 ;; remove_from_board: a tween of nothing (alpha to 1) then out to the left
 task Remove (o) {
-    await Motion(o, &[alpha=1], 500)
-    await Motion(o, &[x="-500"], 500, Ease.quad_in)
+    await motion.Motion(o, &[alpha=1], 500)
+    await motion.Motion(o, &[x="-500"], 500, motion.Ease.quad_in)
 }
 
 task Play () {
-    pin phys = spawn Physics_screen()         ;; the bodies of the screen (Physics)
-    set :out Physics.scr = phys
-    input_reset()
-    pin holes = Group(IMG_HOLE, 10, :hole)
-    pin boxes = Group(IMG_BOX, 10, :box)
-    pin walls = Group(IMG_WALL, 10, :wall)
+    pin phys = spawn physics.Physics_screen()         ;; the bodies of the screen (Physics)
+    set :out world.Physics.scr = phys
+    game.input_reset()
+    pin holes = physics.Group(menu_.IMG_HOLE, 10, :hole)
+    pin boxes = physics.Group(menu_.IMG_BOX, 10, :box)
+    pin walls = physics.Group(menu_.IMG_WALL, 10, :wall)
     loop _, x in boxes.slots {
         set x.s.oob_kill = true
-        input_enable(x.s)
+        input.input_enable(x.s)
         set x.s.listeners = 0           ;; onInputUp.add of box_clicked
     }
     loop _, x in walls.slots {
         set x.b.immovable = true
     }
-    val rbody = Body(Sprite(IMG_WALL, W - 80, 0), :button)
+    val rbody = physics.Body(sprite.Sprite(menu_.IMG_WALL, common.W - 80, 0), :button)
     val reset_button = rbody.spr
     set reset_button.alpha = 0
     set reset_button.sx, reset_button.sy = (1.5, 0.8)
-    input_enable(reset_button)
-    pin title = Text(10, 10, "Fill the Holes", 20)
-    pin level_label = Text(W/2, 10, "1/" ++ to.string(#MAP), 20)
+    input.input_enable(reset_button)
+    pin title = sprite.Text(10, 10, "Fill the Holes", 20)
+    pin level_label = sprite.Text(common.W/2, 10, "1/" ++ to.string(#levels_.MAP), 20)
     set level_label.ax = 0.5
-    pin restart_label = Text(W - 70, 10, "restart", 20)
-    pin expl = Text(W/2, H - 35, "", 20)
+    pin restart_label = sprite.Text(common.W - 70, 10, "restart", 20)
+    pin expl = sprite.Text(common.W/2, common.H - 35, "", 20)
     set expl.ax = 0.5
     set expl.sx, expl.sy = (1, 1)
     eng.play(SND_MUSIC, 0.15)
@@ -66,22 +55,22 @@ task Play () {
     pin ends = tasks()          ;; the end of a level while it lasts (timer_end_level)
 
     ;; [trace]
-    pin trace_q = spawn Traced([ boxes=boxes, walls=walls, holes=holes, expl=expl,
+    pin trace_q = spawn game.Traced([ boxes=boxes, walls=walls, holes=holes, expl=expl,
                   level=\{ level }, holes_to_fill=\{ holes_to_fill }, ending=\{ #ends > 0 } ])
-    set :out Trace.q = trace_q              ;; Tracer reads it while the screen lasts
+    set :out game.Trace.q = trace_q              ;; Tracer reads it while the screen lasts
     ;; [/trace]
 
     spawn {
         loop on :draw {
-            ray.clear(BG)
-            group_draw(holes)
-            group_draw(boxes)
-            group_draw(walls)
-            sprite_draw(reset_button)
-            text_draw(title)
-            text_draw(level_label)
-            text_draw(restart_label)
-            text_draw(expl)
+            ray.clear(common.BG)
+            physics.group_draw(holes)
+            physics.group_draw(boxes)
+            physics.group_draw(walls)
+            sprite.sprite_draw(reset_button)
+            sprite.text_draw(title)
+            sprite.text_draw(level_label)
+            sprite.text_draw(restart_label)
+            sprite.text_draw(expl)
         }
     }
 
@@ -89,42 +78,42 @@ task Play () {
         val t = ifs {
             kind == 1 => {
                 set holes_to_fill += 1
-                group_first_dead(holes)
+                physics.group_first_dead(holes)
             }
             kind == 2 => {
-                val b = group_first_dead(boxes)
+                val b = physics.group_first_dead(boxes)
                 set b.s.sx, b.s.sy = (1, 1)
                 set b.s.listeners = 1   ;; Signal.add ignores a listener added again
                 b
             }
-            else => group_first_dead(walls)
+            else => physics.group_first_dead(walls)
         }
         set t.s.sx, t.s.sy = (1, 1)
         set t.s.ax, t.s.ay = (0.5, 0.5)
-        sprite_reset(t.s, t.b, x + (IMG_BOX.fw / 2), y + (IMG_BOX.fh / 2))
+        physics.sprite_reset(t.s, t.b, x + (menu_.IMG_BOX.fw / 2), y + (menu_.IMG_BOX.fh / 2))
         set t.s.sx, t.s.sy = (0.1, 0.1)
-        spawn @tweens Motion(t.s, &[sx=1, sy=1], 1000, Ease.bounce_out)
+        spawn @tweens motion.Motion(t.s, &[sx=1, sy=1], 1000, motion.Ease.bounce_out)
     }
 
     val func draw_level () {
         eng.play(SND_NEXT, 0.1)
-        loop i, row in MAP@level {
+        loop i, row in levels_.MAP@level {
             loop j, k in row {
                 if k != 0 {
-                    add_tile((j * TILE) + OX, (i * TILE) + OY, k)
+                    add_tile((j * common.TILE) + common.OX, (i * common.TILE) + common.OY, k)
                 }
             }
         }
-        set expl.x, expl.y = (W/2, H - 35)
-        set expl.s = TEXT@level
+        set expl.x, expl.y = (common.W/2, common.H - 35)
+        set expl.s = levels_.TEXT@level
         set expl.sx, expl.sy = (0.1, 0.1)
-        spawn @tweens Motion(expl, &[sx=1, sy=1], 1000, Ease.bounce_out)
+        spawn @tweens motion.Motion(expl, &[sx=1, sy=1], 1000, motion.Ease.bounce_out)
     }
 
     val func clear_level () {
         loop _, g in [boxes, walls, holes] {
             loop _, x in g.slots {
-                sprite_kill(x.s)
+                physics.sprite_kill(x.s)
             }
         }
         set holes_to_fill = 0
@@ -134,11 +123,11 @@ task Play () {
     spawn {
         loop e on :input.up {
             loop _, x in boxes.slots {
-                if input_of(e) == x.s {
+                if input.input_of(e) == x.s {
                     loop in x.s.listeners {
-                        set G.user_clicks += 1
+                        set common.G.user_clicks += 1
                         if x.s.alive && (x.b.vx == 0) && (x.b.vy == 0) {
-                            push_box(x.s, x.b, ray.mouse_x(), ray.mouse_y())
+                            menu_.push_box(x.s, x.b, ray.mouse_x(), ray.mouse_y())
                         }
                     }
                 }
@@ -148,8 +137,8 @@ task Play () {
 
     ;; reset_level, on onInputDown of the button
     spawn {
-        loop on :input.down until input_of(it) == reset_button {
-            set G.user_clicks += 1
+        loop on :input.down until input.input_of(it) == reset_button {
+            set common.G.user_clicks += 1
             clear_level()
             draw_level()
         }
@@ -164,7 +153,7 @@ task Play () {
         var hit = false
         loop _, x in boxes.slots {
             if x.s.exists {
-                if collide_group(x.b, :wall) {
+                if physics.collide_group(x.b, :wall) {
                     set hit = true
                 }
             }
@@ -175,19 +164,19 @@ task Play () {
         ;; overlap(boxes, holes): collide_box_hole
         loop _, x in boxes.slots {
             if x.s.exists {
-                loop _, hb in overlap_list(x.b, :hole) {
+                loop _, hb in physics.overlap_list(x.b, :hole) {
                     val box, hole = (x.s, hb.spr)
                     if box.alive && hole.alive &&
                        (box.x > (hole.x - 15)) && (box.x < (hole.x + 15)) &&
                        (box.y > (hole.y - 15)) && (box.y < (hole.y + 15))
                     {
                         set x.b.vx, x.b.vy = (0, 0)
-                        sprite_reset(box, x.b, hole.x, hole.y)
+                        physics.sprite_reset(box, x.b, hole.x, hole.y)
                         set holes_to_fill -= 1
                         set box.alive = false
                         set hole.alive = false
                         eng.play(SND_HIT, 0.3)
-                        spawn @tweens Motion(box, &[sx=0.8, sy=0.8], 300)
+                        spawn @tweens motion.Motion(box, &[sx=0.8, sy=0.8], 300)
                     }
                 }
             }
@@ -234,8 +223,8 @@ task Play () {
         ;; next_level
         clear_level()
         set level += 1
-        until level == #MAP
-        set level_label.s = to.string(level + 1) ++ "/" ++ to.string(#MAP)
+        until level == #levels_.MAP
+        set level_label.s = to.string(level + 1) ++ "/" ++ to.string(#levels_.MAP)
         draw_level()
     }
 }
@@ -244,8 +233,8 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/5.js
 func trace (p) {
     val f = ray.frame()
-    if screen() != :Play {
-        return to.string(f) ++ " " ++ to.string(screen(), true) ++ " " ++ to.string(G.user_clicks)
+    if common.screen() != :Play {
+        return to.string(f) ++ " " ++ to.string(common.screen(), true) ++ " " ++ to.string(common.G.user_clicks)
     }
     var n, a, sx, sy, sv = (0, 0, 0, 0, 0)
     loop _, x in p.boxes.slots {
@@ -257,11 +246,11 @@ func trace (p) {
             if x.s.alive { set a += 1 }
         }
     }
-    to.string(f) ++ " Play " ++ to.string(G.user_clicks) ++ " " ++ to.string(p.level()) ++ " " ++
+    to.string(f) ++ " Play " ++ to.string(common.G.user_clicks) ++ " " ++ to.string(p.level()) ++ " " ++
         to.string(p.holes_to_fill()) ++ " " ++ (if p.ending() => "1" => "0") ++ " " ++
         to.string(n) ++ " " ++ to.string(a) ++ " " ++ eng.fixed(sx, 2) ++ " " ++ eng.fixed(sy, 2) ++ " " ++
-        eng.tostring(sv) ++ " " ++ to.string(#group_living(p.walls)) ++ " " ++
-        to.string(#group_living(p.holes)) ++ " " ++ eng.fixed(p.expl.x, 2)
+        eng.tostring(sv) ++ " " ++ to.string(#physics.group_living(p.walls)) ++ " " ++
+        to.string(#physics.group_living(p.holes)) ++ " " ++ eng.fixed(p.expl.x, 2)
 }
 ;; [/trace]
 

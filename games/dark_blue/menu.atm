@@ -1,18 +1,13 @@
 ;; Menu: the logo falls, UP starts.
 
-val lib_engine = import "../../lib/engine.atm"
-val eng = (lib_engine.eng)
-val lib_sprite = import "../../lib/sprite.atm"
-val Sprite, Text, sprite_draw, text_draw = (lib_sprite.Sprite, lib_sprite.Text, lib_sprite.sprite_draw, lib_sprite.text_draw)
-val lib_motion = import "../../lib/motion.atm"
-val Ease, Motion = (lib_motion.Ease, lib_motion.Motion)
-val lib_game = import "../../lib/game.atm"
-val Cursor, cursor_down, input_reset = (lib_game.Cursor, lib_game.cursor_down, lib_game.input_reset)
+val eng = import "../../lib/engine.atm"
+val sprite = import "../../lib/sprite.atm"
+val motion = import "../../lib/motion.atm"
+val game = import "../../lib/game.atm"
 val common = import "common.atm"
-val W, H, BG, A, G = (common.W, common.H, common.BG, common.A, common.G)
 
-pin IMG_LOGO  = eng.image(A ++ "images/logo2.png")
-pin IMG_SOUND = eng.image(A ++ "images/sound4.png", 28, 22)
+pin IMG_LOGO  = eng.image(common.A ++ "images/logo2.png")
+pin IMG_SOUND = eng.image(common.A ++ "images/sound4.png", 28, 22)
 
 ;; a button: pressed and released over it (the box of its frame)
 func over (s, x, y) {
@@ -33,41 +28,41 @@ task Button (s) {
 ;; a swing of an angle, for ever: .to(1).to(-1).loop()
 task Swing (t) {
     loop {
-        await Motion(t, &[angle=1], 500)
-        await Motion(t, &[angle=-1], 500)
+        await motion.Motion(t, &[angle=1], 500)
+        await motion.Motion(t, &[angle=-1], 500)
     }
 }
 
 task Menu () {
-    input_reset()
-    pin keys = Cursor()
-    pin logo = Sprite(IMG_LOGO, W/2, -150)
+    game.input_reset()
+    pin keys = game.Cursor()
+    pin logo = sprite.Sprite(IMG_LOGO, common.W/2, -150)
     set logo.ax, logo.ay = (0.5, 0.5)
-    spawn Motion(logo, &[y=150], 1000, Ease.bounce_out)
-    pin start = Text(W/2, H - 50, "press the UP arrow key to start", 25)
+    spawn motion.Motion(logo, &[y=150], 1000, motion.Ease.bounce_out)
+    pin start = sprite.Text(common.W/2, common.H - 50, "press the UP arrow key to start", 25)
     set start.ax, start.ay, start.angle = (0.5, 0.5, 0)
     set start.alpha = 0
-    spawn Motion(start, &[alpha=1], 500, nil, 500)
-    pin snd_btn = Sprite(IMG_SOUND, W - 70, 50)
+    spawn motion.Motion(start, &[alpha=1], 500, nil, 500)
+    pin snd_btn = sprite.Sprite(IMG_SOUND, common.W - 70, 50)
     set snd_btn.alpha = 0
-    spawn Motion(snd_btn, &[alpha=1], 500, nil, 500)
+    spawn motion.Motion(snd_btn, &[alpha=1], 500, nil, 500)
     spawn Swing(start)
     spawn {
         loop {
             await Button(snd_btn)
             set snd_btn.frame = if snd_btn.frame == 0 => 1 => 0
-            set G.sound = snd_btn.frame == 0
+            set common.G.sound = snd_btn.frame == 0
         }
     }
     spawn {
         loop on :draw {
-            ray.clear(BG)
-            sprite_draw(logo)
-            text_draw(start)
-            sprite_draw(snd_btn)
+            ray.clear(common.BG)
+            sprite.sprite_draw(logo)
+            sprite.text_draw(start)
+            sprite.sprite_draw(snd_btn)
         }
     }
-    await :update until cursor_down(keys, :Arrow.Up)
+    await :update until game.cursor_down(keys, :Arrow.Up)
 }
 
 ;; what the other files of the game use of this one

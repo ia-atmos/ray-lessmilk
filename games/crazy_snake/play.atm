@@ -2,72 +2,64 @@
 ;; group `level`, which the effects turn, scale and move; the arrows turn it.
 
 import vector, to
-val lib_engine = import "../../lib/engine.atm"
-val eng = (lib_engine.eng)
-val lib_sprite = import "../../lib/sprite.atm"
-val Sprite, Text, group_angle, group_angle_set = (lib_sprite.Sprite, lib_sprite.Text, lib_sprite.group_angle, lib_sprite.group_angle_set)
-val lib_motion = import "../../lib/motion.atm"
-val Motion = (lib_motion.Motion)
-val lib_scene = import "../../lib/scene.atm"
-val Group2, body2, in_camera, node_add, overlap2, scene_draw, scene_pre, scene_transform, sprite_reset2 = (lib_scene.Group2, lib_scene.body2, lib_scene.in_camera, lib_scene.node_add, lib_scene.overlap2, lib_scene.scene_draw, lib_scene.scene_pre, lib_scene.scene_transform, lib_scene.sprite_reset2)
-val lib_game = import "../../lib/game.atm"
-val Every, Trace, Traced, input_reset, key_down = (lib_game.Every, lib_game.Trace, lib_game.Traced, lib_game.input_reset, lib_game.key_down)
+val eng = import "../../lib/engine.atm"
+val sprite = import "../../lib/sprite.atm"
+val motion = import "../../lib/motion.atm"
+val scene = import "../../lib/scene.atm"
+val game = import "../../lib/game.atm"
 val common = import "common.atm"
-val W, H, A, G = (common.W, common.H, common.A, common.G)
-val screen = common.screen
 
-pin IMG_PLAYER = eng.image(A ++ "images/player.png")
-pin IMG_COIN   = eng.image(A ++ "images/coin.png")
-pin IMG_BG     = eng.image(A ++ "images/bg.png", 350, 350)
-val SND_MUSIC  = eng.music(A ++ "sounds/music.wav")   ;; it loops
-val SND_COIN   = eng.sound(A ++ "sounds/coin.wav")
-val SND_DEATH  = eng.sound(A ++ "sounds/death.wav")
+pin IMG_PLAYER = eng.image(common.A ++ "images/player.png")
+pin IMG_COIN   = eng.image(common.A ++ "images/coin.png")
+pin IMG_BG     = eng.image(common.A ++ "images/bg.png", 350, 350)
+val SND_MUSIC  = eng.music(common.A ++ "sounds/music.wav")   ;; it loops
+val SND_COIN   = eng.sound(common.A ++ "sounds/coin.wav")
+val SND_DEATH  = eng.sound(common.A ++ "sounds/death.wav")
 
 ;; rand(num) of the original
-val rand = eng.rand
 
 ;; the death: the level shrinks to nothing, then End (state.start)
 task Vanish (level) {
-    await Motion(level, &[sx=0, sy=0], 500)
+    await motion.Motion(level, &[sx=0, sy=0], 500)
     eng.stop_music(SND_MUSIC)               ;; onComplete: music.stop()
 }
 
 ;; the effect of 30: three tweens chained
 task Jump (level) {
-    await Motion(level, [x=W/2, y=H/2], 5)
-    await Motion(level, [x=W/2, y=H/2], 4000)
-    await Motion(level, [x=(W/2) - 150, y=(H/2) - 150], 5)
+    await motion.Motion(level, [x=common.W/2, y=common.H/2], 5)
+    await motion.Motion(level, [x=common.W/2, y=common.H/2], 4000)
+    await motion.Motion(level, [x=(common.W/2) - 150, y=(common.H/2) - 150], 5)
 }
 
 task Play () {
-    input_reset()
+    game.input_reset()
 
     ;; the group of the level: the background, the snake, the coin, the score
-    pin level = Group2(W/2, W/2)
-    val bg = node_add(level, Sprite(IMG_BG, 0, 0))
+    pin level = scene.Group2(common.W/2, common.W/2)
+    val bg = scene.node_add(level, sprite.Sprite(IMG_BG, 0, 0))
     set bg.ax, bg.ay = (0.5, 0.5)
-    body2(bg, IMG_BG.fw, IMG_BG.fh)
-    val snake = node_add(level, Group2(0, 0))
+    scene.body2(bg, IMG_BG.fw, IMG_BG.fh)
+    val snake = scene.node_add(level, scene.Group2(0, 0))
     pin snake_array = []                ;; head first
     val func new_square (i, j) {
-        val sq = node_add(snake, Sprite(IMG_PLAYER, 0, 0))
+        val sq = scene.node_add(snake, sprite.Sprite(IMG_PLAYER, 0, 0))
         set sq.ax, sq.ay = (0.5, 0.5)
-        sprite_reset2(sq, i * 20, j * 20)
-        body2(sq, 2, 2, 0, 0)
+        scene.sprite_reset2(sq, i * 20, j * 20)
+        scene.body2(sq, 2, 2, 0, 0)
         set snake_array@+ = sq
     }
     new_square(0, 2)
     new_square(0, 3)
     new_square(0, 4)
-    val coin = node_add(level, Sprite(IMG_COIN, 100, 100))
+    val coin = scene.node_add(level, sprite.Sprite(IMG_COIN, 100, 100))
     set coin.ax, coin.ay = (0.5, 0.5)
-    body2(coin, 1, 1, 0, 0)
-    val score_label = node_add(level, Text(-160, -160, "0", 20))
+    scene.body2(coin, 1, 1, 0, 0)
+    val score_label = scene.node_add(level, sprite.Text(-160, -160, "0", 20))
 
-    if G.sound {
+    if common.G.sound {
         eng.play_music(SND_MUSIC, 0.4)
     }
-    set G.score = 0
+    set common.G.score = 0
     var direction, current = (1, nil)
     var effect = 0
     val max = 175
@@ -75,17 +67,17 @@ task Play () {
     spawn {
         loop on :draw {
             ray.clear(0xFFFFFFFF)
-            scene_draw(level)
+            scene.scene_draw(level)
         }
     }
     spawn {
         loop on :pre {
-            scene_pre(level)
+            scene.scene_pre(level)
         }
     }
     spawn {
         loop on :render {
-            scene_transform(level)
+            scene.scene_transform(level)
         }
     }
 
@@ -123,7 +115,7 @@ task Play () {
         ::alive::
         par :any {
             ;; the timer: game.time.events.loop(200, this.move)
-            await Every(200, \{
+            await game.Every(200, \{
                 if move_snake() {
                     emit @:parent :die
                 }
@@ -132,7 +124,7 @@ task Play () {
             await :die
         }
         ::over::
-        if G.sound {
+        if common.G.sound {
             eng.play(SND_DEATH)
         }
         val v = spawn @tweens Vanish(level)
@@ -143,13 +135,13 @@ task Play () {
     val dead = \{ emit :die }
 
     val func take_coin () {
-        if G.sound {
+        if common.G.sound {
             eng.play(SND_COIN, 0.3)
         }
         var rx, ry = (0, 0)
         loop {
-            set rx = -160 + (rand(17) * 20)
-            set ry = -160 + (rand(17) * 20)
+            set rx = -160 + (eng.rand(17) * 20)
+            set ry = -160 + (eng.rand(17) * 20)
             var taken = false
             loop _, e in snake.kids {
                 if (e.x == rx) && (e.y == ry) {
@@ -158,52 +150,52 @@ task Play () {
             }
             until !taken
         }
-        sprite_reset2(coin, rx, ry)
-        set G.score += 1
-        set score_label.s = to.string(G.score)
+        scene.sprite_reset2(coin, rx, ry)
+        set common.G.score += 1
+        set score_label.s = to.string(common.G.score)
         new_square(0, 10)
         ifs {
-            (G.score > 20) && (G.score < 30) => set bg.frame = (bg.frame + 1) % 6
-            G.score == 30 => set bg.frame = 0
+            (common.G.score > 20) && (common.G.score < 30) => set bg.frame = (bg.frame + 1) % 6
+            common.G.score == 30 => set bg.frame = 0
         }
         set coin.sx, coin.sy = (0, 0)
-        spawn @tweens Motion(coin, &[sx=1, sy=1], 300)
+        spawn @tweens motion.Motion(coin, &[sx=1, sy=1], 300)
     }
 
     ;; [trace]
-    pin trace_q = spawn Traced([ dir=\{ direction }, effect=\{ effect }, dead=\{ death ?? ::over:: },
+    pin trace_q = spawn game.Traced([ dir=\{ direction }, effect=\{ effect }, dead=\{ death ?? ::over:: },
                              snake=snake_array, coin=coin, level=level ])
-    set :out Trace.q = trace_q              ;; Tracer reads it while the screen lasts
+    set :out game.Trace.q = trace_q              ;; Tracer reads it while the screen lasts
     ;; [/trace]
 
     ;; the effects on the level, by score
     val effects = [
-        [5,  \{ spawn @tweens Motion(level, &[angle=30], 5000) }],
-        [10, \{ spawn @tweens Motion(level, &[sx=0.5, sy=0.5], 3000) }],
+        [5,  \{ spawn @tweens motion.Motion(level, &[angle=30], 5000) }],
+        [10, \{ spawn @tweens motion.Motion(level, &[sx=0.5, sy=0.5], 3000) }],
         [15, \{
-            spawn @tweens Motion(level, [x=W/2, y=H/2], 5000)
-            spawn @tweens Motion(level, &[sx=0.3, sy=0.9], 5000)
-            spawn @tweens Motion(level, &[angle=0], 5000)
+            spawn @tweens motion.Motion(level, [x=common.W/2, y=common.H/2], 5000)
+            spawn @tweens motion.Motion(level, &[sx=0.3, sy=0.9], 5000)
+            spawn @tweens motion.Motion(level, &[angle=0], 5000)
         }],
-        [20, \{ spawn @tweens Motion(level, &[sx=1, sy=1], 3000) }],
+        [20, \{ spawn @tweens motion.Motion(level, &[sx=1, sy=1], 3000) }],
         [25, \{
-            spawn @tweens Motion(level, &[sx=0.2, sy=0.2], 5000)
-            spawn @tweens Motion(level, [x=(W/2) + 150, y=(H/2) + 150], 5000)
+            spawn @tweens motion.Motion(level, &[sx=0.2, sy=0.2], 5000)
+            spawn @tweens motion.Motion(level, [x=(common.W/2) + 150, y=(common.H/2) + 150], 5000)
         }],
         [30, \{ spawn @tweens Jump(level) }],
         [35, \{
-            spawn @tweens Motion(level, &[sx=1, sy=1], 5000)
-            spawn @tweens Motion(level, [x=W/2, y=H/2], 5000)
+            spawn @tweens motion.Motion(level, &[sx=1, sy=1], 5000)
+            spawn @tweens motion.Motion(level, [x=common.W/2, y=common.H/2], 5000)
         }],
-        [40, \{ spawn @tweens Motion(level, &[angle=-100], 5000) }],
-        [45, \{ spawn @tweens Motion(level, &[angle=-190], 3000) }],
+        [40, \{ spawn @tweens motion.Motion(level, &[angle=-100], 5000) }],
+        [45, \{ spawn @tweens motion.Motion(level, &[angle=-190], 3000) }],
     ]
 
     par :any {
         await death
     } with {
         loop on :update {
-            overlap2(snake, coin, take_coin)
+            scene.overlap2(snake, coin, take_coin)
             val head = snake_array@0
             if (head.x > max) || (head.x < -max) {
                 dead()
@@ -214,13 +206,13 @@ task Play () {
 
             ;; player_movements
             ifs {
-                key_down(:Arrow.Left) && (current != 3) => set direction = 4
-                key_down(:Arrow.Right) && (current != 4) => set direction = 3
-                key_down(:Arrow.Up) && (current != 2) => set direction = 1
-                key_down(:Arrow.Down) && (current != 1) => set direction = 2
+                game.key_down(:Arrow.Left) && (current != 3) => set direction = 4
+                game.key_down(:Arrow.Right) && (current != 4) => set direction = 3
+                game.key_down(:Arrow.Up) && (current != 2) => set direction = 1
+                game.key_down(:Arrow.Down) && (current != 1) => set direction = 2
             }
 
-            if !in_camera(snake_array@0) {
+            if !scene.in_camera(snake_array@0) {
                 dead()
             }
         }
@@ -229,13 +221,13 @@ task Play () {
         ;; the update above, which takes the coin); from 50 on, the level
         ;; turns in each update
         loop i, e in effects {
-            await :update until G.score == e@0
+            await :update until common.G.score == e@0
             set effect = i + 1
             e@1()
         }
-        await :update until G.score >= 50
+        await :update until common.G.score >= 50
         loop {
-            group_angle_set(level, group_angle(level) - 0.2)
+            sprite.group_angle_set(level, sprite.group_angle(level) - 0.2)
             await :update
         }
     }
@@ -245,7 +237,7 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/12.js
 func trace (p) {
     val f = ray.frame()
-    var r = to.string(f) ++ " " ++ to.string(screen(), true) ++ " " ++ to.string(G.score) ++ " " ++ to.string(G.best_score)
+    var r = to.string(f) ++ " " ++ to.string(common.screen(), true) ++ " " ++ to.string(common.G.score) ++ " " ++ to.string(common.G.best_score)
     if p {
         val a = p.snake
         val h, t, L = (a@0, a@(#a - 1), p.level)
@@ -255,7 +247,7 @@ func trace (p) {
             eng.tostring(t.x) ++ " " ++ eng.tostring(t.y) ++ " " ++ to.string(#a) ++ " " ++
             eng.tostring(p.coin.x) ++ " " ++ eng.tostring(p.coin.y) ++ " " ++
             eng.fixed(L.x, 2) ++ " " ++ eng.fixed(L.y, 2) ++ " " ++
-            eng.fixed(group_angle(L), 2) ++ " " ++
+            eng.fixed(sprite.group_angle(L), 2) ++ " " ++
             eng.fixed(L.sx, 3) ++ " " ++ eng.fixed(L.sy, 3) ++ " " ++
             eng.fixed(h.body.x, 2) ++ " " ++ eng.fixed(h.body.y, 2)
     }

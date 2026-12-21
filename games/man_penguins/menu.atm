@@ -1,37 +1,32 @@
 ;; Menu: the picture, a label that swings; UP starts.
 
-val lib_engine = import "../../lib/engine.atm"
-val eng = (lib_engine.eng)
-val lib_sprite = import "../../lib/sprite.atm"
-val Text, text_draw = (lib_sprite.Text, lib_sprite.text_draw)
-val lib_motion = import "../../lib/motion.atm"
-val Motion = (lib_motion.Motion)
-val lib_game = import "../../lib/game.atm"
-val Cursor, cursor_down = (lib_game.Cursor, lib_game.cursor_down)
+val eng = import "../../lib/engine.atm"
+val sprite = import "../../lib/sprite.atm"
+val motion = import "../../lib/motion.atm"
+val game = import "../../lib/game.atm"
 val common = import "common.atm"
-val W, H, BG, A = (common.W, common.H, common.BG, common.A)
 
-pin IMG_BG = eng.image(A ++ "images/bg.png")
+pin IMG_BG = eng.image(common.A ++ "images/bg.png")
 
 task Menu () {
-    pin keys = Cursor()
-    pin label = Text(W/2, H - 50, "press the UP arrow key to start", 25)
+    pin keys = game.Cursor()
+    pin label = sprite.Text(common.W/2, common.H - 50, "press the UP arrow key to start", 25)
     set label.ax, label.ay = (0.5, 0.5)
     set label.angle = 0
     spawn {
         loop {
-            await Motion(label, &[angle=1], 1000)
-            await Motion(label, &[angle=-2], 1000)
+            await motion.Motion(label, &[angle=1], 1000)
+            await motion.Motion(label, &[angle=-2], 1000)
         }
     }
     spawn {
         loop on :draw {
-            ray.clear(BG)
+            ray.clear(common.BG)
             eng.draw(IMG_BG, 0, 0, 0)
-            text_draw(label)
+            sprite.text_draw(label)
         }
     }
-    await :update until cursor_down(keys, :Arrow.Up)
+    await :update until game.cursor_down(keys, :Arrow.Up)
 }
 
 ;; what the other files of the game use of this one

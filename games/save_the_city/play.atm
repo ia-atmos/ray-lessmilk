@@ -1,28 +1,21 @@
 ;; Play: the sentences, the bomb, and the end of the city.
 
 import string, to
-val lib_engine = import "../../lib/engine.atm"
-val FONT_MONO, eng = (lib_engine.FONT_MONO, lib_engine.eng)
-val lib_world = import "../../lib/world.atm"
-val Physics = (lib_world.Physics)
-val lib_sprite = import "../../lib/sprite.atm"
-val Sprite, Text, sprite_draw, text_draw = (lib_sprite.Sprite, lib_sprite.Text, lib_sprite.sprite_draw, lib_sprite.text_draw)
-val lib_motion = import "../../lib/motion.atm"
-val Motion = (lib_motion.Motion)
-val lib_physics = import "../../lib/physics.atm"
-val Body, Physics_screen, body_remove, sprite_bounds = (lib_physics.Body, lib_physics.Physics_screen, lib_physics.body_remove, lib_physics.sprite_bounds)
-val lib_game = import "../../lib/game.atm"
-val Trace, Traced, input_reset, key_down = (lib_game.Trace, lib_game.Traced, lib_game.input_reset, lib_game.key_down)
+val eng = import "../../lib/engine.atm"
+val world = import "../../lib/world.atm"
+val sprite = import "../../lib/sprite.atm"
+val motion = import "../../lib/motion.atm"
+val physics = import "../../lib/physics.atm"
+val game = import "../../lib/game.atm"
 val common = import "common.atm"
-val W, H, BG, A, Save = (common.W, common.H, common.BG, common.A, common.Save)
 
-pin IMG_BOMB      = eng.image(A ++ "images/bomb.png")
-pin IMG_CITY      = eng.image(A ++ "images/city.png", 400, 48)
-pin IMG_EXPLOSION = eng.image(A ++ "images/explosion.png")
-pin IMG_RESTART   = eng.image(A ++ "images/restart.png")
-val SND_FIRE = eng.sound(A ++ "sounds/fire.wav")
-val SND_EXP  = eng.sound(A ++ "sounds/exp.wav")
-val SND_HIT  = eng.sound(A ++ "sounds/hit.wav")
+pin IMG_BOMB      = eng.image(common.A ++ "images/bomb.png")
+pin IMG_CITY      = eng.image(common.A ++ "images/city.png", 400, 48)
+pin IMG_EXPLOSION = eng.image(common.A ++ "images/explosion.png")
+pin IMG_RESTART   = eng.image(common.A ++ "images/restart.png")
+val SND_FIRE = eng.sound(common.A ++ "sounds/fire.wav")
+val SND_EXP  = eng.sound(common.A ++ "sounds/exp.wav")
+val SND_HIT  = eng.sound(common.A ++ "sounds/hit.wav")
 
 pin SENTENCES = [
     "type this sentence to start",
@@ -47,11 +40,11 @@ pin SENTENCES = [
 ;; it reaches it (or leaves the top of the screen)
 task Letter (t, i, bomb) {
     set pub.text = t
-    spawn Motion(t, &[alpha=1], 200, nil, i * 20)
+    spawn motion.Motion(t, &[alpha=1], 200, nil, i * 20)
     await :fire until it.i == i
     eng.play(SND_FIRE, 0.2)
-    spawn Motion(t, [y=bomb.y - 20, x=W/2], (H - bomb.y) * 3)
-    await :update until (((t.y + 20) < 0) || ((t.alpha > 0) && ((t.y + 20) < Save.bomb_bottom)))
+    spawn motion.Motion(t, [y=bomb.y - 20, x=common.W/2], (common.H - bomb.y) * 3)
+    await :update until (((t.y + 20) < 0) || ((t.alpha > 0) && ((t.y + 20) < common.Save.bomb_bottom)))
     if (t.y + 20) >= 0 {
         ;; it reached the bomb, which goes up
         eng.play(SND_HIT, 0.2)
@@ -66,46 +59,46 @@ task Shake (g) {
     loop _, d in [ [-m, t], [m*2, t*2], [-m, t],
                    [-m, t], [m*2, t*2], [-m, t],
                    [-m/2, t], [m, t*2], [-m/2, t] ] {
-        await Motion(g, [y=(if d@0 >= 0 => "+" => "") ++ to.string(d@0)], d@1)
+        await motion.Motion(g, [y=(if d@0 >= 0 => "+" => "") ++ to.string(d@0)], d@1)
     }
 }
 
 task Play () {
-    pin phys = spawn Physics_screen()         ;; the bodies of the screen (Physics)
-    set :out Physics.scr = phys
-    input_reset()
-    pin city = Sprite(IMG_CITY, W/2, H - 55)
+    pin phys = spawn physics.Physics_screen()         ;; the bodies of the screen (Physics)
+    set :out world.Physics.scr = phys
+    game.input_reset()
+    pin city = sprite.Sprite(IMG_CITY, common.W/2, common.H - 55)
     set city.ax, city.ay = (0.5, 1)
-    val body = Body(do {
-        val sp = Sprite(IMG_BOMB, W/2, -40)
+    val body = physics.Body(do {
+        val sp = sprite.Sprite(IMG_BOMB, common.W/2, -40)
         set sp.ax, sp.ay = (0.5, 0.5)
         sp
     }, :bomb)
     val bomb = body.spr
-    pin tuto = Text(W/2, (H/2) - 80, "use your keyboad\nto type the sentence below", 25, 0.5, FONT_MONO)
+    pin tuto = sprite.Text(common.W/2, (common.H/2) - 80, "use your keyboad\nto type the sentence below", 25, 0.5, eng.FONT_MONO)
     set tuto.ax, tuto.ay = (0.5, 0.5)
 
     pin letters = tasks()
     pin tweens = tasks()
-    set Save.level, Save.i, Save.score, Save.dead = (0, 0, 0, false)
+    set common.Save.level, common.Save.i, common.Save.score, common.Save.dead = (0, 0, 0, false)
     ;; [trace]
-    pin trace_q = spawn Traced([ bomb=bomb, body=body, tuto=tuto, city=city, letters=letters ])
-    set :out Trace.q = trace_q              ;; Tracer reads it while the screen lasts
+    pin trace_q = spawn game.Traced([ bomb=bomb, body=body, tuto=tuto, city=city, letters=letters ])
+    set :out game.Trace.q = trace_q              ;; Tracer reads it while the screen lasts
     ;; [/trace]
 
     ;; a letter reached the bomb: it goes up (a tween of Play, which goes on
     ;; after the letter)
     spawn {
         loop on :hit {
-            spawn @tweens Motion(bomb, &[y="-20"], 50)
+            spawn @tweens motion.Motion(bomb, &[y="-20"], 50)
         }
     }
 
     ;; the bottom of the bomb as drawn (bomb.bottomLeft.y), in preUpdate
     spawn {
         loop on :pre {
-            val _, _, _, b = sprite_bounds(bomb)
-            set Save.bomb_bottom = b
+            val _, _, _, b = physics.sprite_bounds(bomb)
+            set common.Save.bomb_bottom = b
         }
     }
 
@@ -114,31 +107,31 @@ task Play () {
     do {
         spawn {
             loop on :draw {
-                ray.clear(BG)
-                sprite_draw(city)
-                sprite_draw(bomb)
+                ray.clear(common.BG)
+                sprite.sprite_draw(city)
+                sprite.sprite_draw(bomb)
                 loop l in letters {
-                    text_draw(l.text)
+                    sprite.text_draw(l.text)
                 }
-                text_draw(tuto)
+                sprite.text_draw(tuto)
             }
         }
 
         ;; draw_sentence: the letters of the next sentence
         var s = nil
         val func draw_sentence () {
-            set s = SENTENCES@(Save.level)
+            set s = SENTENCES@(common.Save.level)
             loop i in #s {
                 if s@i != ' ' {
                     val c = to.stringf("%c", s@i)
-                    val offset = ((W - (#s * 13)) / 2) + (i * 13)
-                    val t = Text(offset, H - 40, c, 20, 0, FONT_MONO)
+                    val offset = ((common.W - (#s * 13)) / 2) + (i * 13)
+                    val t = sprite.Text(offset, common.H - 40, c, 20, 0, eng.FONT_MONO)
                     set t.alpha = 0
                     spawn @letters Letter(t, i, bomb)
                 }
             }
-            set Save.level += 1
-            if Save.level == 2 {
+            set common.Save.level += 1
+            if common.Save.level == 2 {
                 set body.vy = 90
             }
         }
@@ -148,21 +141,21 @@ task Play () {
         ;; city: what comes before the key (pre), whether the key of the letter
         ;; is down, and what comes after it (post), which tells the end
         val func pre () {
-            if (Save.level == 1) && (Save.i == 1) {
-                spawn @tweens Motion(tuto, &[alpha=0], 500)
+            if (common.Save.level == 1) && (common.Save.i == 1) {
+                spawn @tweens motion.Motion(tuto, &[alpha=0], 500)
             }
-            if (Save.i < #s) && (s@(Save.i) == ' ') {
-                set Save.i += 1
+            if (common.Save.i < #s) && (s@(common.Save.i) == ' ') {
+                set common.Save.i += 1
             }
-            val k = if Save.i < #s => s@(Save.i) => nil     ;; isDown(charCode - 32): the key of the char
-            k && key_down(k)
+            val k = if common.Save.i < #s => s@(common.Save.i) => nil     ;; isDown(charCode - 32): the key of the char
+            k && game.key_down(k)
         }
         val func post () {
-            if Save.i == #s {
-                set Save.i = 0
+            if common.Save.i == #s {
+                set common.Save.i = 0
                 draw_sentence()
             }
-            bomb.y > (H - 115)
+            bomb.y > (common.H - 115)
         }
         ;; keyReset of the original: a key fires one letter, and must be up
         ;; before it fires another, so the update runs in two phases in turn
@@ -171,9 +164,9 @@ task Play () {
             until loop on :update {
                 val down = pre()
                 if down {
-                    emit @letters :fire [i=Save.i]
-                    set Save.i += 1
-                    set Save.score += 5
+                    emit @letters :fire [i=common.Save.i]
+                    set common.Save.i += 1
+                    set common.Save.score += 5
                 }
                 val end = post()
                 if end || down {
@@ -193,21 +186,21 @@ task Play () {
 
     ;; end: the city is gone
     eng.play(SND_EXP, 0.3)
-    set Save.dead = true
-    body_remove(body)
+    set common.Save.dead = true
+    physics.body_remove(body)
     abort letters           ;; the pool lives in Play, where the trace reads it
-    pin exp = Sprite(IMG_EXPLOSION, W/2, H - 55)
+    pin exp = sprite.Sprite(IMG_EXPLOSION, common.W/2, common.H - 55)
     set exp.ax, exp.ay = (0.5, 1)
     set exp.sx, exp.sy = (0.3, 0.3)
     pin grp = [ y=0 ]                       ;; the group of the city and the explosion
     ;; drawn from now on: the tuto, then the explosion and the city, shaken
     ;; with the group
     val func draw_end () {
-        ray.clear(BG)
-        text_draw(tuto)
+        ray.clear(common.BG)
+        sprite.text_draw(tuto)
         set exp.oy, city.oy = (grp.y, grp.y)
-        sprite_draw(exp)
-        sprite_draw(city)
+        sprite.sprite_draw(exp)
+        sprite.sprite_draw(city)
     }
     do {
         spawn {
@@ -215,28 +208,28 @@ task Play () {
                 draw_end()
             }
         }
-        spawn @tweens Motion(exp, &[alpha=0], 2000, nil, 1500)
+        spawn @tweens motion.Motion(exp, &[alpha=0], 2000, nil, 1500)
         spawn @tweens Shake(grp)
-        await Motion(exp, &[sx=1, sy=1], 500)
+        await motion.Motion(exp, &[sx=1, sy=1], 500)
     }
 
     ;; annimation_ended: the text and the button, drawn over the rest
     set city.frame = 1
-    pin gone = Text(W/2, 100, "the city is gone. you saved " ++ to.string(Save.score) ++ " lives", 18, 0, FONT_MONO)
+    pin gone = sprite.Text(common.W/2, 100, "the city is gone. you saved " ++ to.string(common.Save.score) ++ " lives", 18, 0, eng.FONT_MONO)
     set gone.ax, gone.ay = (0.5, 0)
     set gone.alpha = 0
-    pin button = Sprite(IMG_RESTART, W/2, 200)
+    pin button = sprite.Sprite(IMG_RESTART, common.W/2, 200)
     set button.ax, button.ay = (0.5, 0.5)
     set button.alpha = 0
     spawn {
         loop on :draw {
             draw_end()
-            text_draw(gone)
-            sprite_draw(button)
+            sprite.text_draw(gone)
+            sprite.sprite_draw(button)
         }
     }
-    spawn @tweens Motion(gone, &[alpha=1], 1000, nil, 1000)
-    spawn @tweens Motion(button, &[alpha=1], 1000, nil, 2000)
+    spawn @tweens motion.Motion(gone, &[alpha=1], 1000, nil, 1000)
+    spawn @tweens motion.Motion(button, &[alpha=1], 1000, nil, 2000)
 
     ;; the button: pressed and released over it
     loop {
@@ -260,9 +253,9 @@ func trace (q) {
     if !q {
         return to.string(f) ++ " Play"
     }
-    to.string(f) ++ " Play " ++ to.string(Save.level) ++ " " ++ to.string(Save.i) ++ " " ++
-        to.string(Save.score) ++ " " ++ eng.fixed(q.bomb.y, 2) ++ " " ++
-        eng.fixed(q.body.vy, 2) ++ " " ++ (if Save.dead => "1" => "0") ++ " " ++
+    to.string(f) ++ " Play " ++ to.string(common.Save.level) ++ " " ++ to.string(common.Save.i) ++ " " ++
+        to.string(common.Save.score) ++ " " ++ eng.fixed(q.bomb.y, 2) ++ " " ++
+        eng.fixed(q.body.vy, 2) ++ " " ++ (if common.Save.dead => "1" => "0") ++ " " ++
         to.string(#q.letters) ++ " " ++ eng.fixed(q.tuto.alpha, 3) ++ " " ++
         to.string(q.city.frame)
 }

@@ -6,31 +6,28 @@
 ;; and forth, and three hearts end the game. The map is assets/11/levels/
 ;; map.json, as Atmos data (map.atm, tools/map11.py).
 
-val lib_game = import "../../lib/game.atm"
-val Game, Tracer = (lib_game.Game, lib_game.Tracer)
+val game = import "../../lib/game.atm"
 val common = import "common.atm"
-val W, H, G = (common.W, common.H, common.G)
 
-ray.window [title="The Three Hearts", width=W, height=H]
+ray.window [title="The Three Hearts", width=common.W, height=common.H]
 
 val map_ = import "map.atm"
 val menu_ = import "menu.atm"
 val play_ = import "play.atm"
-val Menu, Play, trace = (menu_.Menu, play_.Play, play_.trace)
 
-spawn Game(W, H, 2)
+spawn game.Game(common.W, common.H, 2)
 
 ;; [trace]
-spawn Tracer(trace)
+spawn game.Tracer(play_.trace)
 
 ;; the screens, each at its label (the trace reads where it is,
 ;; doc/screens-labels.md)
 task Screens () {
     ::menu::
-    await Menu()
+    await menu_.Menu()
     ::play::
-    await Play()
+    await play_.Play()
 }
 pin screens = spawn Screens()
-set :out G.screens = screens
+set :out common.G.screens = screens
 await screens

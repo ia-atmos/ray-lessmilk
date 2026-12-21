@@ -1,49 +1,42 @@
 ;; End: the score and the best score; UP starts again, after 500 ms.
 
 import to
-val lib_engine = import "../../lib/engine.atm"
-val eng = (lib_engine.eng)
-val lib_sprite = import "../../lib/sprite.atm"
-val Text, text_draw = (lib_sprite.Text, lib_sprite.text_draw)
-val lib_motion = import "../../lib/motion.atm"
-val Ease, Motion = (lib_motion.Ease, lib_motion.Motion)
-val lib_game = import "../../lib/game.atm"
-val input_reset, key_down = (lib_game.input_reset, lib_game.key_down)
+val eng = import "../../lib/engine.atm"
+val sprite = import "../../lib/sprite.atm"
+val motion = import "../../lib/motion.atm"
+val game = import "../../lib/game.atm"
 val common = import "common.atm"
-val W, H, G = (common.W, common.H, common.G)
 val menu_ = import "menu.atm"
-val Swing = (menu_.Swing)
 val play_ = import "play.atm"
-val SND_DEATH = (play_.SND_DEATH)
 
 task End () {
-    input_reset()
-    if G.score > G.best_score {
-        set G.best_score = G.score
+    game.input_reset()
+    if common.G.score > common.G.best_score {
+        set common.G.best_score = common.G.score
     }
-    pin l1 = Text(W/2, (H/2) - 100, "You Died", 60, 0.5)
-    pin l2 = Text(W/2, H - 220, "score: " ++ to.string(G.score) ++ "\nbest score: " ++ to.string(G.best_score), 25, 0.5)
-    pin l3 = Text(W/2, H - 120, "press up arrow key to restart", 25, 0.5)
+    pin l1 = sprite.Text(common.W/2, (common.H/2) - 100, "You Died", 60, 0.5)
+    pin l2 = sprite.Text(common.W/2, common.H - 220, "score: " ++ to.string(common.G.score) ++ "\nbest score: " ++ to.string(common.G.best_score), 25, 0.5)
+    pin l3 = sprite.Text(common.W/2, common.H - 120, "press up arrow key to restart", 25, 0.5)
     loop _, t in [l1, l2, l3] {
         set t.ax, t.ay = (0.5, 0.5)
     }
     set l1.sx, l1.sy = (0, 0)
-    spawn Motion(l1, &[sx=1, sy=1], 1000, Ease.bounce_out)
+    spawn motion.Motion(l1, &[sx=1, sy=1], 1000, motion.Ease.bounce_out)
     set l2.alpha, l3.alpha = (0, 0)
-    spawn Motion(l2, &[alpha=1], 500, nil, 500)
-    spawn Motion(l3, &[alpha=1], 500, nil, 500)
-    spawn Swing(l3, H - 100, H - 75)
+    spawn motion.Motion(l2, &[alpha=1], 500, nil, 500)
+    spawn motion.Motion(l3, &[alpha=1], 500, nil, 500)
+    spawn menu_.Swing(l3, common.H - 100, common.H - 75)
     spawn {
         loop on :draw {
             ray.clear(0x000000FF)
-            text_draw(l1)
-            text_draw(l2)
-            text_draw(l3)
+            sprite.text_draw(l1)
+            sprite.text_draw(l2)
+            sprite.text_draw(l3)
         }
     }
     val time = eng.now() + 500
-    await :update until (key_down(:Arrow.Up) && (time < eng.now()))
-    eng.stop(SND_DEATH)             ;; dead_s.stop()
+    await :update until (game.key_down(:Arrow.Up) && (time < eng.now()))
+    eng.stop(play_.SND_DEATH)             ;; dead_s.stop()
     await :state                    ;; state.start(:Play), in the next frame
 }
 

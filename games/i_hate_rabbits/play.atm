@@ -1,33 +1,23 @@
 ;; Play: the bad one turns around the circle; a level of rabbits each turn.
 
 import math, to
-val lib_engine = import "../../lib/engine.atm"
-val eng = (lib_engine.eng)
-val lib_world = import "../../lib/world.atm"
-val Physics = (lib_world.Physics)
-val lib_sprite = import "../../lib/sprite.atm"
-val Sprite, Text, angle_get, angle_set, sprite_add, sprite_draw, sprite_play, sprite_update, text_draw = (lib_sprite.Sprite, lib_sprite.Text, lib_sprite.angle_get, lib_sprite.angle_set, lib_sprite.sprite_add, lib_sprite.sprite_draw, lib_sprite.sprite_play, lib_sprite.sprite_update, lib_sprite.text_draw)
-val lib_motion = import "../../lib/motion.atm"
-val Motion = (lib_motion.Motion)
-val lib_physics = import "../../lib/physics.atm"
-val Body, Physics_screen, body_remove, overlap_list, sprite_kill, sprite_reset = (lib_physics.Body, lib_physics.Physics_screen, lib_physics.body_remove, lib_physics.overlap_list, lib_physics.sprite_kill, lib_physics.sprite_reset)
-val lib_game = import "../../lib/game.atm"
-val Trace, Traced = (lib_game.Trace, lib_game.Traced)
+val eng = import "../../lib/engine.atm"
+val world = import "../../lib/world.atm"
+val sprite = import "../../lib/sprite.atm"
+val motion = import "../../lib/motion.atm"
+val physics = import "../../lib/physics.atm"
+val game = import "../../lib/game.atm"
 val common = import "common.atm"
-val W, H, BG, A, G = (common.W, common.H, common.BG, common.A, common.G)
-val screen = common.screen
 val level_ = import "level.atm"
-val MAP = (level_.MAP)
 val menu_ = import "menu.atm"
-val IMG_BAD, IMG_CIRCLE = (menu_.IMG_BAD, menu_.IMG_CIRCLE)
 
-pin IMG_RABBIT = eng.image(A ++ "images/rabbit2.png")
-val SND_MUSIC = eng.sound(A ++ "sounds/music.wav")
-val SND_HAHO  = eng.sound(A ++ "sounds/haho.mp3")
+pin IMG_RABBIT = eng.image(common.A ++ "images/rabbit2.png")
+val SND_MUSIC = eng.sound(common.A ++ "sounds/music.wav")
+val SND_HAHO  = eng.sound(common.A ++ "sounds/haho.mp3")
 pin SND_VOWELS = [
-    eng.sound(A ++ "sounds/a.mp3"), eng.sound(A ++ "sounds/e.mp3"),
-    eng.sound(A ++ "sounds/i.mp3"), eng.sound(A ++ "sounds/o.mp3"),
-    eng.sound(A ++ "sounds/u.mp3"),
+    eng.sound(common.A ++ "sounds/a.mp3"), eng.sound(common.A ++ "sounds/e.mp3"),
+    eng.sound(common.A ++ "sounds/i.mp3"), eng.sound(common.A ++ "sounds/o.mp3"),
+    eng.sound(common.A ++ "sounds/u.mp3"),
 ]
 
 ;; a rabbit: it comes to the circle (its tween running until it is there),
@@ -35,23 +25,23 @@ pin SND_VOWELS = [
 ;; lives until it dies (the bad one hits it, or it has faded). Its tweens are
 ;; in its own pool, so they end with it. Its fields: the sprite, and the pool.
 task Rabbit (angle, i, cw) {
-    val b = Body(Sprite(IMG_RABBIT, 0, 0), :rabbit)
+    val b = physics.Body(sprite.Sprite(IMG_RABBIT, 0, 0), :rabbit)
     val r = b.spr
     pin tw = tasks()
     set pub.s = r
     set :out pub.tw = tw               ;; the task refers to the pool of the rabbit
     defer {
-        body_remove(b)
+        physics.body_remove(b)
     }
     set r.rot = angle + (math.pi / 2)
-    sprite_reset(r, b, (W/2) + ((cw + 100) * math.cos(angle)), (H/2) + ((cw + 100) * math.sin(angle)))
+    physics.sprite_reset(r, b, (common.W/2) + ((cw + 100) * math.cos(angle)), (common.H/2) + ((cw + 100) * math.sin(angle)))
     set r.ax, r.ay = (0.5, 1)
     ;; SPACE (:space) goes to the rabbits in the order of the pool, and the
     ;; first that is in the circle and has not jumped takes it; one that is
     ;; still coming takes it too, and nothing happens
     watching :update while r.alive {
-        val enter = spawn @tw Motion(r, [x=(W/2) + (((cw / 2) - 2) * math.cos(angle)),
-                                         y=(H/2) + (((cw / 2) - 2) * math.sin(angle))], 300)
+        val enter = spawn @tw motion.Motion(r, [x=(common.W/2) + (((cw / 2) - 2) * math.cos(angle)),
+                                         y=(common.H/2) + (((cw / 2) - 2) * math.sin(angle))], 300)
         par :any {
             await enter
         } with {
@@ -63,8 +53,8 @@ task Rabbit (angle, i, cw) {
         set k.taken = true
         eng.play(SND_VOWELS@(eng.rand(5)), 0.3)
         val d = (cw / 2) + 90
-        val jx = (W/2) + (d * math.cos(r.rot - (math.pi / 2)))
-        val jy = (H/2) + (d * math.sin(r.rot - (math.pi / 2)))
+        val jx = (common.W/2) + (d * math.cos(r.rot - (math.pi / 2)))
+        val jy = (common.H/2) + (d * math.sin(r.rot - (math.pi / 2)))
         spawn @tw Jump(r, jx, jy, r.x, r.y)
         await false
     }
@@ -72,59 +62,59 @@ task Rabbit (angle, i, cw) {
 
 ;; a rabbit jumps over the bad one and comes back: two tweens, chained
 task Jump (r, x, y, bx, by) {
-    await Motion(r, [x=x, y=y], 400)
-    await Motion(r, [x=bx, y=by], 600)
+    await motion.Motion(r, [x=x, y=y], 400)
+    await motion.Motion(r, [x=bx, y=by], 600)
 }
 
 ;; a rabbit of the last level fades, and then dies
 task Fade (r) {
-    await Motion(r, &[alpha=0], 300)
-    sprite_kill(r)
+    await motion.Motion(r, &[alpha=0], 300)
+    physics.sprite_kill(r)
 }
 
 task Play () {
-    pin phys = spawn Physics_screen()         ;; the bodies of the screen (Physics)
-    set :out Physics.scr = phys
+    pin phys = spawn physics.Physics_screen()         ;; the bodies of the screen (Physics)
+    set :out world.Physics.scr = phys
     pin rabbits = tasks(30)
-    val bbody = Body(do {
-        val sp = Sprite(IMG_BAD, W/2, H/2)
+    val bbody = physics.Body(do {
+        val sp = sprite.Sprite(menu_.IMG_BAD, common.W/2, common.H/2)
         set sp.ax, sp.ay = (0.5, 1)
-        sprite_add(sp, :walk, &[0, 1], 5, true)
-        sprite_play(sp, :walk)
+        sprite.sprite_add(sp, :walk, &[0, 1], 5, true)
+        sprite.sprite_play(sp, :walk)
         sp
     }, :bad)
     val bad = bbody.spr
-    pin circle = Sprite(IMG_CIRCLE, W/2, H/2)
+    pin circle = sprite.Sprite(menu_.IMG_CIRCLE, common.W/2, common.H/2)
     set circle.ax, circle.ay = (0.5, 0.5)
-    pin start = Text((W/2) + 0.5, 30, "try to save the rabbits by pressing space", 20, 0.5)
+    pin start = sprite.Text((common.W/2) + 0.5, 30, "try to save the rabbits by pressing space", 20, 0.5)
     set start.ax, start.ay = (0.5, 0.5)
-    pin world = Text(W/2, H/2, "10", 80, 0.5)
-    set world.ax, world.ay = (0.5, 0.5)
-    set G.score, G.level = (65, 0)
+    pin level_text = sprite.Text(common.W/2, common.H/2, "10", 80, 0.5)
+    set level_text.ax, level_text.ay = (0.5, 0.5)
+    set common.G.score, common.G.level = (65, 0)
     eng.play(SND_MUSIC, 0.4)
     pin tweens = tasks()
-    val cw = IMG_CIRCLE.fw          ;; circle.width
+    val cw = menu_.IMG_CIRCLE.fw          ;; circle.width
 
     ;; [trace]
-    pin trace_q = spawn Traced([ bad=bad, rabbits=rabbits ])
-    set :out Trace.q = trace_q              ;; Tracer reads it while the screen lasts
+    pin trace_q = spawn game.Traced([ bad=bad, rabbits=rabbits ])
+    set :out game.Trace.q = trace_q              ;; Tracer reads it while the screen lasts
     ;; [/trace]
 
     spawn {
         loop on :draw {
-            ray.clear(BG)
+            ray.clear(common.BG)
             loop t in rabbits {
-                sprite_draw(t.s)
+                sprite.sprite_draw(t.s)
             }
-            sprite_draw(bad)
-            sprite_draw(circle)
-            text_draw(start)
-            text_draw(world)
+            sprite.sprite_draw(bad)
+            sprite.sprite_draw(circle)
+            sprite.text_draw(start)
+            sprite.text_draw(level_text)
         }
     }
     spawn {
         loop on :pre {
-            sprite_update(bad)
+            sprite.sprite_update(bad)
         }
     }
 
@@ -135,19 +125,19 @@ task Play () {
                 spawn @(t.tw) Fade(t.s)
             }
         }
-        set world.s = to.string(9 - G.level)
-        if G.level == 9 {
+        set level_text.s = to.string(9 - common.G.level)
+        if common.G.level == 9 {
             return :end
         }
-        if G.level == 1 {
-            spawn @tweens Motion(start, &[alpha=0], 500)
+        if common.G.level == 1 {
+            spawn @tweens motion.Motion(start, &[alpha=0], 500)
         }
-        loop i, k in MAP@(G.level) {
+        loop i, k in level_.MAP@(common.G.level) {
             if k != 0 {
                 spawn @rabbits Rabbit(i * (math.pi / 10), i, cw)
             }
         }
-        set G.level += 1
+        set common.G.level += 1
         nil
     }
 
@@ -163,24 +153,24 @@ task Play () {
     ;; the update, in the order of the original: the overlaps, the test
     ;; of the level, the turn of the bad one
     val func overlaps () {
-        loop _, b in overlap_list(bbody, :rabbit) {
-            sprite_kill(b.spr)
-            set G.score -= 1
+        loop _, b in physics.overlap_list(bbody, :rabbit) {
+            physics.sprite_kill(b.spr)
+            set common.G.score -= 1
             eng.play(SND_HAHO, 0.5)
         }
     }
     val func turn () {
-        angle_set(bad, angle_get(bad) + 1.2)
-        val x = (W/2) + (((cw / 2) - 4) * math.cos(bad.rot - (math.pi / 2)))
-        val y = (H/2) + (((cw / 2) - 4) * math.sin(bad.rot - (math.pi / 2)))
-        sprite_reset(bad, bbody, x, y)
+        sprite.angle_set(bad, sprite.angle_get(bad) + 1.2)
+        val x = (common.W/2) + (((cw / 2) - 4) * math.cos(bad.rot - (math.pi / 2)))
+        val y = (common.H/2) + (((cw / 2) - 4) * math.sin(bad.rot - (math.pi / 2)))
+        physics.sprite_reset(bad, bbody, x, y)
     }
     ;; change_level of the original: a new level once per turn, when the bad
     ;; one is at the top of the circle, then not again until it passes it
     loop {
         val last = loop on :update {
             overlaps()
-            val a = angle_get(bad)
+            val a = sprite.angle_get(bad)
             val top = (a >= -2) && (a <= 2)
             if top && (draw_level() == :end) {
                 break true
@@ -193,7 +183,7 @@ task Play () {
         until last
         loop on :update {
             overlaps()
-            val a = angle_get(bad)
+            val a = sprite.angle_get(bad)
             turn()
             until a > 2
         }
@@ -204,9 +194,9 @@ task Play () {
 ;; the line of the trace: as tools/original/trace/9.js
 func trace (p) {
     val f = ray.frame()
-    var r = to.string(f) ++ " " ++ to.string(screen(), true) ++ " " ++ to.string(G.score) ++ " " ++
-            to.string(G.level) ++ " " ++ to.string(G.best_score)
-    if screen() == :Play {
+    var r = to.string(f) ++ " " ++ to.string(common.screen(), true) ++ " " ++ to.string(common.G.score) ++ " " ++
+            to.string(common.G.level) ++ " " ++ to.string(common.G.best_score)
+    if common.screen() == :Play {
         var n, sx, sy, sa = (0, 0, 0, 0)
         loop t in p.rabbits {
             val x = t.s
@@ -217,7 +207,7 @@ func trace (p) {
                 set sa += x.alpha
             }
         }
-        set r = r ++ " " ++ eng.fixed(angle_get(p.bad), 2) ++ " " ++ to.string(n) ++ " " ++
+        set r = r ++ " " ++ eng.fixed(sprite.angle_get(p.bad), 2) ++ " " ++ to.string(n) ++ " " ++
                 eng.fixed(sx, 2) ++ " " ++ eng.fixed(sy, 2) ++ " " ++ eng.fixed(sa, 3)
     }
     r

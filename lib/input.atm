@@ -15,24 +15,22 @@
 ;; transform drawn in the last frame (getLocalUnmodifiedPosition).
 
 import vector
-val lib_world = import "world.atm"
-val Physics = (lib_world.Physics)
-val lib_physics = import "physics.atm"
-val phs, sprite_local = (lib_physics.phs, lib_physics.sprite_local)
+val world = import "world.atm"
+val physics = import "physics.atm"
 
 func input_enable (s) {
     set s.input = [ down = false ]
-    set Physics.scr.inputs@+ = s
+    set world.Physics.scr.inputs@+ = s
 }
 
 ;; the sprite of an event of input: a global event cannot carry what a
 ;; screen owns, so it carries the index of the sprite in the list of the screen
 func input_of (e) {
-    Physics.scr.inputs@(e.i)
+    world.Physics.scr.inputs@(e.i)
 }
 
 func input_disable_all () {
-    vector.clear(Physics.scr.inputs)
+    vector.clear(world.Physics.scr.inputs)
 }
 
 ;; InputHandler.checkPointerOver
@@ -40,7 +38,7 @@ func input_over (s, px, py) {
     if s.visible == false {
         return false
     }
-    val lx, ly = sprite_local(s, px, py)
+    val lx, ly = physics.sprite_local(s, px, py)
     (lx >= 0) && (lx <= s.img.fw) && (ly >= 0) && (ly <= s.img.fh)
 }
 
@@ -49,7 +47,7 @@ task Input_run () {
         loop e on :mouse.button.dn &[button=0] {
             ;; Pointer.move: the sprite on top under the pointer
             var top, ti, prio, ord = (nil, nil, -1, -1)
-            loop i, s in phs().inputs {
+            loop i, s in physics.phs().inputs {
                 if ((0 > prio) || ((s.render_order || -1) > ord)) && input_over(s, e.x, e.y) {
                     set top, ti, prio, ord = (s, i, 0, s.render_order || -1)
                 }
@@ -63,7 +61,7 @@ task Input_run () {
     }
     loop e on :mouse.button.up &[button=0] {
         ;; Pointer.stop: _releasedHandler of every sprite
-        loop i, s in phs().inputs {
+        loop i, s in physics.phs().inputs {
             if s.input.down {
                 set s.input.down = false
                 if input_over(s, e.x, e.y) {

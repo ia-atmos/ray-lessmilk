@@ -18,10 +18,8 @@
 ;; of SAT, which some calls do not clear
 
 import math, string, vector
-val lib_world = import "world.atm"
-val Camera, Physics = (lib_world.Camera, lib_world.Physics)
-val lib_physics = import "physics.atm"
-val overlap, qt_insert, qt_node, qt_retrieve = (lib_physics.overlap, lib_physics.qt_insert, lib_physics.qt_node, lib_physics.qt_retrieve)
+val world = import "world.atm"
+val physics = import "physics.atm"
 
 val Arcade6 = [
     gx = 0, gy = 0,
@@ -313,7 +311,7 @@ func body6_integrate (b) {
     }
     if ((gx < 0) && k.left) || ((gx > 0) && k.right) { set gx = 0 }
     if ((gy < 0) && k.up) || ((gy > 0) && k.down) { set gy = 0 }
-    val dt = Physics.dt
+    val dt = world.Physics.dt
     val tx, ty = (gx * dt, gy * dt)         ;; (acceleration + gravity) * dt
     val dx = dt * (b.vx + (tx / 2))
     val dy = dt * (b.vy + (ty / 2))
@@ -350,7 +348,7 @@ func body6_pre (b, px, py) {
         set b.prex, b.prey = (p.x, p.y)
     } else {
         if s.exists != false {
-            set s.wx, s.wy = (Camera.x + s.dx, Camera.y + s.dy)
+            set s.wx, s.wy = (world.Camera.x + s.dx, world.Camera.y + s.dy)
             set p.x = s.wx - (s.ax * sprite_w6(s))
             set p.y = s.wy - (s.ay * sprite_h6(s))
             set b.prex, b.prey = (p.x, p.y)
@@ -414,16 +412,16 @@ func body6_reset (b, x, y) {
 ;; that it gives, in its order: their boxes meet (edges included), and SAT
 ;; says they overlap; f(other)
 func overlap6 (a, pool, f) {
-    pin q = qt_node(Physics.x, Physics.y, Physics.w, Physics.h, 0)
+    pin q = physics.qt_node(world.Physics.x, world.Physics.y, world.Physics.w, world.Physics.h, 0)
     pin box = [ x=a.poly.x, y=a.poly.y, w=a.right - a.poly.x, h=a.bottom - a.poly.y ]
     loop t in pool {
         val b = t.b
         if (b.spr.alive != false) && !b.none {
-            qt_insert(q, [ x=b.poly.x, y=b.poly.y, w=b.right - b.poly.x, h=b.bottom - b.poly.y, b=b ])
+            physics.qt_insert(q, [ x=b.poly.x, y=b.poly.y, w=b.right - b.poly.x, h=b.bottom - b.poly.y, b=b ])
         }
     }
     pin found = []
-    qt_retrieve(q, box, found)
+    physics.qt_retrieve(q, box, found)
     loop _, e in found {
         val b = e.b
         if (b != a) && (a.width > 0) && (a.height > 0) && (b.width > 0) && (b.height > 0) &&

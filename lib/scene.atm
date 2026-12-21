@@ -16,14 +16,10 @@
 ;; which the bodies read, as in Phaser.
 
 import math
-val lib_engine = import "engine.atm"
-val eng = (lib_engine.eng)
-val lib_world = import "world.atm"
-val Camera, Physics, World = (lib_world.Camera, lib_world.Physics, lib_world.World)
-val lib_sprite = import "sprite.atm"
-val text_m = (lib_sprite.text_m)
-val lib_physics = import "physics.atm"
-val qt_insert, qt_node, qt_retrieve = (lib_physics.qt_insert, lib_physics.qt_node, lib_physics.qt_retrieve)
+val eng = import "engine.atm"
+val world = import "world.atm"
+val sprite = import "sprite.atm"
+val physics = import "physics.atm"
 
 func wt_new () {
     [ a=1, b=0, c=0, d=1, tx=0, ty=0 ]
@@ -89,7 +85,7 @@ func scene_pre (g) {
                     set k.wt.tx, k.wt.ty = (wx, wy)
                     set k.fresh = false
                 } else {
-                    set wx, wy = (Camera.x + k.wt.tx, Camera.y + k.wt.ty)
+                    set wx, wy = (world.Camera.x + k.wt.tx, world.Camera.y + k.wt.ty)
                 }
                 val b = k.body
                 if b {
@@ -129,8 +125,8 @@ func node_transform (n, p) {
 
 ;; the render: the transforms of the tree, under the world (at -camera)
 func scene_transform (g) {
-    pin world = [ a=1, b=0, c=0, d=1, tx=-Camera.x, ty=-Camera.y ]
-    node_transform(g, world)
+    pin root = [ a=1, b=0, c=0, d=1, tx=-world.Camera.x, ty=-world.Camera.y ]
+    node_transform(g, root)
 }
 
 
@@ -144,8 +140,8 @@ func scene_draw (n, alpha) {
                     scene_draw(k, a)
                 }
             }
-            (n ?? :Sprite) && n.img.tex => eng.draw_m(n.img, n.frame, n.wt, n.ax, n.ay, a * World.alpha)
-            n ?? :Text => text_m(n.s, n.wt, n.size, n.color, n.ax, n.ay, n.align, a * World.alpha, n.font)
+            (n ?? :Sprite) && n.img.tex => eng.draw_m(n.img, n.frame, n.wt, n.ax, n.ay, a * world.World.alpha)
+            n ?? :Text => sprite.text_m(n.s, n.wt, n.size, n.color, n.ax, n.ay, n.align, a * world.World.alpha, n.font)
             else => nil
         }
     }
@@ -156,14 +152,14 @@ func scene_draw (n, alpha) {
 ;; group, then each body that it gives for the sprite, in its order, tested
 ;; against the body of the sprite as it is then (f may move it)
 func overlap2 (group, s, f) {
-    pin q = qt_node(Physics.x, Physics.y, Physics.w, Physics.h, 0)
+    pin q = physics.qt_node(world.Physics.x, world.Physics.y, world.Physics.w, world.Physics.h, 0)
     loop _, k in group.kids {
         if k.body && (k.exists != false) {
-            qt_insert(q, k.body)
+            physics.qt_insert(q, k.body)
         }
     }
     pin found = []
-    qt_retrieve(q, s.body, found)
+    physics.qt_retrieve(q, s.body, found)
     loop _, b in found {
         val a = s.body
         ;; Arcade.intersects
@@ -189,7 +185,7 @@ func in_camera (s) {
     val v, w = (((m.a * e) + (m.b * f)) + m.tx, ((m.d * f) + (m.c * e)) + m.ty)
     val x0, y0 = (math.min(o, q, t, v), math.min(p, r, u, w))
     val bw, bh = (math.max(o, q, t, v) - x0, math.max(p, r, u, w) - y0)
-    val cx, cy, cw, ch = (Camera.x, Camera.y, Camera.w, Camera.h)
+    val cx, cy, cw, ch = (world.Camera.x, world.Camera.y, world.Camera.w, world.Camera.h)
     if (cw <= 0) || (ch <= 0) || (bw <= 0) || (bh <= 0) {
         false
     } else {

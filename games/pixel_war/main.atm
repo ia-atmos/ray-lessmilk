@@ -5,36 +5,33 @@
 ;; The player moves at the bottom and fires up; enemies and bullets fall;
 ;; a bonus adds fires. Three lives; then the score, and UP plays again.
 
-val lib_game = import "../../lib/game.atm"
-val Game, Tracer = (lib_game.Game, lib_game.Tracer)
+val game = import "../../lib/game.atm"
 val common = import "common.atm"
-val W, H, G = (common.W, common.H, common.G)
 
-ray.window [title="Pixel War", width=W, height=H]
+ray.window [title="Pixel War", width=common.W, height=common.H]
 
 val intro_ = import "intro.atm"
 val play_ = import "play.atm"
 val over_ = import "over.atm"
-val Intro, Over, Play, trace = (intro_.Intro, over_.Over, play_.Play, play_.trace)
 
-spawn Game(W, H)
+spawn game.Game(common.W, common.H)
 
 ;; [trace]
-spawn Tracer(trace)
+spawn game.Tracer(play_.trace)
 
 ;; the screens, each at its label (the trace reads where it is,
 ;; doc/screens-labels.md)
 task Screens () {
     ::intro::
-    await Intro()
+    await intro_.Intro()
     var shown = nil                 ;; what Play gives to Over
     loop {
         ::play::
-        set shown = await Play()
+        set shown = await play_.Play()
         ::end::
-        await Over(shown)
+        await over_.Over(shown)
     }
 }
 pin screens = spawn Screens()
-set :out G.screens = screens
+set :out common.G.screens = screens
 await screens

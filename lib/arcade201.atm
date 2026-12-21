@@ -18,14 +18,10 @@
 ;; physics.arcade.enable: a body of the size of the frame
 
 import math
-val lib_world = import "world.atm"
-val Camera, Physics = (lib_world.Camera, lib_world.Physics)
-val lib_sprite = import "sprite.atm"
-val sprite_update = (lib_sprite.sprite_update)
-val lib_physics = import "physics.atm"
-val qt_insert, qt_node, qt_retrieve = (lib_physics.qt_insert, lib_physics.qt_node, lib_physics.qt_retrieve)
-val lib_arcade116 = import "arcade116.atm"
-val NO_FACES = (lib_arcade116.NO_FACES)
+val world = import "world.atm"
+val sprite = import "sprite.atm"
+val physics = import "physics.atm"
+val arcade116 = import "arcade116.atm"
 
 func body201 (s) {
     set s.body = [
@@ -65,8 +61,8 @@ func body201_pre (s, wx, wy, fresh) {
     if b.moves {
         ;; updateMotion: no gravity, acceleration or drag here; the
         ;; velocity is only kept within 10000
-        set b.x += b.vx * Physics.dt
-        set b.y += b.vy * Physics.dt
+        set b.x += b.vx * world.Physics.dt
+        set b.y += b.vy * world.Physics.dt
     }
 }
 
@@ -91,9 +87,9 @@ func scene_pre201 (g) {
                 }
             }
             (k ?? :Sprite) && (k.exists != false) => {
-                sprite_update(k)
+                sprite.sprite_update(k)
                 if k.body {
-                    body201_pre(k, Camera.x + k.wt.tx, Camera.y + k.wt.ty, false)
+                    body201_pre(k, world.Camera.x + k.wt.tx, world.Camera.y + k.wt.ty, false)
                 }
             }
             else => nil
@@ -246,14 +242,14 @@ func separate201_x (b1, b2) {
 ;; that it gives for the body of `a`; separate (separateX, else
 ;; separateY), or only test the overlap; f(other sprite, a) for each
 func group201 (a, group, f, only) {
-    pin q = qt_node(Physics.x, Physics.y, Physics.w, Physics.h, 0)
+    pin q = physics.qt_node(world.Physics.x, world.Physics.y, world.Physics.w, world.Physics.h, 0)
     loop _, k in group.kids {
         if k.body && (k.exists != false) {
-            qt_insert(q, k.body)
+            physics.qt_insert(q, k.body)
         }
     }
     pin found = []
-    qt_retrieve(q, a.body, found)
+    physics.qt_retrieve(q, a.body, found)
     loop _, b in found {
         val hit = if only => body201_meet(a.body, b) => body201_meet(a.body, b) && (separate201_x(a.body, b) || separate201_y(a.body, b))
         if hit {
@@ -431,7 +427,7 @@ func tiles201_collide (m, s) {
         loop {
             while wx < (tx + tw)
             if (wy < m.h) && (wx < m.w) && (map201_at(m, wx, wy) != 0) {
-                val f = m.faces@((wy * m.w) + wx) || NO_FACES
+                val f = m.faces@((wy * m.w) + wx) || arcade116.NO_FACES
                 tile201_separate(b, [ x=wx * m.tw, y=wy * m.th, w=m.tw, h=m.th ], f)
             }
             set wx += 1

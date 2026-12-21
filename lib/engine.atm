@@ -491,5 +491,10 @@ do {
     eng.seed(if s => to.number(s) => 1)
 }
 
-;; what the other files see of this module
-[FONT_SANS=FONT_SANS, FONT_MONO=FONT_MONO, ENG_IMAGES=ENG_IMAGES, ENG_SOUNDS=ENG_SOUNDS, ENG_MUSIC=ENG_MUSIC, eng_font=eng_font, ENG_AUDIO=ENG_AUDIO, ENG_CLOCK=ENG_CLOCK, eng_sound_init=eng_sound_init, eng=eng]
+;; what the other files see of this module: eng, with the fonts and
+;; the tables of the engine as its fields
+set eng.FONT_SANS, eng.FONT_MONO = (FONT_SANS, FONT_MONO)
+set eng.ENG_IMAGES, eng.ENG_SOUNDS, eng.ENG_MUSIC = (ENG_IMAGES, ENG_SOUNDS, ENG_MUSIC)
+set eng.ENG_AUDIO, eng.ENG_CLOCK = (ENG_AUDIO, ENG_CLOCK)
+set eng.eng_font, eng.eng_sound_init = (eng_font, eng_sound_init)
+eng

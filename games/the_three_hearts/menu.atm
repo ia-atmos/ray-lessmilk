@@ -1,18 +1,13 @@
 ;; Menu: the title falls, UP starts.
 
-val lib_engine = import "../../lib/engine.atm"
-val eng = (lib_engine.eng)
-val lib_sprite = import "../../lib/sprite.atm"
-val Sprite, Text, sprite_draw, text_draw = (lib_sprite.Sprite, lib_sprite.Text, lib_sprite.sprite_draw, lib_sprite.text_draw)
-val lib_motion = import "../../lib/motion.atm"
-val Ease, Motion = (lib_motion.Ease, lib_motion.Motion)
-val lib_game = import "../../lib/game.atm"
-val input_reset, key_down = (lib_game.input_reset, lib_game.key_down)
+val eng = import "../../lib/engine.atm"
+val sprite = import "../../lib/sprite.atm"
+val motion = import "../../lib/motion.atm"
+val game = import "../../lib/game.atm"
 val common = import "common.atm"
-val W, H, BG, A, G = (common.W, common.H, common.BG, common.A, common.G)
 
-pin IMG_MENU  = eng.image(A ++ "images/menu.png")
-pin IMG_SOUND = eng.image(A ++ "images/sound.png", 28, 22)
+pin IMG_MENU  = eng.image(common.A ++ "images/menu.png")
+pin IMG_SOUND = eng.image(common.A ++ "images/sound.png", 28, 22)
 
 ;; a button: pressed and released over it (the box of its frame)
 func over (s, x, y) {
@@ -33,41 +28,41 @@ task Button (s) {
 ;; a text that goes up and down, for ever: .to(a).to(b).loop()
 task Swing (t, a, b) {
     loop {
-        await Motion(t, [y=a], 500)
-        await Motion(t, [y=b], 500)
+        await motion.Motion(t, [y=a], 500)
+        await motion.Motion(t, [y=b], 500)
     }
 }
 
 task Menu () {
-    input_reset()
-    pin logo = Sprite(IMG_MENU, W/2, -150)
+    game.input_reset()
+    pin logo = sprite.Sprite(IMG_MENU, common.W/2, -150)
     set logo.ax, logo.ay = (0.5, 0.5)
-    spawn Motion(logo, [y=(H/2) - 20], 1000, Ease.bounce_out)
-    pin start = Text(W/2, H - 60, "press the UP arrow key to start", 25)
+    spawn motion.Motion(logo, [y=(common.H/2) - 20], 1000, motion.Ease.bounce_out)
+    pin start = sprite.Text(common.W/2, common.H - 60, "press the UP arrow key to start", 25)
     set start.ax, start.ay = (0.5, 0.5)
     set start.alpha = 0
-    spawn Motion(start, &[alpha=1], 500, nil, 500)
-    spawn Swing(start, H - 70, H - 50)
-    pin snd_btn = Sprite(IMG_SOUND, W - 50, 50)
+    spawn motion.Motion(start, &[alpha=1], 500, nil, 500)
+    spawn Swing(start, common.H - 70, common.H - 50)
+    pin snd_btn = sprite.Sprite(IMG_SOUND, common.W - 50, 50)
     set snd_btn.ax, snd_btn.ay = (1, 0)
     set snd_btn.alpha = 0
-    spawn Motion(snd_btn, &[alpha=1], 500, nil, 500)
+    spawn motion.Motion(snd_btn, &[alpha=1], 500, nil, 500)
     spawn {
         loop {
             await Button(snd_btn)
             set snd_btn.frame = if snd_btn.frame == 0 => 1 => 0
-            set G.sound = snd_btn.frame == 0
+            set common.G.sound = snd_btn.frame == 0
         }
     }
     spawn {
         loop on :draw {
-            ray.clear(BG)
-            sprite_draw(logo)
-            text_draw(start)
-            sprite_draw(snd_btn)
+            ray.clear(common.BG)
+            sprite.sprite_draw(logo)
+            sprite.text_draw(start)
+            sprite.sprite_draw(snd_btn)
         }
     }
-    await :update until key_down(:Arrow.Up)
+    await :update until game.key_down(:Arrow.Up)
     await :state                    ;; state.start(:Play), in the next frame
 }
 

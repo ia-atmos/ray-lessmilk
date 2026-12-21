@@ -7,34 +7,31 @@
 ;;
 ;;      ext/ceu-atmos/atmos games/run/main      (from the root; main.cfg: env-ray)
 
-val lib_game = import "../../lib/game.atm"
-val Game, Tracer = (lib_game.Game, lib_game.Tracer)
+val game = import "../../lib/game.atm"
 val common = import "common.atm"
-val W, H, G = (common.W, common.H, common.G)
 
 ;; the window first: the files below load their images
-ray.window [title="Run!", width=W, height=H]
+ray.window [title="Run!", width=common.W, height=common.H]
 
 val play = import "play.atm"
 val over = import "over.atm"
-val Play, trace, Over = (play.Play, play.trace, over.Over)
 
-spawn Game(W, H)
+spawn game.Game(common.W, common.H)
 
 ;; [trace]
 ;; the trace of tools/original/trace/1.js, a line per frame, in test mode
-spawn Tracer(trace)
+spawn game.Tracer(play.trace)
 
 ;; the screens, each at its label (the trace reads where it is,
 ;; doc/screens-labels.md)
 task Screens () {
     loop {
         ::play::
-        set G.score = await Play()
+        set common.G.score = await play.Play()
         ::end::
-        await Over(G.score)
+        await over.Over(common.G.score)
     }
 }
 pin screens = spawn Screens()
-set :out G.screens = screens
+set :out common.G.screens = screens
 await screens

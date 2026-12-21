@@ -1,35 +1,31 @@
 ;; Menu: the bad one walks, a label pulses; SPACE starts.
 
-val lib_engine = import "../../lib/engine.atm"
-val eng = (lib_engine.eng)
-val lib_sprite = import "../../lib/sprite.atm"
-val Sprite, Text, sprite_add, sprite_draw, sprite_play, sprite_update, text_draw = (lib_sprite.Sprite, lib_sprite.Text, lib_sprite.sprite_add, lib_sprite.sprite_draw, lib_sprite.sprite_play, lib_sprite.sprite_update, lib_sprite.text_draw)
-val lib_motion = import "../../lib/motion.atm"
-val Motion = (lib_motion.Motion)
+val eng = import "../../lib/engine.atm"
+val sprite = import "../../lib/sprite.atm"
+val motion = import "../../lib/motion.atm"
 val common = import "common.atm"
-val W, H, BG, A = (common.W, common.H, common.BG, common.A)
 
-pin IMG_BAD    = eng.image(A ++ "images/bad.png", 36, 40)
-pin IMG_CIRCLE = eng.image(A ++ "images/circle.png")
+pin IMG_BAD    = eng.image(common.A ++ "images/bad.png", 36, 40)
+pin IMG_CIRCLE = eng.image(common.A ++ "images/circle.png")
 
 ;; a pulse of a scale, for ever: .to(big).to(1).loop()
 task Pulse (o, big, small, ms) {
     loop {
-        await Motion(o, [sx=big, sy=big], ms)
-        await Motion(o, [sx=small, sy=small], ms)
+        await motion.Motion(o, [sx=big, sy=big], ms)
+        await motion.Motion(o, [sx=small, sy=small], ms)
     }
 }
 
 task Menu () {
-    pin bad = Sprite(IMG_BAD, W/2, (H/2) - 120)
+    pin bad = sprite.Sprite(IMG_BAD, common.W/2, (common.H/2) - 120)
     set bad.ax, bad.ay = (0.5, 1)
-    sprite_add(bad, :walk, &[0, 1], 5, true)
-    sprite_play(bad, :walk)
-    pin circle = Sprite(IMG_CIRCLE, W/2, H/2)
+    sprite.sprite_add(bad, :walk, &[0, 1], 5, true)
+    sprite.sprite_play(bad, :walk)
+    pin circle = sprite.Sprite(IMG_CIRCLE, common.W/2, common.H/2)
     set circle.ax, circle.ay = (0.5, 0.5)
-    pin start = Text((W/2) + 0.5, (H/2) + 0.5, "press space to\nstart the game", 20, 0.5)
-    pin help  = Text((W/2) + 0.5, H - 30, "try to save the rabbits by pressing space", 20, 0.5)
-    pin title = Text((W/2) + 0.5, 30, "I Hate Rabbits!", 30, 0.5)
+    pin start = sprite.Text((common.W/2) + 0.5, (common.H/2) + 0.5, "press space to\nstart the game", 20, 0.5)
+    pin help  = sprite.Text((common.W/2) + 0.5, common.H - 30, "try to save the rabbits by pressing space", 20, 0.5)
+    pin title = sprite.Text((common.W/2) + 0.5, 30, "I Hate Rabbits!", 30, 0.5)
     loop _, t in [start, help, title] {
         set t.ax, t.ay = (0.5, 0.5)
     }
@@ -37,17 +33,17 @@ task Menu () {
     spawn Pulse(start, 1.1, 1, 300)
     spawn {
         loop on :pre {
-            sprite_update(bad)
+            sprite.sprite_update(bad)
         }
     }
     spawn {
         loop on :draw {
-            ray.clear(BG)
-            sprite_draw(bad)
-            sprite_draw(circle)
-            text_draw(start)
-            text_draw(help)
-            text_draw(title)
+            ray.clear(common.BG)
+            sprite.sprite_draw(bad)
+            sprite.sprite_draw(circle)
+            sprite.text_draw(start)
+            sprite.text_draw(help)
+            sprite.text_draw(title)
         }
     }
     await :key.dn &[key=:Space]          ;; space_key.onDown

@@ -1,24 +1,17 @@
 ;; Menu: connect the two dots to start.
 
-val lib_engine = import "../../lib/engine.atm"
-val eng = (lib_engine.eng)
-val lib_world = import "../../lib/world.atm"
-val Physics = (lib_world.Physics)
-val lib_sprite = import "../../lib/sprite.atm"
-val Sprite, Text, sprite_draw, text_draw = (lib_sprite.Sprite, lib_sprite.Text, lib_sprite.sprite_draw, lib_sprite.text_draw)
-val lib_motion = import "../../lib/motion.atm"
-val Motion = (lib_motion.Motion)
-val lib_physics = import "../../lib/physics.atm"
-val Body, Physics_screen = (lib_physics.Body, lib_physics.Physics_screen)
-val lib_game = import "../../lib/game.atm"
-val input_reset, pointer_down = (lib_game.input_reset, lib_game.pointer_down)
+val eng = import "../../lib/engine.atm"
+val world = import "../../lib/world.atm"
+val sprite = import "../../lib/sprite.atm"
+val motion = import "../../lib/motion.atm"
+val physics = import "../../lib/physics.atm"
+val game = import "../../lib/game.atm"
 val common = import "common.atm"
-val W, H, BG, INK, A, G = (common.W, common.H, common.BG, common.INK, common.A, common.G)
 
-pin IMG_DOT   = eng.image(A ++ "images/dot.png", 50, 50)
-pin IMG_SOUND = eng.image(A ++ "images/sound.png", 28, 22)
-val SND_TAP1  = eng.sound(A ++ "sounds/tap1.wav")
-val SND_COMBO = eng.sound(A ++ "sounds/combo.wav")
+pin IMG_DOT   = eng.image(common.A ++ "images/dot.png", 50, 50)
+pin IMG_SOUND = eng.image(common.A ++ "images/sound.png", 28, 22)
+val SND_TAP1  = eng.sound(common.A ++ "sounds/tap1.wav")
+val SND_COMBO = eng.sound(common.A ++ "sounds/combo.wav")
 
 ;; the pointer (game.input.activePointer)
 func pointer_x () { ray.mouse_x() }
@@ -32,8 +25,8 @@ func contains (b, x, y) {
 ;; a swing of an angle, for ever: .to(1).to(-1).loop()
 task Swing (t, ms) {
     loop {
-        await Motion(t, &[angle=1], ms)
-        await Motion(t, &[angle=-1], ms)
+        await motion.Motion(t, &[angle=1], ms)
+        await motion.Motion(t, &[angle=-1], ms)
     }
 }
 
@@ -54,57 +47,57 @@ task Button (s) {
 }
 
 task Menu () {
-    pin phys = spawn Physics_screen()         ;; the bodies of the screen (Physics)
-    set :out Physics.scr = phys
-    input_reset()
-    pin title = Text(W/2, 50, "connected", 30)
-    pin start = Text(W/2, H - 50, "connect the two dots to start", 20)
+    pin phys = spawn physics.Physics_screen()         ;; the bodies of the screen (Physics)
+    set :out world.Physics.scr = phys
+    game.input_reset()
+    pin title = sprite.Text(common.W/2, 50, "connected", 30)
+    pin start = sprite.Text(common.W/2, common.H - 50, "connect the two dots to start", 20)
     loop _, t in [title, start] {
-        set t.ax, t.ay, t.color = (0.5, 0.5, INK)
+        set t.ax, t.ay, t.color = (0.5, 0.5, common.INK)
     }
     set start.angle = 0
-    val b1 = Body(Sprite(IMG_DOT, (W/2) - 25, H/2), :dot)
-    val b2 = Body(Sprite(IMG_DOT, (W/2) + 25, H/2), :dot)
+    val b1 = physics.Body(sprite.Sprite(IMG_DOT, (common.W/2) - 25, common.H/2), :dot)
+    val b2 = physics.Body(sprite.Sprite(IMG_DOT, (common.W/2) + 25, common.H/2), :dot)
     val dot1, dot2 = (b1.spr, b2.spr)
     loop _, d in [dot1, dot2] {
         set d.ax, d.ay = (0.5, 0.5)
     }
-    pin snd_btn = Sprite(IMG_SOUND, W - 70, 40)
+    pin snd_btn = sprite.Sprite(IMG_SOUND, common.W - 70, 40)
     spawn Swing(start, 300)
     spawn {
         loop {
             await Button(snd_btn)
             set snd_btn.frame = if snd_btn.frame == 0 => 1 => 0
-            set G.sound = snd_btn.frame == 0
+            set common.G.sound = snd_btn.frame == 0
         }
     }
     spawn {
         loop on :draw {
-            ray.clear(BG)
-            text_draw(title)
-            text_draw(start)
-            sprite_draw(dot1)
-            sprite_draw(dot2)
-            sprite_draw(snd_btn)
+            ray.clear(common.BG)
+            sprite.text_draw(title)
+            sprite.text_draw(start)
+            sprite.sprite_draw(dot1)
+            sprite.sprite_draw(dot2)
+            sprite.sprite_draw(snd_btn)
         }
     }
     loop on :update {
         val x, y = (pointer_x(), pointer_y())
         val in1, in2 = (contains(b1, x, y), contains(b2, x, y))
-        if pointer_down() {
+        if game.pointer_down() {
             if (dot1.frame == 0) && in1 {
                 set dot1.frame += 1
-                if G.sound { eng.play(SND_TAP1, 0.5) }
+                if common.G.sound { eng.play(SND_TAP1, 0.5) }
             }
             if (dot2.frame == 0) && in2 {
                 set dot2.frame += 1
-                if G.sound { eng.play(SND_TAP1, 0.5) }
+                if common.G.sound { eng.play(SND_TAP1, 0.5) }
             }
         } else {
             if (dot1.frame == 0) || (dot2.frame == 0) {
                 set dot1.frame, dot2.frame = (0, 0)
             } else {
-                if G.sound { eng.play(SND_COMBO, 0.5) }
+                if common.G.sound { eng.play(SND_COMBO, 0.5) }
                 break
             }
         }

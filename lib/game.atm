@@ -23,16 +23,11 @@
 ;; with the clock of the harness at 1000
 
 import vector, os
-val lib_engine = import "engine.atm"
-val eng = (lib_engine.eng)
-val lib_world = import "world.atm"
-val Camera, Physics = (lib_world.Camera, lib_world.Physics)
-val lib_motion = import "motion.atm"
-val Tweens, tweens_pass = (lib_motion.Tweens, lib_motion.tweens_pass)
-val lib_physics = import "physics.atm"
-val physics_draw, physics_post, physics_pre = (lib_physics.physics_draw, lib_physics.physics_post, lib_physics.physics_pre)
-val lib_input = import "input.atm"
-val Input_run = (lib_input.Input_run)
+val eng = import "engine.atm"
+val world = import "world.atm"
+val motion = import "motion.atm"
+val physics = import "physics.atm"
+val input = import "input.atm"
 
 eng.rnd_sow(eng.tostring(1000 * eng.random()))
 
@@ -62,7 +57,7 @@ val Input = [ reset = -1, mouse = -1 ]
 
 func input_reset () {
     set Input.reset = Keys.frame
-    set Camera.x, Camera.y = (0, 0)
+    set world.Camera.x, world.Camera.y = (0, 0)
 }
 
 ;; game.input.keyboard.isDown(k), since the last reset
@@ -121,10 +116,10 @@ task Every (ms, f) {
 ;; (they are added at the end of the pass of the same frame): for the state
 ;; created before frame 1, Game adds them before the pass of frame 1.
 task Game (w, h, ver) {
-    set Physics.x, Physics.y = (0, 0)
-    set Physics.w = w
-    set Physics.h = h
-    set Camera.w, Camera.h = (w, h)
+    set world.Physics.x, world.Physics.y = (0, 0)
+    set world.Physics.w = w
+    set world.Physics.h = h
+    set world.Camera.w, world.Camera.h = (w, h)
     spawn {
         loop e on :key.dn {
             if e.char {
@@ -140,22 +135,22 @@ task Game (w, h, ver) {
             set Input.mouse = Keys.frame + 1
         }
     }
-    spawn Input_run()
+    spawn input.Input_run()
     var prev = eng.now()
     loop on :frame {
         set Keys.frame += 1
         eng.tick()
         eng.update_music()
         val now = eng.now()
-        set Physics.elapsed = now - prev
-        set Physics.dt = Physics.elapsed / 1000
+        set world.Physics.elapsed = now - prev
+        set world.Physics.dt = world.Physics.elapsed / 1000
         set prev = now
         if ver == 116 {
-            if Physics.dt > 0.05 {
-                set Physics.dt = 0.05               ;; Time.update clamps it
+            if world.Physics.dt > 0.05 {
+                set world.Physics.dt = 0.05               ;; Time.update clamps it
             }
             emit @:global :pre                      ;; world.preUpdate (body6_pre)
-            tweens_pass()
+            motion.tweens_pass()
             emit @:global :update                   ;; state.update
             emit @:global :post                     ;; world.postUpdate, camera
             emit @:global :render                   ;; the transforms drawn
@@ -166,25 +161,25 @@ task Game (w, h, ver) {
             emit @:global :state
             emit @:global :pre
             if Keys.frame == 1 {
-                loop _, r in Tweens.add {
-                    set Tweens.list@+ = r
+                loop _, r in motion.Tweens.add {
+                    set motion.Tweens.list@+ = r
                 }
-                vector.clear(Tweens.add)
+                vector.clear(motion.Tweens.add)
             }
-            tweens_pass()
+            motion.tweens_pass()
             emit @:global :update
             emit @:global :post                     ;; stage.postUpdate
             emit @:global :render
             skip
         }
-        tweens_pass()
+        motion.tweens_pass()
         emit @:global :pre
-        physics_pre()
+        physics.physics_pre()
         emit @:global :particles
         emit @:global :update
         emit @:global :overlap
-        physics_post()
-        physics_draw()
+        physics.physics_post()
+        physics.physics_draw()
     }
 }
 

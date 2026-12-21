@@ -1,59 +1,53 @@
 ;; End: the rabbits saved, the best score; SPACE starts again, after 500 ms.
 
 import to
-val lib_engine = import "../../lib/engine.atm"
-val eng = (lib_engine.eng)
-val lib_world = import "../../lib/world.atm"
-val World = (lib_world.World)
-val lib_sprite = import "../../lib/sprite.atm"
-val Sprite, Text, sprite_draw, text_draw = (lib_sprite.Sprite, lib_sprite.Text, lib_sprite.sprite_draw, lib_sprite.text_draw)
-val lib_motion = import "../../lib/motion.atm"
-val Motion = (lib_motion.Motion)
+val eng = import "../../lib/engine.atm"
+val world = import "../../lib/world.atm"
+val sprite = import "../../lib/sprite.atm"
+val motion = import "../../lib/motion.atm"
 val common = import "common.atm"
-val W, H, BG, A, G = (common.W, common.H, common.BG, common.A, common.G)
 val menu_ = import "menu.atm"
-val IMG_CIRCLE, Pulse = (menu_.IMG_CIRCLE, menu_.Pulse)
 
-pin IMG_TWEET = eng.image(A ++ "images/tweet.png")
-val SND_YEAH  = eng.sound(A ++ "sounds/yeah.mp3")
+pin IMG_TWEET = eng.image(common.A ++ "images/tweet.png")
+val SND_YEAH  = eng.sound(common.A ++ "sounds/yeah.mp3")
 
 task End () {
-    if G.score > G.best_score {
-        set G.best_score = G.score
+    if common.G.score > common.G.best_score {
+        set common.G.best_score = common.G.score
     }
-    pin circle = Sprite(IMG_CIRCLE, W/2, H/2)
+    pin circle = sprite.Sprite(menu_.IMG_CIRCLE, common.W/2, common.H/2)
     set circle.ax, circle.ay = (0.5, 0.5)
-    pin l1 = Text((W/2) + 0.5, 40, "you saved " ++ to.string(G.score) ++ " rabbits", 30, 0.5)
-    pin l2 = Text((W/2) + 0.5, 70, "best score: " ++ to.string(G.best_score), 20, 0.5)
-    pin l3 = Text((W/2) + 0.5, (H/2) + 0.5, "press space to\nrestart the game", 20, 0.5)
-    pin l4 = Text(((W/2) - 70) + 0.5, H - 50, "share your score on Twitter:", 20, 0.5)
+    pin l1 = sprite.Text((common.W/2) + 0.5, 40, "you saved " ++ to.string(common.G.score) ++ " rabbits", 30, 0.5)
+    pin l2 = sprite.Text((common.W/2) + 0.5, 70, "best score: " ++ to.string(common.G.best_score), 20, 0.5)
+    pin l3 = sprite.Text((common.W/2) + 0.5, (common.H/2) + 0.5, "press space to\nrestart the game", 20, 0.5)
+    pin l4 = sprite.Text(((common.W/2) - 70) + 0.5, common.H - 50, "share your score on Twitter:", 20, 0.5)
     loop _, t in [l1, l2, l3, l4] {
         set t.ax, t.ay = (0.5, 0.5)
     }
-    pin tweet = Sprite(IMG_TWEET, (W/2) + 135, H - 50)
+    pin tweet = sprite.Sprite(IMG_TWEET, (common.W/2) + 135, common.H - 50)
     set tweet.sx, tweet.sy = (0.8, 0.8)
     set tweet.ax, tweet.ay = (0.5, 0.5)
-    spawn Pulse(tweet, 0.85, 0.8, 300)
+    spawn menu_.Pulse(tweet, 0.85, 0.8, 300)
     val time = eng.now() + 500
-    if G.level == 9 {
+    if common.G.level == 9 {
         eng.play(SND_YEAH, 0.5)
     }
-    set World.alpha = 0
-    spawn Motion(World, &[alpha=1], 1000)
+    set world.World.alpha = 0
+    spawn motion.Motion(world.World, &[alpha=1], 1000)
     spawn {
         loop on :draw {
-            ray.clear(BG)
-            sprite_draw(circle)
-            text_draw(l1)
-            text_draw(l2)
-            text_draw(l3)
-            text_draw(l4)
-            sprite_draw(tweet)
+            ray.clear(common.BG)
+            sprite.sprite_draw(circle)
+            sprite.text_draw(l1)
+            sprite.text_draw(l2)
+            sprite.text_draw(l3)
+            sprite.text_draw(l4)
+            sprite.sprite_draw(tweet)
         }
     }
     ;; space_key.onDown, which starts only after 500 ms
     await :key.dn &[key=:Space] until time < eng.now()
-    set World.alpha = 1
+    set world.World.alpha = 1
 }
 
 ;; what the other files of the game use of this one
