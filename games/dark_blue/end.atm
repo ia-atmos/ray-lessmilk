@@ -16,7 +16,6 @@ pin IMG = [
 task End () {
     game.input_reset()
     set world.Camera.x, world.Camera.y = (0, 0)     ;; camera.follow(null), setPosition(0, 0)
-    pin keys = game.Cursor()
     pin logo = sprite.Sprite(IMG.success, common.W/2, 150)
     set logo.ax, logo.ay = (0.5, 0.5)
     set logo.sx, logo.sy = (0, 0)
@@ -34,7 +33,15 @@ task End () {
             sprite.text_draw(label)
         }
     }
-    await :update until (game.cursor_down(keys, :Arrow.Up) && (time < eng.now()))
+    ;; UP held once `time` passed, or pressed after it
+    loop {
+        ::up::
+        await :key.dn &[key=:Arrow.Up]
+        ::held::
+        until watching :key.up &[key=:Arrow.Up] {
+            await :update until time < eng.now()
+        }
+    }
 }
 
 ;; what the other files of the game use of this one

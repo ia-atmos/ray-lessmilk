@@ -11,7 +11,6 @@ pin SND = [
 ]
 
 task Over (score) {
-    pin keys = game.Cursor()
     pin label = sprite.Text(common.W/2, common.H/2, "game over\n\nscore: " ++ to.string(score) ++
                      "\n\npress the UP arrow key\nto restart", 30, 0.5)
     set label.ax, label.ay = (0.5, 0.5)
@@ -22,9 +21,15 @@ task Over (score) {
             sprite.text_draw(label)
         }
     }
-    await game.Wait(800)
-    if !game.cursor_down(keys, :Arrow.Up) {
-        await :update until game.cursor_down(keys, :Arrow.Up)
+    ;; UP held at the end of the 800 ms (game.Wait), or pressed after them
+    val time = eng.now() + 800
+    loop {
+        ::up::
+        await :key.dn &[key=:Arrow.Up]
+        ::held::
+        until watching :key.up &[key=:Arrow.Up] {
+            await :update until time < eng.now()
+        }
     }
 }
 
