@@ -30,16 +30,16 @@ pin SND = [
 
 ;; the heights of the kinds of cubes, and if they stand on the line
 val CUBES = &[
-    @1 = [ h=0.3, air=false ],
-    @2 = [ h=1,   air=false ],
-    @3 = [ h=1.5, air=false ],
-    @4 = [ h=1.8, air=false ],
-    @5 = [ h=0.5, air=true  ],
+    .[1] = [ h=0.3, air=false ],
+    .[2] = [ h=1,   air=false ],
+    .[3] = [ h=1.5, air=false ],
+    .[4] = [ h=1.8, air=false ],
+    .[5] = [ h=0.5, air=true  ],
 ]
 
 ;; a cube: it grows from the line to its height, until the level ends
 task Cube (x, kind) {
-    val c = CUBES@kind
+    val c = CUBES[kind]
     val b = physics.Body(do {
         val sp = sprite.Sprite(IMG.cube, x, if c.air => ((common.H * 2) / 3) - 22 => (common.H * 2) / 3)
         set sp.ax, sp.ay = (0, 1)
@@ -121,7 +121,7 @@ task Play () {
             return :end
         }
         abort cubes
-        loop i, k in map_.MAP@(common.Box.level) {
+        loop i, k in map_.MAP[common.Box.level] {
             if k != 0 {
                 spawn @cubes Cube(100 + (i * IMG.cube.fw), k)
             }

@@ -88,7 +88,7 @@ task Play () {
     pin enemies = tasks()
     pin pools = [coins, enemies]        ;; in the order of the world
     val task Coin (o) {
-        val s = sprite.Sprite(IMG.coin, o@1, o@2)
+        val s = sprite.Sprite(IMG.coin, o[1], o[2])
         pin tw = tasks()
         set s.fresh = true
         set s.ax, s.ay = (0, 1)
@@ -108,15 +108,15 @@ task Play () {
         }
     }
     val task Enemy (o) {
-        val s = sprite.Sprite(IMG.enemy, o@1, o@2)
+        val s = sprite.Sprite(IMG.enemy, o[1], o[2])
         set s.fresh = true
         set s.ax, s.ay = (0, 1)
         val b = arcade116.Body6(s)
-        set pub = [ s=s, b=b, move=o@3 ]
+        set pub = [ s=s, b=b, move=o[3] ]
         ;; it goes right (move 1) or down (move 2), and turns back at each
         ;; tile it hits (e.direction): the callback of the tile emits :wall
         val go = \(v) {
-            if o@3 == 1 {
+            if o[3] == 1 {
                 set b.vx = v
             } else {
                 set b.vy = v
@@ -140,7 +140,7 @@ task Play () {
     ;; which float (add_objects)
     val func add_coins () {
         loop _, o in st.lv.objects {
-            if o@0 == 2 {
+            if o[0] == 2 {
                 spawn @coins Coin(o)
             }
         }
@@ -186,15 +186,15 @@ task Play () {
         }
         vector.clear(st.labels)
 
-        set st.lv = levels_.LEVELS@(st.level - 1)
+        set st.lv = levels_.LEVELS[st.level - 1]
         val lv = st.lv
         set st.map = arcade116.Tilemap6(lv.rows, 20, 20)
         arcade116.map6_collision(st.map, 0, 1)
-        set st.map.callbacks@3 = \(b, t) { player_dead() }
+        set st.map.callbacks[3] = \(b, t) { player_dead() }
         add_coins()
         loop _, gid in [4, 5] {
             loop _, o in lv.objects {
-                if o@0 == gid {
+                if o[0] == gid {
                     spawn @enemies Enemy(o)
                 }
             }
@@ -221,9 +221,9 @@ task Play () {
         }
         float_coins()
         loop _, o in lv.objects {
-            if o@0 == 7 {
-                set st.labels@+ = sprite.Text(o@1 + 10, o@2, o@4, 22)
-                val l = st.labels@(#st.labels - 1)
+            if o[0] == 7 {
+                set st.labels[+] = sprite.Text(o[1] + 10, o[2], o[4], 22)
+                val l = st.labels[#st.labels - 1]
                 set l.ax, l.ay = (0.5, 1)
             }
         }

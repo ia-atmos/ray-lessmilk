@@ -12,7 +12,7 @@ val game   = import "../../lib/game.atm"
 val common = import "common.atm"
 
 ;; the window first: the files below load their images
-ray.window [title="Run!", width=common.W, height=common.H]
+ray.window([title="Run!", width=common.W, height=common.H])
 
 val play = import "play.atm"
 val over = import "over.atm"

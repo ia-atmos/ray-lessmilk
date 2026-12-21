@@ -117,7 +117,7 @@ func trace () {
                 set sy += b.spr.y
             }
         }
-        val p = world.Physics.scr.bodies@0
+        val p = world.Physics.scr.bodies[0]
         to.string(f) ++ " Play " ++ to.string(common.G.score) ++ " " ++
             eng.fixed(p.spr.x, 2) ++ " " ++ eng.fixed(p.spr.y, 2) ++ " " ++
             to.string(n) ++ " " ++ eng.fixed(sx, 2) ++ " " ++ eng.fixed(sy, 2)

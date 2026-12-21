@@ -35,14 +35,14 @@ val KINDS = &[
     [2, 3, 3, 4, 4, 4, 4, 4, 4, 4],
 ]
 func level_of (s) {
-    KINDS @ (ifs {
+    KINDS[ifs {
         s < 250  => 0
         s < 500  => 1
         s < 1000 => 2
         s < 2000 => 3
         s < 3000 => 4
         else     => 5
-    })
+    }]
 }
 
 task Play () {
@@ -87,7 +87,7 @@ task Play () {
         val out = []
         loop t in pool {
             if t.b.spr.exists {
-                set out@+ = t.b
+                set out[+] = t.b
             }
         }
         out
@@ -184,7 +184,7 @@ task Play () {
     val func generate_level () {
         if next_platform < -world.Camera.y {
             val lv = level_of(common.G.score)
-            val kind = lv@(eng.rand(#lv))
+            val kind = lv[eng.rand(#lv)]
             val y = world.Camera.y - 30
             set next_platform += eng.rand(80) + 70
             ifs {

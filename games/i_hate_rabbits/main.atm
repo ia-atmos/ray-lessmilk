@@ -10,7 +10,7 @@ val game   = import "../../lib/game.atm"
 
 val common = import "common.atm"
 
-ray.window [title="I Hate Rabbits", width=common.W, height=common.H]
+ray.window([title="I Hate Rabbits", width=common.W, height=common.H])
 
 val level_ = import "level.atm"
 val menu_  = import "menu.atm"

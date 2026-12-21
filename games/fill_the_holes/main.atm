@@ -9,7 +9,7 @@ val game   = import "../../lib/game.atm"
 
 val common = import "common.atm"
 
-ray.window [title="Fill the Holes", width=common.W, height=common.H]
+ray.window([title="Fill the Holes", width=common.W, height=common.H])
 
 val levels_ = import "levels.atm"
 val menu_   = import "menu.atm"

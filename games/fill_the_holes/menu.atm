@@ -20,7 +20,7 @@ pin IMG = [
 
 ;; in_triangle and sign of the original
 func sign (p, a, b) {
-    ((p@0 - b@0) * (a@1 - b@1)) - ((a@0 - b@0) * (p@1 - b@1))
+    ((p[0] - b[0]) * (a[1] - b[1])) - ((a[0] - b[0]) * (p[1] - b[1]))
 }
 func in_triangle (p, a, b, c) {
     val b1 = sign(p, a, b) < 0
@@ -33,7 +33,7 @@ func in_triangle (p, a, b, c) {
 ;; corners of the box as drawn) gives the direction
 func push_box (s, b, px, py) {
     pin k = physics.sprite_corners(s)
-    pin tl, tr, bl, br = ([k@0, k@1], [k@2, k@3], [k@4, k@5], [k@6, k@7])
+    pin tl, tr, bl, br = ([k[0], k[1]], [k[2], k[3]], [k[4], k[5]], [k[6], k[7]])
     pin p, c = ([px, py], [s.x, s.y])
     val speed = 300
     ifs {

@@ -207,7 +207,7 @@ task Play () {
         set lives -= 1
         if lives == 0 {
             set lives, evolution = (3, 1)       ;; clear
-            set ends@+ = common.G.score
+            set ends[+] = common.G.score
         }
         physics.sprite_kill(other.spr)
         eng.play(SND.hit, 0.2)
@@ -242,7 +242,7 @@ task Play () {
         loop _, b in physics.overlap_list(pbody, :bullet) {
             player_hit(b, ends)
         }
-        until #ends > 0, ends@0
+        until #ends > 0, ends[0]
     }
 }
 

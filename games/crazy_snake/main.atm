@@ -8,7 +8,7 @@ val game   = import "../../lib/game.atm"
 
 val common = import "common.atm"
 
-ray.window [title="Crazy Snake", width=common.W, height=common.H]
+ray.window([title="Crazy Snake", width=common.W, height=common.H])
 
 val menu_ = import "menu.atm"
 val play_ = import "play.atm"

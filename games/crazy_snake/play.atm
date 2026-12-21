@@ -50,7 +50,7 @@ task Play () {
         set sq.ax, sq.ay = (0.5, 0.5)
         scene.sprite_reset2(sq, i * 20, j * 20)
         scene.body2(sq, 2, 2, 0, 0)
-        set snake_array@+ = sq
+        set snake_array[+] = sq
     }
     new_square(0, 2)
     new_square(0, 3)
@@ -90,7 +90,7 @@ task Play () {
     ;; head hit the snake: the death comes after the move, which it does not
     ;; change
     val func move_snake () {
-        val head = snake_array@0
+        val head = snake_array[0]
         var hx, hy = (head.x, head.y)
         ifs {
             direction == 1 => set hy -= 20
@@ -200,7 +200,7 @@ task Play () {
     } with {
         loop on :update {
             scene.overlap2(snake, coin, take_coin)
-            val head = snake_array@0
+            val head = snake_array[0]
             if (head.x > max) || (head.x < -max) {
                 dead()
             }
@@ -216,7 +216,7 @@ task Play () {
                 game.key_down(:Arrow.Down) && (current != 1) => set direction = 2
             }
 
-            if !scene.in_camera(snake_array@0) {
+            if !scene.in_camera(snake_array[0]) {
                 dead()
             }
         }
@@ -225,9 +225,9 @@ task Play () {
         ;; the update above, which takes the coin); from 50 on, the level
         ;; turns in each update
         loop i, e in effects {
-            await :update until common.G.score == e@0
+            await :update until common.G.score == e[0]
             set effect = i + 1
-            e@1()
+            e[1]()
         }
         await :update until common.G.score >= 50
         loop {
@@ -244,7 +244,7 @@ func trace (p) {
     var r = to.string(f) ++ " " ++ to.string(common.screen(), true) ++ " " ++ to.string(common.G.score) ++ " " ++ to.string(common.G.best_score)
     if p {
         val a = p.snake
-        val h, t, L = (a@0, a@(#a - 1), p.level)
+        val h, t, L = (a[0], a[#a - 1], p.level)
         set r = r ++ " " ++ to.string(p.dir()) ++ " " ++ to.string(p.effect()) ++ " " ++
             (if p.dead() => "1" => "0") ++ " " ++
             eng.tostring(h.x) ++ " " ++ eng.tostring(h.y) ++ " " ++

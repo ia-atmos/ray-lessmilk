@@ -46,21 +46,21 @@ val WALLS = &[ [0, 0, 0, 0, 1, 17.5], [common.W, 0, 1, 0, 1, 17.5] ]
 func Bricks (list, grp) {
     val slots = []
     loop _, d in list {
-        val b = physics.Body(sprite.Sprite(IMG.brick, d@0, d@1), grp)
+        val b = physics.Body(sprite.Sprite(IMG.brick, d[0], d[1]), grp)
         val s = b.spr
-        set s.ax, s.ay, s.sx, s.sy = (d@2, d@3, d@4, d@5)
+        set s.ax, s.ay, s.sx, s.sy = (d[2], d[3], d[4], d[5])
         set b.immovable = true
         set s.alive, s.exists, s.visible = (true, true, true)
-        set slots@+ = [ s=s, b=b ]
+        set slots[+] = [ s=s, b=b ]
     }
     :Group [ slots = slots ]
 }
 
 ;; shakeScreen: the camera, in y and in x, three tweens each, chained
 task Shake (k, i, t) {
-    await motion.Motion(world.Camera, &[@(k)=i], t)
-    await motion.Motion(world.Camera, &[@(k)=-i], t)
-    await motion.Motion(world.Camera, &[@(k)=0], t)
+    await motion.Motion(world.Camera, &[.[k]=i], t)
+    await motion.Motion(world.Camera, &[.[k]=-i], t)
+    await motion.Motion(world.Camera, &[.[k]=0], t)
 }
 
 ;; playerDie: the man falls; then (onComplete) playerInit
@@ -298,10 +298,10 @@ task Play () {
         ;; overlap(player, enemies): a jump on a penguin, or a death
         loop _, eb in physics.overlap_list(pbody, :enemy) {
             val e = eb.spr
-            val pc = physics.sprite_corners(player, corners@0)
-            val ec = physics.sprite_corners(e, corners@1)
+            val pc = physics.sprite_corners(player, corners[0])
+            val ec = physics.sprite_corners(e, corners[1])
             ;; player.bottomRight.y < enemy.topRight.y + 10
-            if !pbody.touching.down && (pc@7 < (ec@3 + 10)) && e.alive && player.alive {
+            if !pbody.touching.down && (pc[7] < (ec[3] + 10)) && e.alive && player.alive {
                 set pbody.vy = -150
                 enemy_die(e, false)
                 emit :stomp
@@ -325,7 +325,7 @@ task Play () {
                 set ra = (ra + 1) % n
             }
             set coin_x = ra
-            physics.sprite_reset(coin, cbody, COINS@ra@0, COINS@ra@1)
+            physics.sprite_reset(coin, cbody, COINS[ra][0], COINS[ra][1])
             emit @:global :coin
         }
 

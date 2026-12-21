@@ -63,15 +63,15 @@ func js_tostring (x) {
             val e = loop i, c in buf {
                 until c == 'e', i
                 if c != '.' {
-                    set digits@+ = c
+                    set digits[+] = c
                 }
             }
             loop {
-                while (#digits > 1) && (digits@# == '0')
-                set digits@# = nil
+                while (#digits > 1) && (digits[#] == '0')
+                set digits[#] = nil
             }
             val k = #digits
-            val n = to.number(buf@(e + 1, #buf)) + 1
+            val n = to.number(buf[e + 1, #buf]) + 1
             ifs {
                 (k <= n) && (n <= 21) => {
                     loop in (n - k) {
@@ -79,7 +79,7 @@ func js_tostring (x) {
                     }
                     digits
                 }
-                (0 < n) && (n <= 21) => digits@(0, n) ++ "." ++ digits@(n, k)
+                (0 < n) && (n <= 21) => digits[0, n] ++ "." ++ digits[n, k]
                 (-6 < n) && (n <= 0) => {
                     var s = data.copy("0.")
                     loop in (-n) {
@@ -88,7 +88,7 @@ func js_tostring (x) {
                     s ++ digits
                 }
                 else => {
-                    val m = if k > 1 => digits@(0, 1) ++ "." ++ digits@(1, k) => digits
+                    val m = if k > 1 => digits[0, 1] ++ "." ++ digits[1, k] => digits
                     m ++ "e" ++ (if n >= 1 => "+" => "-") ++ to.string(math.abs(n - 1))
                 }
             }
@@ -109,19 +109,19 @@ func js_tofixed (x, n) {
         val buf = to.stringf("%.400f", a)
         var ip = 0                              ;; digits of the integer part
         loop {
-            until buf@ip == '.'
+            until buf[ip] == '.'
             set ip += 1
         }
-        var d = buf@(0, ip) ++ buf@(ip + 1, ip + 1 + n)
-        if buf@(ip + 1 + n) >= '5' {            ;; a tie, or more: up
+        var d = buf[0, ip] ++ buf[ip + 1, ip + 1 + n]
+        if buf[ip + 1 + n] >= '5' {            ;; a tie, or more: up
             var i = #d - 1
             loop {
                 while i >= 0
-                if d@i != '9' {
-                    set d@i = d@i + 1
+                if d[i] != '9' {
+                    set d[i] = d[i] + 1
                     break
                 }
-                set d@i = '0'
+                set d[i] = '0'
                 set i -= 1
             }
             if i < 0 {                          ;; all were 9: one more digit
@@ -130,7 +130,7 @@ func js_tofixed (x, n) {
             }
         }
         val s = if x < 0 => "-" => ""           ;; "-0.00" for -0.001, as JavaScript
-        if n > 0 => s ++ d@(0, ip) ++ "." ++ d@(ip, #d) => s ++ d@(0, ip)
+        if n > 0 => s ++ d[0, ip] ++ "." ++ d[ip, #d] => s ++ d[0, ip]
     }
 }
 
@@ -211,15 +211,15 @@ func eng_font (f, size) {
         set f.sizes = []                ;; the fonts loaded, by size
     }
     val sz = math.floor(size)
-    if !f.sizes@sz {
+    if !f.sizes[sz] {
         val want = sz * ((f.asc + f.desc) / f.upem)
         ;; a size of 0 loads at 0 (raylib takes its default), as the C did
         val k = if want > 0 => math.max(1, math.floor((180 / want) + 0.5)) => 1
         val fnt = ray.font_ex(f.path, math.floor((want * k) + 0.5))
         ray.texture_filter(fnt, ray.FILTER_BILINEAR)
-        set f.sizes@sz = [ font=fnt, draw=want ]
+        set f.sizes[sz] = [ font=fnt, draw=want ]
     }
-    f.sizes@sz
+    f.sizes[sz]
 }
 val ENG_AUDIO  = [ tried = false ]
 val ENG_CLOCK  = [ now = 1000, fps = 60 ]
@@ -251,13 +251,13 @@ func eng_lines (s) {
     var l = data.copy("")
     loop _, c in s {
         if c == '\n' {
-            set lines@+ = l
+            set lines[+] = l
             set l = data.copy("")
         } else {
-            set l@+ = c
+            set l[+] = c
         }
     }
-    set lines@+ = l
+    set lines[+] = l
     lines
 }
 
@@ -360,12 +360,12 @@ val eng = [
     ;; loaded once per path (ray.texture)
     image = func (path, fw, fh) {
         val key = to.tag(path, :hash)    ;; a key of a cache is a tag
-        val t = ENG_IMAGES@key || do {
+        val t = ENG_IMAGES[key] || do {
             val tx = ray.texture(path)
             if ray.texture_id(tx) == 0 {
                 throw :error, "engine : cannot load image : " ++ path
             }
-            set ENG_IMAGES@key = tx
+            set ENG_IMAGES[key] = tx
             tx
         }
         val w, h = (ray.texture_width(t), ray.texture_height(t))
@@ -426,9 +426,9 @@ val eng = [
     sound = func (path) {
         eng_sound_init()
         val key = to.tag(path, :hash)
-        ENG_SOUNDS@key || do {
+        ENG_SOUNDS[key] || do {
             val snd = ray.sound(path)
-            set ENG_SOUNDS@key = snd
+            set ENG_SOUNDS[key] = snd
             snd
         }
     },
@@ -448,9 +448,9 @@ val eng = [
     music = func (path) {
         eng_sound_init()
         val key = to.tag(path, :hash)
-        ENG_MUSIC.by@key || do {
+        ENG_MUSIC.by[key] || do {
             val m = ray.music(path)
-            set ENG_MUSIC.by@key = m
+            set ENG_MUSIC.by[key] = m
             m
         }
     },
@@ -461,7 +461,7 @@ val eng = [
         loop _, x in ENG_MUSIC.playing {
             if x == m { return nil }
         }
-        set ENG_MUSIC.playing@+ = m
+        set ENG_MUSIC.playing[+] = m
     },
     stop_music = func (m) {
         ray.stop_music(m)

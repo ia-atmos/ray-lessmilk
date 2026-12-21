@@ -13,7 +13,7 @@ the indexes, and the units change everywhere.
 | `require "atmos.env.pico"`, `val pico = require 'pico'` | `include "../../lib/game.atm"`, which includes `env/raylib.atm` |
 | a file per task, ending in the task (`Enemy`), loaded with `val Enemy = require "enemy"` | `include "enemy.atm"`: the declarations of the file are visible after it; no value is returned |
 | `set ROBOT = [...]` in `consts.atm`: a global made by assignment | `val`: a variable must be declared; `set X = 10` is the error `invalid set : expected mutable variable` |
-| indexes from 1: `enemies_layers@1`, `math.random(1, 4)` for one of four | indexes from 0: `IMG_ENEMY@0`; one of four is `eng.rand(4)`, as in the original |
+| indexes from 1: `enemies_layers[1]`, `math.random(1, 4)` for one of four | indexes from 0: `IMG_ENEMY[0]`; one of four is `eng.rand(4)`, as in the original |
 | coordinates in percentages of the window (`[ '%', x=0.5, ... ]`) | pixels, as in the original |
 | `pico.output.draw.*` on `:draw`, layers, `pico.push/pop` per screen | `rl.*` and `eng.*` on `:rl.draw`; each screen draws in its own task, which ends with the screen |
 | `:key.dn [key=:Up]` events | `rl.key_down('UP')`, polled in `:update`, as the original polls `isDown`, through `Cursor()` |

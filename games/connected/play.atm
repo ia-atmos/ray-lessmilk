@@ -189,7 +189,7 @@ task Play () {
             if e.alive && e.selected {
                 spawn @(t.tw) motion.Motion(e, &[sx=2, sy=2], 300)
                 spawn @(t.tw) motion.Motion(e, &[alpha=0], 300)
-                set deleted@+ = [i=e.pos_i, j=e.pos_j]
+                set deleted[+] = [i=e.pos_i, j=e.pos_j]
                 set e.alive2 = false
             }
         }
@@ -220,12 +220,12 @@ task Play () {
         pin min = [6, 6, 6, 6, 6, 6]
         loop t in dots {
             val e = t.s
-            if e.alive && (e.pos_i < min@(e.pos_j)) && e.alive2 {
-                set min@(e.pos_j) = e.pos_i
+            if e.alive && (e.pos_i < min[e.pos_j]) && e.alive2 {
+                set min[e.pos_j] = e.pos_i
             }
         }
         loop i in 6 {
-            loop j in min@i {
+            loop j in min[i] {
                 spawn @dots Dot(j, i, false)
             }
         }

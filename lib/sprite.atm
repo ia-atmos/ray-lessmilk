@@ -75,7 +75,7 @@ func prop_get (o, k) {
         (k == :angle) && (o ?? :Sprite) => angle_get(o)
         (k == :angle) && (o ?? :Group2) => group_angle(o)
         (k == :width) && (o ?? :Sprite) => o.sx * o.img.fw
-        else => o@k
+        else => o[k]
     }
 }
 func prop_set (o, k, v) {
@@ -84,7 +84,7 @@ func prop_set (o, k, v) {
         (k == :angle) && (o ?? :Group2) => group_angle_set(o, v)
         (k == :width) && (o ?? :Sprite) => set o.sx = v / o.img.fw
         o ?? :Camera => world.camera_set(k, v)
-        else => set o@k = v
+        else => set o[k] = v
     }
 }
 
@@ -100,22 +100,22 @@ func sprite_add (s, name, frames, fps, loop_) {
         val n = (s.img.w // s.img.fw) * (s.img.h // s.img.fh)
         val all = []
         loop i in n {
-            set all@+ = i
+            set all[+] = i
         }
         all
     }
     val a = [ frames=fs, delay=1000/(fps || 60), loop=loop_ || false ]
-    set s.anims@name = a
+    set s.anims[name] = a
     set s.cur = a
     set s.playing = false
     set s.index = 0
-    set s.frame = fs@0
+    set s.frame = fs[0]
     a
 }
 
 ;; animations.play(name, [fps, loop])
 func sprite_play (s, name, fps, loop_) {
-    val a = s.anims@name
+    val a = s.anims[name]
     if a && ((a != s.cur) || !s.playing) {
         if fps {
             set a.delay = 1000 / fps
@@ -127,7 +127,7 @@ func sprite_play (s, name, fps, loop_) {
         set s.playing = true
         set s.index = 0
         set s.next = eng.now() + a.delay
-        set s.frame = a.frames@0
+        set s.frame = a.frames[0]
     }
 }
 
@@ -152,12 +152,12 @@ func sprite_update (s) {
         if s.index >= #a.frames {
             if a.loop {
                 set s.index = s.index % #a.frames
-                set s.frame = a.frames@(s.index)
+                set s.frame = a.frames[s.index]
             } else {
                 set s.playing = false       ;; onComplete
             }
         } else {
-            set s.frame = a.frames@(s.index)
+            set s.frame = a.frames[s.index]
         }
     }
 }

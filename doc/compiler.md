@@ -99,7 +99,7 @@ the same traces as before.
   Save the City creates are fields of a pinned table (`fin`); a letter
   owns its text (`set pub = t0`; since 2026-12-17 a field, `set pub.text = t`).
 - **Reported**: a fresh table given as an argument cannot receive a value
-  of the global block (`get([])` with `set out@+ = o`), while a pinned one
+  of the global block (`get([])` with `set out[+] = o`), while a pinned one
   can. **Answer:** as designed (after its birth, the floor of a fresh value
   does not rise); recorded for the author as a strange case, with a
   proposed refinement (the floor may rise to the outermost block). In

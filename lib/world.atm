@@ -28,7 +28,7 @@ val Physics = [
 ;; camera.x and camera.y set (Camera in lib/sprite.atm): kept in the bounds of
 ;; the world (Camera.checkBounds, with view.floor()), as the setter does
 func camera_set (k, v) {
-    set Camera@k = v
+    set Camera[k] = v
     if Camera.v2 {
         ;; Phaser 2: Camera.checkBounds
         if Camera.x <= Physics.x { set Camera.x = Physics.x }

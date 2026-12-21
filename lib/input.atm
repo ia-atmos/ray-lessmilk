@@ -21,13 +21,13 @@ val physics = import "physics.atm"
 
 func input_enable (s) {
     set s.input = [ down = false ]
-    set world.Physics.scr.inputs@+ = s
+    set world.Physics.scr.inputs[+] = s
 }
 
 ;; the sprite of an event of input: a global event cannot carry what a
 ;; screen owns, so it carries the index of the sprite in the list of the screen
 func input_of (e) {
-    world.Physics.scr.inputs@(e.i)
+    world.Physics.scr.inputs[e.i]
 }
 
 func input_disable_all () {

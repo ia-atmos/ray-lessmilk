@@ -36,8 +36,8 @@ func Group2 (x, y) {
 ;; which owns it; it is "fresh" (_cache[4] of Phaser) until its first
 ;; preUpdate. Returns the node.
 func node_add (g, n) {
-    set g.kids@+ = n                ;; the group adopts it
-    val k = g.kids@(#g.kids - 1)
+    set g.kids[+] = n                ;; the group adopts it
+    val k = g.kids[#g.kids - 1]
     if !k.wt {
         set k.wt = wt_new()
     }

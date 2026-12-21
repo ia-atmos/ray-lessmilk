@@ -47,7 +47,7 @@ func Cursor () {
 }
 
 func cursor_down (c, k) {
-    ray.key_down(k) && ((Keys.pressed@k || -1) > c.born)
+    ray.key_down(k) && ((Keys.pressed[k] || -1) > c.born)
 }
 
 ;; input.reset, which Phaser 1.1.3 does when a state starts (World.destroy):
@@ -63,7 +63,7 @@ func input_reset () {
 
 ;; game.input.keyboard.isDown(k), since the last reset
 func key_down (k) {
-    ray.key_down(k) && ((Keys.pressed@k || -1) > Input.reset)
+    ray.key_down(k) && ((Keys.pressed[k] || -1) > Input.reset)
 }
 
 ;; game.input.activePointer.isDown, since the last reset
@@ -124,10 +124,10 @@ task Game (w, h, ver) {
     spawn {
         loop e on :key.dn {
             if e.char {
-                set Keys.pressed@(e.char) = Keys.frame + 1      ;; by char
+                set Keys.pressed[e.char] = Keys.frame + 1      ;; by char
             }
             if e.key {
-                set Keys.pressed@(e.key) = Keys.frame + 1       ;; and by name
+                set Keys.pressed[e.key] = Keys.frame + 1       ;; and by name
             }
         }
     }
@@ -163,7 +163,7 @@ task Game (w, h, ver) {
             emit @:global :pre
             if Keys.frame == 1 {
                 loop _, r in motion.Tweens.add {
-                    set motion.Tweens.list@+ = r
+                    set motion.Tweens.list[+] = r
                 }
                 vector.clear(motion.Tweens.add)
             }

@@ -3,7 +3,7 @@
 
 
 
-ray.window [title="hello", width=350, height=350]
+ray.window([title="hello", width=350, height=350])
 
 spawn {
     await 1s

@@ -9,7 +9,7 @@ val game   = import "../../lib/game.atm"
 
 val common = import "common.atm"
 
-ray.window [title="Pixel War", width=common.W, height=common.H]
+ray.window([title="Pixel War", width=common.W, height=common.H])
 
 val intro_ = import "intro.atm"
 val play_  = import "play.atm"

@@ -33,15 +33,15 @@ val Arcade6 = [
 func poly6 (x, y, pts) {
     val ns = []
     loop i in #pts {
-        val p1 = pts@i
-        val p2 = if i < (#pts - 1) => pts@(i + 1) => pts@0
-        val ex, ey = (p2@0 - p1@0, p2@1 - p1@1)
+        val p1 = pts[i]
+        val p2 = if i < (#pts - 1) => pts[i + 1] => pts[0]
+        val ex, ey = (p2[0] - p1[0], p2[1] - p1[1])
         var nx, ny = (ey, -ex)
         val d = math.sqrt((nx * nx) + (ny * ny))
         if d > 0 {
             set nx, ny = (nx / d, ny / d)
         }
-        set ns@+ = [nx, ny]
+        set ns[+] = [nx, ny]
     }
     [ x=x, y=y, pts=pts, ns=ns ]
 }
@@ -54,12 +54,12 @@ func box6 (x, y, w, h) {
 ;; Polygon.scale: the points and the normals, scaled (not normalized again)
 func poly6_scale (p, sx, sy) {
     loop _, q in p.pts {
-        set q@0 = q@0 * sx
-        set q@1 = q@1 * sy
+        set q[0] = q[0] * sx
+        set q[1] = q[1] * sy
     }
     loop _, n in p.ns {
-        set n@0 = n@0 * sx
-        set n@1 = n@1 * sy
+        set n[0] = n[0] * sx
+        set n[1] = n[1] * sy
     }
 }
 
@@ -78,7 +78,7 @@ func sat6_flatten (pts, nx, ny) {
     var mn = MAX_VALUE
     var mx = -MAX_VALUE
     loop _, p in pts {
-        val d = (p@0 * nx) + (p@1 * ny)
+        val d = (p[0] * nx) + (p[1] * ny)
         if d < mn { set mn = d }
         if d > mx { set mx = d }
     }
@@ -134,12 +134,12 @@ func sat6_test (a, b) {
     val r = Arcade6.r
     var sep = false
     loop _, n in a.ns {
-        set sep = sat6_axis(a, b, n@0, n@1)
+        set sep = sat6_axis(a, b, n[0], n[1])
         until sep
     }
     if !sep {
         loop _, n in b.ns {
-            set sep = sat6_axis(a, b, n@0, n@1)
+            set sep = sat6_axis(a, b, n[0], n[1])
             until sep
         }
     }
@@ -152,10 +152,10 @@ func sat6_test (a, b) {
 ;; physics.setBounds(x, y, w, h): the four walls, 100 px thick
 func walls6 (x, y, w, h) {
     vector.clear(Arcade6.walls)
-    set Arcade6.walls@+ = box6(x - 100, y, 100, h)
-    set Arcade6.walls@+ = box6(x + w, y, 100, h)
-    set Arcade6.walls@+ = box6(x, y - 100, w, 100)
-    set Arcade6.walls@+ = box6(x, y + h, w, 100)
+    set Arcade6.walls[+] = box6(x - 100, y, 100, h)
+    set Arcade6.walls[+] = box6(x + w, y, 100, h)
+    set Arcade6.walls[+] = box6(x, y - 100, w, 100)
+    set Arcade6.walls[+] = box6(x, y + h, w, 100)
 }
 
 ;; Body of 1.1.6, for a sprite (lib/sprite.atm) that has `dx`, `dy` (the
@@ -188,13 +188,13 @@ func sprite_h6 (s) { s.sy * s.img.fh }
 ;; updateBounds: from the points
 func body6_bounds (b) {
     val p = b.poly
-    var x0, x1 = (p.pts@0@0, p.pts@0@0)
-    var y0, y1 = (p.pts@0@1, p.pts@0@1)
+    var x0, x1 = (p.pts[0][0], p.pts[0][0])
+    var y0, y1 = (p.pts[0][1], p.pts[0][1])
     loop _, q in p.pts {
-        if q@0 < x0 { set x0 = q@0 }
-        if q@0 > x1 { set x1 = q@0 }
-        if q@1 < y0 { set y0 = q@1 }
-        if q@1 > y1 { set y1 = q@1 }
+        if q[0] < x0 { set x0 = q[0] }
+        if q[0] > x1 { set x1 = q[0] }
+        if q[1] < y0 { set y0 = q[1] }
+        if q[1] > y1 { set y1 = q[1] }
     }
     set b.left, b.right = (x0 + p.x, x1 + p.x)
     set b.top, b.bottom = (y0 + p.y, y1 + p.y)
@@ -232,13 +232,13 @@ func body6_walls (b) {
         var hit = false
         sat6_clear()
         ifs {
-            sat6_test(ws@0, p) => {
+            sat6_test(ws[0], p) => {
                 set k.left = true
                 set p.x, p.y = (p.x + r.vx, p.y + r.vy)
                 set k.x, k.y = (math.floor(p.x), math.floor(p.y))
                 set hit = true
             }
-            sat6_test(ws@1, p) => {
+            sat6_test(ws[1], p) => {
                 set k.right = true
                 set p.x, p.y = (p.x + r.vx, p.y + r.vy)
                 set k.x, k.y = (math.floor(p.x), math.floor(p.y))
@@ -247,13 +247,13 @@ func body6_walls (b) {
         }
         sat6_clear()
         ifs {
-            sat6_test(ws@2, p) => {
+            sat6_test(ws[2], p) => {
                 set k.up = true
                 set p.x, p.y = (p.x + r.vx, p.y + r.vy)
                 set k.x, k.y = (math.floor(p.x), math.floor(p.y))
                 set hit = true
             }
-            sat6_test(ws@3, p) => {
+            sat6_test(ws[3], p) => {
                 set k.down = true
                 set p.x, p.y = (p.x + r.vx, p.y + r.vy)
                 set k.x, k.y = (math.floor(p.x), math.floor(p.y))
@@ -442,20 +442,20 @@ func Tilemap6 (rows, tw, th) {
     val data = []
     loop _, row in rows {
         loop i in #row {
-            set data@+ = row@i - 48        ;; a digit per tile
+            set data[+] = row[i] - 48        ;; a digit per tile
         }
     }
-    :Tilemap6 [ data=data, w=#rows@0, h=#rows, tw=tw, th=th, collides=[], faces=[], callbacks=[], tiles=[] ]
+    :Tilemap6 [ data=data, w=#rows[0], h=#rows, tw=tw, th=th, collides=[], faces=[], callbacks=[], tiles=[] ]
 }
 
 func map6_at (m, x, y) {
-    if (x >= 0) && (x < m.w) && (y >= 0) && (y < m.h) => m.data@((y * m.w) + x) => 0
+    if (x >= 0) && (x < m.w) && (y >= 0) && (y < m.h) => m.data[(y * m.w) + x] => 0
 }
 
 ;; a tile there (0 is none, as null in Phaser) that collides
 func map6_collides (m, x, y) {
     val t = map6_at(m, x, y)
-    (t != 0) && (m.collides@t == true)
+    (t != 0) && (m.collides[t] == true)
 }
 
 ;; setCollisionBetween(a, b): the tiles of these indices collide, with their
@@ -464,15 +464,15 @@ func map6_collision (m, a, b) {
     var i = a
     loop {
         while i <= b
-        set m.collides@i = true
+        set m.collides[i] = true
         set i += 1
     }
     loop y in m.h {
         loop x in m.w {
             val t = map6_at(m, x, y)
-            if (t != 0) && m.collides@t {
+            if (t != 0) && m.collides[t] {
                 val n = (y * m.w) + x
-                set m.faces@n = [
+                set m.faces[n] = [
                     top    = !map6_collides(m, x, y - 1),
                     bottom = !map6_collides(m, x, y + 1),
                     left   = !map6_collides(m, x - 1, y),
@@ -504,13 +504,13 @@ func map6_tiles (m, x0, y0, w0, h0) {
             while wx < (tx + tw)
             if (wy < m.h) && (wx < m.w) {
                 val t = map6_at(m, wx, wy)
-                if (t != 0) && (m.collides@t || m.callbacks@t) {
+                if (t != 0) && (m.collides[t] || m.callbacks[t]) {
                     val n = (wy * m.w) + wx
-                    if !m.tiles@n {
-                        set m.tiles@n = [ x=wx * m.tw, y=wy * m.th, right=(wx * m.tw) + m.tw,
-                                          bottom=(wy * m.th) + m.th, index=t, face=m.faces@n ]
+                    if !m.tiles[n] {
+                        set m.tiles[n] = [ x=wx * m.tw, y=wy * m.th, right=(wx * m.tw) + m.tw,
+                                          bottom=(wy * m.th) + m.th, index=t, face=m.faces[n] ]
                     }
-                    set out@+ = m.tiles@n
+                    set out[+] = m.tiles[n]
                 }
             }
             set wx += 1
@@ -538,7 +538,7 @@ func tile6_separate (m, b, t) {
     if (iw == 0) || (ih == 0) {
         return false
     }
-    val cb = m.callbacks@(t.index)
+    val cb = m.callbacks[t.index]
     if cb && (cb(b, t) == false) {
         return false
     }

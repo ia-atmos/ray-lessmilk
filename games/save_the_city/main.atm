@@ -10,7 +10,7 @@ val game   = import "../../lib/game.atm"
 
 val common = import "common.atm"
 
-ray.window [title="Save the City", width=common.W, height=common.H]
+ray.window([title="Save the City", width=common.W, height=common.H])
 
 val play_ = import "play.atm"
 

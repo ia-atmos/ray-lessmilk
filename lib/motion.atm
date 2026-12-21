@@ -81,15 +81,15 @@ task Motion (obj, goal, ms, ease, delay) {
     pin from = []
     pin end = []
     loop k, v in goal {
-        set from@k = sprite.prop_get(obj, k)
-        set end@k = if type(v) == :bytes => from@k + to.number(v) => v
+        set from[k] = sprite.prop_get(obj, k)
+        set end[k] = if type(v) == :bytes => from[k] + to.number(v) => v
     }
     ;; the record, in the list of the manager (TweenManager.add): the list
     ;; is global and the object is not (`set :out` refers only to tasks and
     ;; pools), so the record only marks the place of this tween in the list,
     ;; and the pass asks the task to move
-    set Tweens.add@+ = :Tween [ dead = false ]
-    val r = Tweens.add@(#Tweens.add - 1)
+    set Tweens.add[+] = :Tween [ dead = false ]
+    val r = Tweens.add[#Tweens.add - 1]
     defer {
         set r.dead = true                   ;; pendingDelete
     }
@@ -102,7 +102,7 @@ task Motion (obj, goal, ms, ease, delay) {
             val e = if t > 1 => 1 => t
             val v = f(e)
             loop k, x in end {
-                sprite.prop_set(obj, k, from@k + ((x - from@k) * v))
+                sprite.prop_set(obj, k, from[k] + ((x - from[k]) * v))
             }
             until e == 1                    ;; onComplete
         }
@@ -116,7 +116,7 @@ func tweens_pass () {
     var n = #Tweens.list
     loop {
         while i < n
-        val r = Tweens.list@i
+        val r = Tweens.list[i]
         if !r.dead {
             emit @:global :tween.step [r=r, now=now]
         }
@@ -128,7 +128,7 @@ func tweens_pass () {
         }
     }
     loop _, r in Tweens.add {
-        set Tweens.list@+ = r
+        set Tweens.list[+] = r
     }
     vector.clear(Tweens.add)
 }

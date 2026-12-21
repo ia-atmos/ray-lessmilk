@@ -101,7 +101,7 @@ task Play () {
 
     val func draw_level () {
         eng.play(SND.next, 0.1)
-        loop i, row in levels_.MAP@level {
+        loop i, row in levels_.MAP[level] {
             loop j, k in row {
                 if k != 0 {
                     add_tile((j * common.TILE) + common.OX, (i * common.TILE) + common.OY, k)
@@ -109,7 +109,7 @@ task Play () {
             }
         }
         set expl.x, expl.y = (common.W/2, common.H - 35)
-        set expl.s = levels_.TEXT@level
+        set expl.s = levels_.TEXT[level]
         set expl.sx, expl.sy = (0.1, 0.1)
         spawn @tweens motion.Motion(expl, &[sx=1, sy=1], 1000, motion.Ease.bounce_out)
     }

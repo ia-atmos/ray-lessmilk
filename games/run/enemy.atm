@@ -22,7 +22,7 @@ pin IMG = [
 ;; draws of the original in the same order
 func new_enemy () {
     val kind = if eng.rand(2) == 1 => 0 => 1
-    val img = IMG.enemy@kind
+    val img = IMG.enemy[kind]
     val ew, eh = (img.fw, img.fh)
     val side = eng.rand(4)
     val x, y, tox, toy = match side {
@@ -36,7 +36,7 @@ func new_enemy () {
 
 task Enemy (kind, x, y, tox, toy) {
     val body = physics.Body(do {
-        val sp = sprite.Sprite(IMG.enemy@kind, x, y)
+        val sp = sprite.Sprite(IMG.enemy[kind], x, y)
         set sp.ax, sp.ay = (0.5, 0.5)
         sprite.angle_set(sp, 90 + ((math.atan2(y - toy, x - tox) * 180) / math.pi))
         sp

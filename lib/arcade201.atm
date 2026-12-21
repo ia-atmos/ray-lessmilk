@@ -76,7 +76,7 @@ func scene_pre201 (g) {
     loop {
         while i > 0
         set i -= 1
-        val k = g.kids@i
+        val k = g.kids[i]
         ifs {
             k ?? :Group2 => scene_pre201(k)
             (k ?? :Sprite) && k.fresh => {
@@ -113,7 +113,7 @@ func scene_post201 (g) {
     loop {
         while i > 0
         set i -= 1
-        val k = g.kids@i
+        val k = g.kids[i]
         ifs {
             k ?? :Group2 => scene_post201(k)
             (k ?? :Sprite) && (k.exists != false) && k.body => body201_post(k)
@@ -280,25 +280,25 @@ func Tilemap201 (data, w, h, tw, th) {
 }
 
 func map201_at (m, x, y) {
-    if (x >= 0) && (x < m.w) && (y >= 0) && (y < m.h) => m.data@((y * m.w) + x) => 0
+    if (x >= 0) && (x < m.w) && (y >= 0) && (y < m.h) => m.data[(y * m.w) + x] => 0
 }
 
 func map201_collides (m, x, y) {
     val t = map201_at(m, x, y)
-    (t != 0) && (m.collides@t == true)
+    (t != 0) && (m.collides[t] == true)
 }
 
 func map201_collision (m, a, b) {
     var i = a
     loop {
         while i <= b
-        set m.collides@i = true
+        set m.collides[i] = true
         set i += 1
     }
     loop y in m.h {
         loop x in m.w {
             if map201_collides(m, x, y) {
-                set m.faces@((y * m.w) + x) = [
+                set m.faces[(y * m.w) + x] = [
                     top    = !map201_collides(m, x, y - 1),
                     bottom = !map201_collides(m, x, y + 1),
                     left   = !map201_collides(m, x - 1, y),
@@ -428,7 +428,7 @@ func tiles201_collide (m, s) {
         loop {
             while wx < (tx + tw)
             if (wy < m.h) && (wx < m.w) && (map201_at(m, wx, wy) != 0) {
-                val f = m.faces@((wy * m.w) + wx) || arcade116.NO_FACES
+                val f = m.faces[(wy * m.w) + wx] || arcade116.NO_FACES
                 tile201_separate(b, [ x=wx * m.tw, y=wy * m.th, w=m.tw, h=m.th ], f)
             }
             set wx += 1

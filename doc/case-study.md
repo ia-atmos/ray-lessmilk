@@ -120,7 +120,7 @@ after another, each relative to where the group is:
 task Shake (g) {
     val m, t = (15, 50)
     loop _, d in [ [-m, t], [m*2, t*2], [-m, t], ... ] {
-        await Motion(g, [y=(if d@0 >= 0 => "+" => "") ++ tostring(d@0)], d@1)
+        await Motion(g, [y=(if d[0] >= 0 => "+" => "") ++ tostring(d[0])], d[1])
     }
 }
 ```

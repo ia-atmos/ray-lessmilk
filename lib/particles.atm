@@ -31,7 +31,7 @@ func Emitter (img, max) {
     val keys = []
     if many {
         loop in max {
-            set keys@+ = img@(eng.rnd_integer_in_range(0, #img))      ;; rnd.pick
+            set keys[+] = img[eng.rnd_integer_in_range(0, #img)]      ;; rnd.pick
         }
     }
     :Emitter [
@@ -71,18 +71,18 @@ func emitter_start (e, explode, lifespan, frequency, quantity) {
 task Particle (e) {
     var slot = 0
     loop {
-        while e.busy@slot
+        while e.busy[slot]
         set slot += 1
     }
-    set e.busy@slot = true
+    set e.busy[slot] = true
     defer {
-        set e.busy@slot = false
+        set e.busy[slot] = false
     }
-    val b = physics.Body(sprite.Sprite(if e.keys => e.keys@slot => e.img, e.x, e.y), :particle)
+    val b = physics.Body(sprite.Sprite(if e.keys => e.keys[slot] => e.img, e.x, e.y), :particle)
     val s = b.spr
     set s.ax, s.ay = (0.5, 0.5)
     set pub.s = s
-    set e.sprites@+ = s
+    set e.sprites[+] = s
     set b.none = true                       ;; allowCollision.none
     defer {
         physics.body_remove(b)

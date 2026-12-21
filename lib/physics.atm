@@ -155,7 +155,7 @@ func sprite_drawn (s) {
 ;; world only after its first preUpdate.
 func Body (spr, group) {
     ;; the list of the screen owns the body (and its sprite, if a new one)
-    set world.Physics.scr.bodies@+ = :Body [
+    set world.Physics.scr.bodies[+] = :Body [
         spr = spr,
         group = group,
         w = spr.img.fw * spr.sx, h = spr.img.fh * spr.sy,
@@ -181,7 +181,7 @@ func Body (spr, group) {
         allow = [ up=true, down=true, left=true, right=true ],  ;; allowCollision
         live = false,                   ;; in the quadtree of this frame
     ]
-    val b = world.Physics.scr.bodies@(#world.Physics.scr.bodies - 1)
+    val b = world.Physics.scr.bodies[#world.Physics.scr.bodies - 1]
     sprite_drawn(b.spr)
     b
 }
@@ -425,11 +425,11 @@ func qt_insert (q, b) {
     if q.nodes {
         val i = qt_index(q, b)
         if i != -1 {
-            qt_insert(q.nodes@i, b)
+            qt_insert(q.nodes[i], b)
             return nil
         }
     }
-    set q.objects@+ = b
+    set q.objects[+] = b
     if (#q.objects > 10) && (q.level < 4) {
         if !q.nodes {
             qt_split(q)
@@ -437,9 +437,9 @@ func qt_insert (q, b) {
         var i = 0
         loop {
             while i < #q.objects
-            val j = qt_index(q, q.objects@i)
+            val j = qt_index(q, q.objects[i])
             if j != -1 {
-                qt_insert(q.nodes@j, vector.remove(q.objects, i))
+                qt_insert(q.nodes[j], vector.remove(q.objects, i))
             } else {
                 set i += 1
             }
@@ -453,15 +453,15 @@ func qt_retrieve (q, b, out) {
         return out          ;; a screen before its first frame: no quadtree
     }
     loop _, o in q.objects {
-        set out@+ = o
+        set out[+] = o
     }
     if q.nodes {
         val i = qt_index(q, b)
         if i != -1 {
-            qt_retrieve(q.nodes@i, b, out)
+            qt_retrieve(q.nodes[i], b, out)
         } else {
             loop k in 4 {
-                qt_retrieve(q.nodes@k, b, out)
+                qt_retrieve(q.nodes[k], b, out)
             }
         }
     }
@@ -481,7 +481,7 @@ func overlap_list (a, group) {
     pin found = []          ;; pinned: a fresh [] would not receive the bodies
     loop _, b in qt_retrieve(world.Physics.scr.qt, a, found) {
         if (b.group == group) && (b != a) && overlap(a, b) {
-            set out@+ = b
+            set out[+] = b
         }
     }
     out
@@ -490,7 +490,7 @@ func overlap_list (a, group) {
 ;; the first of them, or nil
 func overlap_any (a, group) {
     pin l = overlap_list(a, group)
-    if #l > 0 => l@0 => nil
+    if #l > 0 => l[0] => nil
 }
 
 ;; ArcadePhysics.separateX and separateY (axis :x or :y), OVERLAP_BIAS 4
@@ -654,7 +654,7 @@ func Group (img, n, grp) {
         val b = Body(sprite.Sprite(img, 0, 0), grp)
         val s = b.spr
         set s.alive, s.exists, s.visible = (false, false, false)
-        set slots@+ = [ s=s, b=b ]
+        set slots[+] = [ s=s, b=b ]
     }
     :Group [ slots = slots ]
 }
@@ -681,7 +681,7 @@ func group_living (g) {
     val out = []
     loop _, x in g.slots {
         if x.s.exists {
-            set out@+ = x
+            set out[+] = x
         }
     }
     out

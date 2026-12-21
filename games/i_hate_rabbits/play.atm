@@ -57,7 +57,7 @@ task Rabbit (angle, i, cw) {
         }
         val k = await :space &[taken=false]
         set k.taken = true
-        eng.play(SND.vowels@(eng.rand(5)), 0.3)
+        eng.play(SND.vowels[eng.rand(5)], 0.3)
         val d = (cw / 2) + 90
         val jx = (common.W/2) + (d * math.cos(r.rot - (math.pi / 2)))
         val jy = (common.H/2) + (d * math.sin(r.rot - (math.pi / 2)))
@@ -138,7 +138,7 @@ task Play () {
         if common.G.level == 1 {
             spawn @tweens motion.Motion(start, &[alpha=0], 500)
         }
-        loop i, k in level_.MAP@(common.G.level) {
+        loop i, k in level_.MAP[common.G.level] {
             if k != 0 {
                 spawn @rabbits Rabbit(i * (math.pi / 10), i, cw)
             }

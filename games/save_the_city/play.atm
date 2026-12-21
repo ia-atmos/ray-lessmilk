@@ -65,7 +65,7 @@ task Shake (g) {
     loop _, d in [ [-m, t], [m*2, t*2], [-m, t],
                    [-m, t], [m*2, t*2], [-m, t],
                    [-m/2, t], [m, t*2], [-m/2, t] ] {
-        await motion.Motion(g, [y=(if d@0 >= 0 => "+" => "") ++ to.string(d@0)], d@1)
+        await motion.Motion(g, [y=(if d[0] >= 0 => "+" => "") ++ to.string(d[0])], d[1])
     }
 }
 
@@ -126,10 +126,10 @@ task Play () {
         ;; draw_sentence: the letters of the next sentence
         var s = nil
         val func draw_sentence () {
-            set s = SENTENCES@(common.Save.level)
+            set s = SENTENCES[common.Save.level]
             loop i in #s {
-                if s@i != ' ' {
-                    val c = to.stringf("%c", s@i)
+                if s[i] != ' ' {
+                    val c = to.stringf("%c", s[i])
                     val offset = ((common.W - (#s * 13)) / 2) + (i * 13)
                     val t = sprite.Text(offset, common.H - 40, c, 20, 0, eng.FONT_MONO)
                     set t.alpha = 0
@@ -150,10 +150,10 @@ task Play () {
             if (common.Save.level == 1) && (common.Save.i == 1) {
                 spawn @tweens motion.Motion(tuto, &[alpha=0], 500)
             }
-            if (common.Save.i < #s) && (s@(common.Save.i) == ' ') {
+            if (common.Save.i < #s) && (s[common.Save.i] == ' ') {
                 set common.Save.i += 1
             }
-            val k = if common.Save.i < #s => s@(common.Save.i) => nil     ;; isDown(charCode - 32): the key of the char
+            val k = if common.Save.i < #s => s[common.Save.i] => nil     ;; isDown(charCode - 32): the key of the char
             k && game.key_down(k)
         }
         val func post () {
