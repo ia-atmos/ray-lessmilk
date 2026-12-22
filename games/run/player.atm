@@ -1,0 +1,66 @@
+import math
+
+val eng = import "../../lib/engine.atm"
+
+pin IMG = eng.image(_G.C.A ++ "images/player.png", 20, 24)
+
+val VEL = 300
+
+val DIRS = &[
+    &[key=:Arrow.Left,  dx=-1, dy=0,  frame=6],
+    &[key=:Arrow.Right, dx=1,  dy=0,  frame=2],
+    &[key=:Arrow.Up,    dx=0,  dy=-1, frame=4],
+    &[key=:Arrow.Down,  dx=0,  dy=1,  frame=0],
+]
+
+func held () {
+    loop _, d in DIRS {
+        if ray.key_down(d.key) {
+            return d
+        }
+    }
+    nil
+}
+
+func clamp (v, max) {
+    math.max(0, math.min(max, v))
+}
+
+task Player () {
+    set pub = [
+        x = _G.C.W / 2,
+        y = _G.C.H / 2,
+        w = IMG.fw,
+        h = IMG.fh,
+    ]
+    var frame = 6
+
+    spawn {
+        loop on :draw {
+            eng.draw(IMG, frame, pub.x, pub.y)
+        }
+    }
+
+    loop {
+        await :frame until held()
+        val dir = held()
+        watching :frame until held() != dir {
+            par {
+                loop e on :frame {
+                    val d = (VEL * e.us) / 1000000
+                    set pub.x = clamp(pub.x + (dir.dx * d), _G.C.W - pub.w)
+                    set pub.y = clamp(pub.y + (dir.dy * d), _G.C.H - pub.h)
+                }
+            } with {
+                loop {
+                    set frame = dir.frame
+                    await 100ms
+                    set frame = dir.frame + 1
+                    await 100ms
+                }
+            }
+        }
+    }
+}
+
+Player

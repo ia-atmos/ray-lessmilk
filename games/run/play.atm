@@ -1,82 +1,69 @@
 import math, to
 
-val eng     = import "../../lib/engine.atm"
-val world   = import "../../lib/world.atm"
-val sprite  = import "../../lib/sprite.atm"
-val motion  = import "../../lib/motion.atm"
-val physics = import "../../lib/physics.atm"
-val game    = import "../../lib/game.atm"
+val eng    = import "../../lib/engine.atm"
+val Player = import "player.atm"
+val Enemy  = import "enemy.atm"
 
-val enemy   = import "enemy.atm"
+func hit (a, b) {
+    ray.check_collision_recs(a.x, a.y, a.w, a.h, b.x, b.y, b.w, b.h)
+}
 
-pin IMG = [
-    player = eng.image(_G.C.A ++ "images/player.png", 20, 24),
-]
+func help (alpha) {
+    eng.text("use the arrow keys to move", math.floor(_G.C.W/2) + 1, _G.C.H - 50, 20, nil, 0.5, 1, 0, alpha)
+}
 
 task Play () {
-    pin phys = spawn physics.Physics_screen()
-    set :out world.Physics.scr = phys
-    pin keys = game.Cursor()
-    spawn {
-        loop on :draw {
-            ray.clear(_G.C.BG)
-        }
-    }
-    pin player = spawn sprite.Sprite(IMG.player, _G.C.W/2, _G.C.H/2)
-    val body = physics.Body(player, :player)
-    set body.world = true
-    sprite.sprite_add(player, :bottom, &[0, 1], 10, true)
-    sprite.sprite_add(player, :top,    &[4, 5], 10, true)
-    sprite.sprite_add(player, :right,  &[2, 3], 10, true)
-    sprite.sprite_add(player, :left,   &[6, 7], 10, true)
-
-    pin enemies = tasks(60)
-
-    pin label = [
-        score = spawn sprite.Text(15, 10, "score: 0", 20),
-        keys  = spawn sprite.Text(math.floor(_G.C.W/2) + 1, _G.C.H - 50, "use the arrow keys to move", 20),
-    ]
-    set label.keys.ax, label.keys.ay = (0.5, 1)
+    pin player = spawn Player()
+    pin enemies = tasks()
     var score = 0
 
     spawn {
-        await :key.dn &[key=:Arrow.Up]
-        await :update
-        await motion.Motion(label.keys, &[alpha=0], 800)
+        loop on :draw {
+            eng.text("score: " ++ to.string(score), 15, 10, 20)
+        }
     }
 
     spawn {
-        loop on :update {
-            set body.vx, body.vy = (0, 0)
-            ifs {
-                game.cursor_down(keys, :Arrow.Left)  => { set body.vx = -300 ; sprite.sprite_play(player, :left)   }
-                game.cursor_down(keys, :Arrow.Right) => { set body.vx =  300 ; sprite.sprite_play(player, :right)  }
-                game.cursor_down(keys, :Arrow.Up)    => { set body.vy = -300 ; sprite.sprite_play(player, :top)    }
-                game.cursor_down(keys, :Arrow.Down)  => { set body.vy =  300 ; sprite.sprite_play(player, :bottom) }
-                else => sprite.sprite_stop(player)
+        watching :key.dn &[key=:Arrow.Up] {
+            loop on :draw {
+                help(1)
+            }
+        }
+        var alpha = 1
+        watching 800ms {
+            par {
+                loop e on :frame {
+                    set alpha -= e.us / 800000
+                }
+            } with {
+                loop on :draw {
+                    help(alpha)
+                }
             }
         }
     }
 
     spawn {
-        await :update
         loop {
-            spawn @enemies enemy.Enemy(enemy.new_enemy())
-            await game.Wait(500)
+            spawn @enemies Enemy()
+            await 500ms
         }
     }
 
     spawn {
-        await :update
         loop {
             set score += 1
-            set label.score.s = "score: " ++ to.string(score)
-            await game.Wait(1000)
+            await 1s
         }
     }
 
-    await :overlap until physics.overlap_any(body, :enemy)
-    score
+    loop on :frame {
+        loop e in enemies {
+            if hit(player, e) {
+                return score
+            }
+        }
+    }
 }
 
 Play

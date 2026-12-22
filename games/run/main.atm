@@ -1,5 +1,3 @@
-val game = import "../../lib/game.atm"
-
 set _G.C = &[
     W  = 350,
     H  = 350,
@@ -16,7 +14,11 @@ ray.window <- [
 val Play = import "play.atm"
 val Over = import "over.atm"
 
-spawn game.Game(_G.C.W, _G.C.H)
+spawn {
+    loop on :draw {
+        ray.clear(_G.C.BG)
+    }
+}
 
 loop {
     val score = await Play()
