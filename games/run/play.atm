@@ -79,4 +79,4 @@ task Play () {
     score
 }
 
-[Play=Play]
+Play

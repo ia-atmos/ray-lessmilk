@@ -13,12 +13,12 @@ ray.window <- [
     height = _G.C.H,
 ]
 
-val play = import "play.atm"
-val over = import "over.atm"
+val Play = import "play.atm"
+val Over = import "over.atm"
 
 spawn game.Game(_G.C.W, _G.C.H)
 
 loop {
-    val score = await play.Play()
-    await over.Over(score)
+    val score = await Play()
+    await Over(score)
 }

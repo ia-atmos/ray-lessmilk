@@ -28,4 +28,4 @@ task Over (score) {
     }
 }
 
-[Over=Over]
+Over
