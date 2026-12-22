@@ -20,8 +20,8 @@ ROOT=$(pwd)
 mkdir -p ext
 
 RAYLIB_TAG=6.2
-LANG_REV=c2dcd5f7        # lang main (2026-12-22: tasks(n, f), the order of a pool; MIGRATE 9k)
-ENVRAY_REV=3254593       # env-ray main (2026-12-21: index merged)
+LANG_REV=362e041a        # lang main (2026-12-22: until with a lambda, one law for ++; MIGRATE 9l)
+ENVRAY_REV=8da08f8c      # env-ray main (2026-12-22: pin of lang only)
 ORIGINALS_REV=bf5ef89
 STUDENT_REV=3e24458
 
