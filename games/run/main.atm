@@ -1,8 +1,17 @@
 val game = import "../../lib/game.atm"
 
-set _G.C = &[W=350, H=350, BG=0x34495EFF, A="assets/1/"]
+set _G.C = &[
+    W  = 350,
+    H  = 350,
+    BG = 0x34495EFF,
+    A  = "assets/1/",
+]
 
-ray.window([title="Run!", width=_G.C.W, height=_G.C.H])
+ray.window <- [
+    title  = "Run!",
+    width  = _G.C.W,
+    height = _G.C.H,
+]
 
 val play = import "play.atm"
 val over = import "over.atm"
