@@ -1,6 +1,7 @@
 #!/bin/sh
 # Runs a run on the original (in the browser) and on the port, and compares
 # their traces line by line; the screens of SHOTS are saved side by side.
+# A run with no .out has no trace in the port: only its screens are saved.
 #
 #   tools/compare.sh <game> <run>       e.g. tools/compare.sh run play
 #
@@ -34,7 +35,9 @@ for f in sys.argv[2:]:
     s.save(f"{o}/side-{f}.png")
 PY
 
-if cmp -s $O/orig.out $O/port.out; then
+if [ ! -f tst/$g/$r.out ]; then
+    echo "compare: $g $r: no trace, see $O/side-*.png"
+elif cmp -s $O/orig.out $O/port.out; then
     echo "compare: $g $r: the same ($(wc -l < $O/orig.out) frames)"
 else
     echo "compare: $g $r: the first difference:"

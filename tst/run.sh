@@ -73,7 +73,28 @@ else
     fail sprite
 fi
 
-# the games: each run against the trace of the original (tools/compare.sh)
+# the frames of the screens of a run: its SHOTS, and one every EVERY
+EVERY=60
+frames () {     # <frames> <shots>
+    { seq $EVERY $EVERY $1; for f in $2; do echo $f; done; } | sort -nu
+}
+
+# a run checked by its screens (no .out): tst/<game>/<run>-<f>.png;
+# SAVE=1 stores them as the reference
+shots () {      # <game> <run>
+    rm -f "$OUT/$1-$2"-*.png
+    sh=$(for f in $(frames $FRAMES "$SHOTS"); do printf "%s:%s," $f "$OUT/$1-$2-$f.png"; done)
+    RL_FRAMES=$FRAMES RL_SEED=$SEED RL_FPS=$FPS RL_INPUT=$INPUT RL_SHOT=${sh%,} "$OUT/$1" 2>"$OUT/$1-$2.err" >/dev/null
+    st=$?
+    [ $st = 0 ] || return 1
+    for f in $(frames $FRAMES "$SHOTS"); do
+        [ -n "$SAVE" ] && cp "$OUT/$1-$2-$f.png" tst/$1/$2-$f.png
+        cmp -s tst/$1/$2-$f.png "$OUT/$1-$2-$f.png" || { echo "  screen $f differs"; return 1; }
+    done
+}
+
+# the games: each run against the trace of the original (tools/compare.sh),
+# or against its screens
 for dir in games/${GAME:-*}/; do
     g=$(basename $dir)
     build games/$g/main "$OUT/$g" || { fail "$g (build)"; continue; }
@@ -81,6 +102,10 @@ for dir in games/${GAME:-*}/; do
         r=$(basename $run .run)
         FRAMES=600; SEED=1; FPS=60; INPUT=; SHOTS=
         . "./$run"
+        if [ ! -f tst/$g/$r.out ]; then
+            if shots $g $r; then ok "$g $r"; else fail "$g $r (exit $st)"; fi
+            continue
+        fi
         RL_FRAMES=$FRAMES RL_SEED=$SEED RL_FPS=$FPS RL_INPUT=$INPUT "$OUT/$g" 2>"$OUT/$g-$r.err" > "$OUT/$g-$r.out"
         st=$?
         if [ $st = 0 ] && cmp -s tst/$g/$r.out "$OUT/$g-$r.out"; then

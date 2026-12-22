@@ -13,7 +13,9 @@
 # each whole (the frame drawn), then with the logic only (RL_NODRAW=1 in the
 # port, NODRAW=1 in the original: no pixel rasterized nor presented). Every
 # run must give the trace of the original (tst/<game>/<run>.out), or the
-# measure is refused. Prints a line per game: the medians, in ms per frame.
+# measure is refused; a game with no .out (checked by its screens, tst/run.sh)
+# is measured with no check. Prints a line per game: the medians, in ms per
+# frame.
 
 import os, re, statistics, subprocess, sys
 
@@ -67,6 +69,8 @@ def original (n, run, bot, nodraw):
     return float(m.group(1)), float(m.group(3)), p.stdout
 
 def check (out, ref, what):
+    if not os.path.exists(ref):
+        return              # no trace: checked by its screens (tst/run.sh)
     if out != open(ref, 'rb').read():
         sys.exit('bench: %s: the trace differs from %s' % (what, ref))
 

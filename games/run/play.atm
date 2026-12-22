@@ -1,5 +1,5 @@
 ;; Play: the player moves with the arrows; an enemy every 500 ms; a point
-;; every second; it ends when an enemy touches the player, with the G.score.
+;; every second; it ends when an enemy touches the player, with the score.
 
 import math, to
 
@@ -10,14 +10,10 @@ val motion  = import "../../lib/motion.atm"
 val physics = import "../../lib/physics.atm"
 val game    = import "../../lib/game.atm"
 
-val common  = import "common.atm"
 val enemy   = import "enemy.atm"
 
 pin IMG = [
-    player = eng.image(common.A ++ "images/player.png", 20, 24),
-]
-pin SND = [
-    hit = eng.sound(common.A ++ "sounds/hit.wav"),
+    player = eng.image(_G.C.A ++ "images/player.png", 20, 24),
 ]
 
 task Play () {
@@ -26,10 +22,10 @@ task Play () {
     pin keys = game.Cursor()
     spawn {
         loop on :draw {
-            ray.clear(common.BG)            ;; first: under all that draws
+            ray.clear(_G.C.BG)            ;; first: under all that draws
         }
     }
-    pin player = spawn sprite.Sprite(IMG.player, common.W/2, common.H/2)
+    pin player = spawn sprite.Sprite(IMG.player, _G.C.W/2, _G.C.H/2)
     val body = physics.Body(player, :player)
     set body.world = true
     sprite.sprite_add(player, :bottom, &[0, 1], 10, true)
@@ -41,10 +37,10 @@ task Play () {
 
     pin label = [
         score = spawn sprite.Text(15, 10, "score: 0", 20),
-        keys  = spawn sprite.Text(math.floor(common.W/2) + 1, common.H - 50, "use the arrow keys to move", 20),
+        keys  = spawn sprite.Text(math.floor(_G.C.W/2) + 1, _G.C.H - 50, "use the arrow keys to move", 20),
     ]
     set label.keys.ax, label.keys.ay = (0.5, 1)
-    set common.G.score = 0
+    var score = 0
 
     ;; the arrows: the label fades at the first UP (the flag firstKey)
     spawn {
@@ -80,38 +76,15 @@ task Play () {
     spawn {
         await :update
         loop {
-            set common.G.score += 1
-            set label.score.s = "score: " ++ to.string(common.G.score)
+            set score += 1
+            set label.score.s = "score: " ++ to.string(score)
             await game.Wait(1000)
         }
     }
 
     ;; physics.overlap(player, enemies): the end of the game
     await :overlap until physics.overlap_any(body, :enemy)
-    common.G.score
+    score
 }
 
-;; [trace]
-;; the line of the trace: as tools/original/trace/1.js
-func trace () {
-    val f = ray.frame()
-    if common.screen() == :Play {
-        var n, sx, sy = (0, 0, 0)
-        loop _, b in world.Physics.scr.bodies {
-            if b.group == :enemy {
-                set n += 1
-                set sx += b.spr.x
-                set sy += b.spr.y
-            }
-        }
-        val p = world.Physics.scr.bodies[0]
-        to.string(f) ++ " Play " ++ to.string(common.G.score) ++ " " ++
-            eng.fixed(p.spr.x, 2) ++ " " ++ eng.fixed(p.spr.y, 2) ++ " " ++
-            to.string(n) ++ " " ++ eng.fixed(sx, 2) ++ " " ++ eng.fixed(sy, 2)
-    } else {
-        to.string(f) ++ " " ++ to.string(common.screen(), true) ++ " " ++ to.string(common.G.score)
-    }
-}
-;; [/trace]
-
-[Play=Play, trace=trace]
+[Play=Play]

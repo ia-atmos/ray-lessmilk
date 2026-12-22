@@ -9,12 +9,10 @@ val sprite  = import "../../lib/sprite.atm"
 val motion  = import "../../lib/motion.atm"
 val physics = import "../../lib/physics.atm"
 
-val common  = import "common.atm"
-
 pin IMG = [
     enemy = [
-        eng.image(common.A ++ "images/enemy1.png", 32, 36),
-        eng.image(common.A ++ "images/enemy2.png", 28, 40),
+        eng.image(_G.C.A ++ "images/enemy1.png", 32, 36),
+        eng.image(_G.C.A ++ "images/enemy2.png", 28, 40),
     ],
 ]
 
@@ -26,10 +24,10 @@ func new_enemy () {
     val ew, eh = (img.fw, img.fh)
     val side = eng.rand(4)
     val x, y, tox, toy = match side {
-        0 => (eng.rand(common.W), (-eh/2) + 2, eng.rand(common.W), common.H + eh)
-        1 => (eng.rand(common.W), (common.H + (eh/2)) - 2, eng.rand(common.W), -eh)
-        2 => ((-ew/2) + 2, eng.rand(common.H), common.W + ew, eng.rand(common.H))
-        3 => ((common.W + (ew/2)) - 2, eng.rand(common.H), -ew, eng.rand(common.H))
+        0 => (eng.rand(_G.C.W), (-eh/2) + 2, eng.rand(_G.C.W), _G.C.H + eh)
+        1 => (eng.rand(_G.C.W), (_G.C.H + (eh/2)) - 2, eng.rand(_G.C.W), -eh)
+        2 => ((-ew/2) + 2, eng.rand(_G.C.H), _G.C.W + ew, eng.rand(_G.C.H))
+        3 => ((_G.C.W + (ew/2)) - 2, eng.rand(_G.C.H), -ew, eng.rand(_G.C.H))
     }
     (kind, x, y, tox, toy)
 }
