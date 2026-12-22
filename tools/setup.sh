@@ -20,7 +20,7 @@ ROOT=$(pwd)
 mkdir -p ext
 
 RAYLIB_TAG=6.2
-LANG_REV=e6a8790f        # lang main (2026-12-21: IDIOMS emit-direct, state-table, no-name-suffix)
+LANG_REV=c2dcd5f7        # lang main (2026-12-22: tasks(n, f), the order of a pool; MIGRATE 9k)
 ENVRAY_REV=3254593       # env-ray main (2026-12-21: index merged)
 ORIGINALS_REV=bf5ef89
 STUDENT_REV=3e24458

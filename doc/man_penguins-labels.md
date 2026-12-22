@@ -205,7 +205,7 @@ task Play () {
     spawn { loop on :draw { ray.clear(BG) } }  ;; first: under all
     pin st = [ score=0, best=0, jump=1 ]
     pin man = spawn Player(st)
-    pin enemies = tasks(40)
+    pin enemies = tasks(40, \(new, old) { new.slot < old.slot })
     pin coin = spawn sprite.Sprite(IMG.coin, 150, H/2)
     pin label = [ score = spawn sprite.Text(...), best = ..., tuto = ... ]
     pin platforms = Bricks(PLATFORMS, :platform)   ;; a pool of Sprite tasks
@@ -278,3 +278,6 @@ The trace reads `man ?? ::alive::` and, for each penguin,
    screenshots of both runs, every 30 frames (278), are the same, byte for
    byte; a penguin that left the world never gets `:die` from the death of
    the man, since the tasks of the pool awake on `:update` before Play.
+7. The pool of the penguins is in the order of the slots of the group of
+   the original (2026-12-22, lang c2dcd5f7): a new penguin takes the first
+   free slot, as getFirstExists(false), and its place in the pool.

@@ -155,10 +155,10 @@ task Player (st, keys) {
 ;; :die (a jump on it, or the death of the man), ::flat::: it flattens, and
 ;; ends (enemyDie); at :lost (it fell below the screen, and a new one
 ;; comes), ::lost::: it ends when it leaves the world.
-task Penguin (sx) {
+task Penguin (sx, slot) {
     pin spr = spawn sprite.Sprite(IMG.enemy, 0, 0)
     val b = physics.Body(spr, :enemy, pub)
-    set pub = [ b=b ]
+    set pub = [ b=b, slot=slot ]
     set :out pub.s = spr
     defer {
         physics.body_remove(b)
@@ -200,7 +200,9 @@ task Play () {
     pin man = spawn Player(st, keys)
 
     pin corners = [[0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0]]  ;; of the player and of a penguin
-    pin enemies = tasks(40)             ;; as many as the group of the original
+    ;; as many as the group of the original, in the order of its slots: a
+    ;; new penguin takes the first free one (getFirstExists(false))
+    pin enemies = tasks(40, \(new, old) { new.slot < old.slot })
 
     pin coin = spawn sprite.Sprite(IMG.coin, 150, common.H/2)
     val cbody = physics.Body(coin, :coin)
@@ -249,14 +251,30 @@ task Play () {
         }
     }
 
+    ;; the first slot of the group with no penguin
+    val func first_free () {
+        loop i in 40 {
+            var free = true
+            loop t in enemies {
+                if t.slot == i {
+                    set free = false
+                }
+            }
+            if free {
+                return i
+            }
+        }
+        nil
+    }
+
     ;; newEnemy: the penguins come to each side in turn (this.half), while
     ;; the group has room
     spawn {
         loop {
             await :penguin until #enemies < 40
-            spawn @enemies Penguin(-1)
+            spawn @enemies Penguin(-1, first_free())
             await :penguin until #enemies < 40
-            spawn @enemies Penguin(1)
+            spawn @enemies Penguin(1, first_free())
         }
     }
 
