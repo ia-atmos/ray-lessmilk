@@ -1,6 +1,3 @@
-;; Play: the player moves with the arrows; an enemy every 500 ms; a point
-;; every second; it ends when an enemy touches the player, with the score.
-
 import math, to
 
 val eng     = import "../../lib/engine.atm"
@@ -17,12 +14,12 @@ pin IMG = [
 ]
 
 task Play () {
-    pin phys = spawn physics.Physics_screen()         ;; the bodies of the screen (Physics)
+    pin phys = spawn physics.Physics_screen()
     set :out world.Physics.scr = phys
     pin keys = game.Cursor()
     spawn {
         loop on :draw {
-            ray.clear(_G.C.BG)            ;; first: under all that draws
+            ray.clear(_G.C.BG)
         }
     }
     pin player = spawn sprite.Sprite(IMG.player, _G.C.W/2, _G.C.H/2)
@@ -42,14 +39,12 @@ task Play () {
     set label.keys.ax, label.keys.ay = (0.5, 1)
     var score = 0
 
-    ;; the arrows: the label fades at the first UP (the flag firstKey)
     spawn {
         await :key.dn &[key=:Arrow.Up]
         await :update
         await motion.Motion(label.keys, &[alpha=0], 800)
     }
 
-    ;; the arrows: a level, polled in each update, in the order of the original
     spawn {
         loop on :update {
             set body.vx, body.vy = (0, 0)
@@ -63,7 +58,6 @@ task Play () {
         }
     }
 
-    ;; an enemy now and then every 500 ms (enemyTime)
     spawn {
         await :update
         loop {
@@ -72,7 +66,6 @@ task Play () {
         }
     }
 
-    ;; a point now and then every second (scoreTime)
     spawn {
         await :update
         loop {
@@ -82,7 +75,6 @@ task Play () {
         }
     }
 
-    ;; physics.overlap(player, enemies): the end of the game
     await :overlap until physics.overlap_any(body, :enemy)
     score
 }

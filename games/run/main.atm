@@ -1,19 +1,7 @@
-;; Run! (lessmilk.com, game #1, 2014), by Thomas Palef.
-;; Ported to Atmos from the original (Phaser 1.1.3) and from the port of
-;; Jessica Oliveira (jessicacoliveira/atmos-lessmilk, Run/modular).
-;;
-;; The states of Phaser (Load, Play, Over) are a loop of screens: Play
-;; returns the score that Over shows.
-;;
-;;      ext/ceu-atmos/atmos games/run/main      (from the root; main.cfg: env-ray)
-
 val game = import "../../lib/game.atm"
 
-;; what the files of the game share: the size of the screen, its background,
-;; the folder of its assets
 set _G.C = &[W=350, H=350, BG=0x34495EFF, A="assets/1/"]
 
-;; the window first: the files below load their images
 ray.window([title="Run!", width=_G.C.W, height=_G.C.H])
 
 val play = import "play.atm"
